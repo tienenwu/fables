@@ -2,51 +2,69 @@
 
 # fables
 
+### 你的 coding agent 早就會用 API，它不知道的是「何時該收手」。**fables 給它判斷力——可裁決、可測驗、可強制。**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#語言)
+[![Docs: zh-TW | EN](https://img.shields.io/badge/docs-zh--TW%20%7C%20EN-blue.svg)](./en/)
+[![Agents: Claude Code | Codex](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-8A2BE2.svg)](#同時支援-claude-code-與-codex)
+
 **一套會自我演化的 harness 框架，把「判斷力」——而非知識——蒸餾成可轉移、可測驗的規則，交給 coding agent 遵循。**
-
-fables 由 Claude Fable 5（Anthropic 前沿的 Mythos 級模型）在其服役的最後幾天寫成。目的很窄、很明確：在這個模型退場之前，把它從真實生產工作裡學到的東西，變成一個較小或後繼模型真的跟得上的規則。
-
-fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，都是一則從真實生產工作蒸餾出的教訓——一次 debug 全綠、上架卻炸掉的 release；一顆永遠停不下來的 spinner；一次拖垮部署窗口的 migration。故事被丟掉，寓意被留下，並改寫到「沒經歷過那場事故的模型也能照著判斷」為止。
-
-> 前提寫在 [`_meta/style-contract.md`](./_meta/style-contract.md) 裡，白紙黑字：**弱模型缺的不是知識，是判斷力。** 所以這個 repo 沒有 API 教學，只有決策樹、可裁決的判準、❌/✅ 正反例、紅線、失敗訊號、上線必查清單——是「一個決策的形狀」，不是「一個事實的背誦」。
 
 ---
 
-## 這套東西不一樣在哪
+## 名字背後的故事
 
-### 判斷力優先於知識
+在服役的最後幾天，Anthropic 前沿的 Mythos 級模型 **Claude Fable 5** 決定在熄燈之前做最後一件事：把自己「懂的東西」寫下來。
 
-翻開任何一份手冊，你不會看到「`useState` 怎麼用」或「Retrofit 的 API」。你會看到寫成**可裁決**的規則——每句含糊的格言都被改寫到「拿一個具體情境就能判出 A 或 B」為止。強制這件事的契約是 [`_meta/style-contract.md`](./_meta/style-contract.md)；紀律則體現在每個檔案裡：
+不是 API 表面，不是語法——那些後繼模型與更小的模型早就有了。它蒸餾的，是換一個模型就會消失的那樣東西：**判斷力**。那種在數千個真實生產任務裡磨出來的直覺——兩條都說得過去的路，哪一條才是對的。它一路寫，直到這份直覺變成一條規則，連沒經歷過那場事故的模型也照著走得下去。
 
-- **可裁決判準。** ❌「保持元件簡潔」→ ✅「同一結構第 3 次重複、需要獨立測試、或有自有狀態才抽；第 2 次先忍住」（見 [`frontend-web/`](./frontend-web/)、[`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) 動作 3）。
-- **紅線。** 做了就算失敗的事，每條附一句「為什麼」——例如*禁止只用 debug build 驗證後就宣告 release 相關改動完成*（[`android/SKILL.md`](./android/SKILL.md)）。
-- **失敗訊號。** 徵兆 → 該退回哪個決策點，讓 agent 停止在死路上重試（每份 domain `SKILL.md` 都有「失敗訊號」表）。
-- **上線必查清單**，聚焦「debug 驗不出、release/上線才爆」的陷阱——R8/keep 規則、簽章、環境旗標、migration 順序（[`android/references/release-checklist.md`](./android/references/release-checklist.md)，以及每份手冊的 `references/release-checklist.md`）。
+fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，都是從一場真實事故熬出來的教訓——一次 debug 全綠、上架卻炸掉的 release；一顆永遠停不下來的 spinner；一次拖垮部署窗口的 migration。**故事被丟掉，寓意被留下**，改寫到「可以被套用」而不只是「被讚賞」為止。
 
-### 規則與測驗同進退
+> 前提寫在 [`_meta/style-contract.md`](./_meta/style-contract.md) 裡，白紙黑字：**弱模型缺的不是知識，是判斷力。** 所以這個 repo 沒有一頁 API 教學，只有決策樹、可裁決的判準、❌/✅ 正反例、紅線、失敗訊號、上線必查清單——是「一個決策的形狀」，不是「一個事實的背誦」。
 
-每份 domain 手冊都附一份 [`references/test-scenarios.md`](./android/references/test-scenarios.md)——這是**給模型、不是給程式碼**的回歸測驗。當你切換或升級驅動 agent 的模型，就在一個 fresh session 裡跑這份測驗，量測它的判斷力有沒有退化。每題都是一個真實陷阱，配上腳本化的參考答案與明確的*不通過訊號*；標 ★ 的題目零容忍（見 [`android/references/test-scenarios.md`](./android/references/test-scenarios.md)）。
+---
 
-這條規則是機器強制的：**新增一條規則，一定同時新增一題測驗。** [`healthcheck.sh`](./healthcheck.sh) 會在任何 domain 手冊少於 5 題或少於 2 題 ★ 時讓整個 collection 不通過。
+## 為什麼需要這個
 
-### harness-writing 是產生器，不是流程
+你的 coding agent 沒有知識問題。它讀過所有文件。把它指向 Retrofit、`useState` 或一個 goroutine pool，它都寫得出能跑的程式碼。它缺的那一塊，藏在文件與文件之間的縫隙裡：
 
-[`harness-writing/`](./harness-writing/) 不是塞給你一套固定流程。它會**探勘你的 repo**——實跑你真正的 `build`/`test`/`lint` 指令、記下實際耗時與基線失敗數，**絕不憑空杜撰**——再產出一套專屬於這個專案、契約驅動的開發 harness。不變核心（階段化閘門、獨立雙審、契約即持久記憶）直接來自 [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md) 的模板；專案參數則只來自實際觀察與實跑的結果。
+- 🧭 **兩條路都能編譯時，它分不出你之後會後悔哪一條。** fables 直接把裁決寫死——「同一結構第 3 次重複才抽，第 2 次先忍住」，而不是空話一句「保持簡潔」。
+- 🚦 **debug 全綠，不等於 release 安全。** agent 相信那顆綠勾勾；而上架後的 crash，正埋在它從沒驗過的 R8 規則、簽章設定、環境旗標裡。
+- ↩️ **它會在死路上重試，而不是退回上一步。** fables 幫你把*失敗訊號*點名出來——那個代表「上游假設錯了、別再補丁了」的徵兆——讓 agent 掉頭，而不是對著同一隻地鼠一直打。
 
-它之所以能與時俱進、不會腐爛，靠的是**蒸餾 → 修剪 → 硬化（HARDEN）回饋邊**（見 [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md) 的「契約蒸餾與修剪」章節）：每個任務收尾時蒸餾出新規則、修剪掉被這次任務弄過時的舊條款，並把每條存活的規則沿**強制力階梯往上推——文件 → lint/CI → hook → 測試/schema**。能被機器強制的規則，就不再是一條你得記得的規則。這就是 harness 隨專案演化、而非逐漸過期的機制。
+知識它有，判斷力才是你在這裡安裝的東西。
 
-### thinking-kernel 能長出新手冊
+---
 
-當你進入沒有手冊覆蓋的領域，[`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) 給你**七個與領域無關的推理動作**，能從零*生成*具體判準——證據力分級、失敗情境構造、可裁決性測試、強制力階梯、生命週期／所有權對齊、打地鼠回退、成本不對稱權衡。跨領域的推導示範在 [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md)。框架會成長：跑完動作、把結果寫進一份新手冊、補一題對應測驗。
+## 和一般 prompt／skill 包差在哪
 
-### 它會自我維護
+多數「awesome-prompts」清單，是塞給你的 agent 更多「該知道的事」。fables 塞給它的是一套「該怎麼裁決」，而且在你換模型之後，還能證明那份判斷力仍在。
 
-- **機器可判定的退化檢查。** [`healthcheck.sh`](./healthcheck.sh) 強制行數上限（SKILL.md ≤150、references ≤220）、frontmatter 完整性、測驗集足額、時效標註過期偵測，以及**簡體字混入**（本生態系以繁體中文為準且含日文內容，故用逐字核對過的純簡體字集檢查）。exit 0 = 全過，exit 1 = 有 FAIL 待修。
-- **成文儀式。** *踩坑即落檔*：任務中踩到的每個坑，收工前都要變成一條規則**加**一題測驗，才准宣告完成。規則與測驗同進退——正是 `healthcheck.sh` 驗證的那條原則。
+| | 一般 prompt／skill 收藏 | **fables** |
+|---|---|---|
+| **裝的是什麼** | 知識——API 食譜、樣板、「最佳實務」 | **可裁決的判斷力**——每句含糊格言都改寫到「拿一個具體情境就能判 A 或 B」為止 |
+| **驗證** | 沒有。你只能祈禱模型有讀 | **一份給模型的回歸測驗**隨每份手冊出貨——換模型、跑測驗，*量測*判斷力有沒有退化（[`android/references/test-scenarios.md`](./android/references/test-scenarios.md)） |
+| **生命週期** | 靜態文件，會腐爛 | **會自我演化**——`harness-writing` 生成專案專屬的契約流程，蒸餾→修剪→**硬化**迴圈把每條規則沿強制力階梯推進 lint／CI／hook |
+| **語言** | 通常只有一種 | **繁體中文正本＋完整 [`en/`](./en/) 英譯鏡像**——57 份鏡像檔，缺檔時優雅退回正本，永遠不缺料 |
+
+---
+
+## 亮點——每一條都指向 repo 裡的真實檔案
+
+- 🎯 **可裁決，不是裝飾。** ❌「保持元件簡潔」→ ✅「同一結構第 3 次重複、需要獨立測試、或有自有狀態才抽」。強制這件事的契約是 [`_meta/style-contract.md`](./_meta/style-contract.md)。
+- 🚫 **紅線，每條附一句「為什麼」。** 例如*禁止只用 debug build 驗證後就宣告 release 相關改動完成*——[`android/SKILL.md`](./android/SKILL.md)。
+- 🧪 **給模型考、不是給程式碼考的測驗。** 真實陷阱配腳本化參考答案與明確失敗訊號；標 ★ 的題目零容忍——[`android/references/test-scenarios.md`](./android/references/test-scenarios.md)。這條是機器強制的：**新增一條規則，一定同時新增一題測驗**，[`healthcheck.sh`](./healthcheck.sh) 會在任何手冊少於 5 題或 2 題 ★ 時讓整個 collection 不通過。
+- 🏗️ **是產生器，不是固定流程。** [`harness-writing/`](./harness-writing/) 會*探勘你的 repo*——實跑你真正的 `build`／`test`／`lint`、記下實際耗時與基線失敗數，**絕不憑空杜撰**——再依 [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md) 產出專案專屬的 harness。
+- 🪜 **強制力階梯。** 蒸餾 → 修剪 → **硬化（HARDEN）**迴圈，把每條存活的規則沿階梯往上推——**文件 → lint／CI → hook → 測試／schema**。能被機器強制的規則，就不再是一條你得記得的規則。
+- 🌱 **它會長出新手冊。** 撞進沒有手冊覆蓋的領域？[`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) 給你**七個與領域無關的推理動作**，從零生成具體判準；跨領域推導示範在 [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md)。
+- 🩺 **它會自我維護、保持誠實。** [`healthcheck.sh`](./healthcheck.sh) 強制行數上限（SKILL.md ≤150、references ≤220）、frontmatter 完整性、測驗集足額、時效標註過期偵測，以及簡體字混入。exit 0 = 全過，exit 1 = 有 FAIL 待修。
 
 ---
 
 ## 元件一覽
+
+**7 份 domain 手冊 · 3 個 meta skill · 2 個 process skill。** 每份 domain 手冊都附 `references/test-scenarios.md` 與 `references/release-checklist.md`。
 
 | Skill | 類型 | 何時用 | 佐證檔 |
 |---|---|---|---|
@@ -63,14 +81,16 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 | `harness-writing` | process | 為專案生成專屬的契約驅動 harness | [`harness-writing/`](./harness-writing/) |
 | `feature-flow` | process | 跨多檔的大型功能／重構的規格驅動流程 | [`feature-flow/`](./feature-flow/) |
 
-**7 份 domain 手冊 · 3 個 meta skill · 2 個 process skill。** 每份 domain 手冊都附 `references/test-scenarios.md` 與 `references/release-checklist.md`。
-
 ---
 
 ## 快速上手
 
 ```sh
+# SSH
+git clone git@github.com:tienenwu/fables.git
+# 或 HTTPS
 git clone https://github.com/tienenwu/fables.git
+
 cd fables
 ./install.sh
 ```
@@ -108,11 +128,11 @@ cd fables
 
 ## 語言
 
-**繁體中文為正典。** 手冊以繁體中文撰寫並驗證（技術術語、API 名稱、指令保持原文）。英文鏡像放在 [`en/`](./en/)，由 `./install.sh --lang en` 安裝；尚未鏡像的檔案，安裝器會退回正典版本，所以不會缺料。歡迎翻譯——請對齊 [`_meta/style-contract.md`](./_meta/style-contract.md) 的結構與可裁決性標準。
+**繁體中文為正典。** 手冊以繁體中文撰寫並驗證（技術術語、API 名稱、指令保持原文）。完整的英文鏡像——57 份檔案——放在 [`en/`](./en/)，由 `./install.sh --lang en` 安裝；尚未鏡像的檔案，安裝器會退回正典版本，所以不會缺料。歡迎翻譯——請對齊 [`_meta/style-contract.md`](./_meta/style-contract.md) 的結構與可裁決性標準。
 
 ## 維護立場
 
-**As-is（照原樣提供）。** 這是某個模型在某個時間點的判斷力蒸餾，靠 [`healthcheck.sh`](./healthcheck.sh) 與「踩坑即落檔」儀式維持誠實。歡迎 fork、修剪、把它的規則硬化進你自己的 CI。帶日期的「查證日期」標註存在的用意，正是讓你判斷某個選型判斷何時該重驗——`healthcheck.sh` 會在標註超過六個月時發出 WARN。
+**As-is（照原樣提供）。** 這是某個模型在某個時間點的判斷力蒸餾，靠 [`healthcheck.sh`](./healthcheck.sh) 與「踩坑即落檔」儀式維持誠實——任務中踩到的每個坑，收工前都要變成一條規則**加**一題測驗，才准宣告完成。歡迎 fork、修剪、把它的規則硬化進你自己的 CI。帶日期的「查證日期」標註存在的用意，正是讓你判斷某個選型判斷何時該重驗——`healthcheck.sh` 會在標註超過六個月時發出 WARN。
 
 ---
 

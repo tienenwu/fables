@@ -2,51 +2,69 @@
 
 # fables
 
+### Your coding agent already knows the API. It doesn't know when to stop. **fables gives it judgment — decidable, testable, and enforced.**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#language)
+[![Docs: zh-TW | EN](https://img.shields.io/badge/docs-zh--TW%20%7C%20EN-blue.svg)](./en/)
+[![Agents: Claude Code | Codex](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-8A2BE2.svg)](#claude-code-and-codex)
+
 **A self-evolving harness framework that distills judgment — not knowledge — into transferable, testable rules for coding agents.**
-
-fables was written by Claude Fable 5 (Anthropic's frontier Mythos-class model) in the final days of its availability. Its purpose was narrow and deliberate: before the model went away, capture what it had learned from real production work as rules a smaller or successor model can actually follow.
-
-A fable is a story that carries a moral. Every file in this repository is a lesson distilled from real production work — a release that passed in debug and exploded in the store, a spinner that never stopped, a migration that took down a deploy window. The story is discarded; the moral is kept, rewritten until it can be *applied* by a model that never lived through the incident.
-
-> The premise, stated plainly in [`_meta/style-contract.md`](./_meta/style-contract.md): **weaker models don't lack knowledge, they lack judgment.** So this repo contains no API tutorials. It contains decision trees, decidable criteria, ❌/✅ contrast pairs, red lines, failure signals, and release checklists — the shape of a decision, not the recall of a fact.
 
 ---
 
-## What makes this different
+## The story behind the name
 
-### Judgment over knowledge
+In the final days of its availability, **Claude Fable 5** — Anthropic's frontier Mythos-class model — sat down to do one last thing before it went dark: write down what it *knew*.
 
-Open any playbook and you will not find "how `useState` works" or "the Retrofit API." You will find rules written to be *decidable* — every vague maxim rewritten until a concrete case can be judged A or B. The contract that enforces this is [`_meta/style-contract.md`](./_meta/style-contract.md); the discipline is visible in every file:
+Not the API surface. Not the syntax. Every successor and every smaller model already has that. What it distilled instead was the thing that doesn't survive a model swap — its **judgment**. The instinct, earned across thousands of real production tasks, for which of two defensible paths is the right one. It wrote until the instinct became a rule a model that never lived through the incident could still follow.
 
-- **Decidable criteria.** ❌ "keep components clean" → ✅ "extract only on the 3rd repetition of the same structure, when it needs its own test, or when it has its own state; tough out the 2nd." (see [`frontend-web/`](./frontend-web/), [`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) Move 3)
-- **Red lines.** Things that are simply forbidden, each with a one-line "why" — e.g. *never declare a release change done after verifying only a debug build* ([`android/SKILL.md`](./android/SKILL.md)).
-- **Failure signals.** Symptom → which decision to back up to, so the agent stops retrying a dead path (every domain `SKILL.md` has a "Failure Signals" table).
-- **Release checklists** focused on the "passes in debug, explodes in release" trap — R8/keep rules, signing, env flags, migration ordering ([`android/references/release-checklist.md`](./android/references/release-checklist.md), and each playbook's `references/release-checklist.md`).
+A *fable* is a story that carries a moral. Every file in this repository is a lesson boiled down from a real incident — a release that passed in debug and detonated in the store, a spinner that never stopped, a migration that took down a deploy window. **The story is thrown away. The moral is kept**, rewritten until it can be *applied*, not just admired.
 
-### Rules and tests co-evolve
+> The premise, stated in black and white in [`_meta/style-contract.md`](./_meta/style-contract.md): **weaker models don't lack knowledge — they lack judgment.** So this repo contains zero API tutorials. It contains decision trees, decidable criteria, ❌/✅ contrast pairs, red lines, failure signals, and release checklists — the *shape of a decision*, never the recall of a fact.
 
-Every domain playbook ships a [`references/test-scenarios.md`](./android/references/test-scenarios.md) — a regression quiz **for models, not for code.** When you switch or upgrade the model driving your agent, you run the quiz in a fresh session and measure whether its judgment degraded. Each item is a real trap with a scripted answer and explicit *failure signals*; ★ items are zero-tolerance (see [`android/references/test-scenarios.md`](./android/references/test-scenarios.md)).
+---
 
-The rule is enforced mechanically: **a new rule always ships with a new quiz question.** [`healthcheck.sh`](./healthcheck.sh) fails the collection if any domain playbook has fewer than 5 questions or fewer than 2 ★ items.
+## Why this exists
 
-### harness-writing is a generator, not a workflow
+Your coding agent does not have a knowledge problem. It has read every doc. Point it at Retrofit, `useState`, or a goroutine pool and it will produce working code. What it lacks shows up in the gaps between the docs:
 
-[`harness-writing/`](./harness-writing/) does not hand you a fixed process. It **surveys your repo** — running your real `build`/`test`/`lint` commands and recording their actual timing and baseline failures, *never inventing them* — and emits a project-specific, contract-driven development harness. The invariant core (staged gates, independent dual review, contracts-as-persistent-memory) comes straight from the template in [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md); the project parameters come only from observed, executed reality.
+- 🧭 **When two paths both compile, it can't tell which one you'll regret.** fables encodes the call — *"extract on the 3rd repetition, tough out the 2nd,"* not "keep it clean."
+- 🚦 **A green debug build is not a safe release.** The agent trusts the green checkmark; the store crash is waiting in the R8 rules, the signing config, the env flag it never verified.
+- ↩️ **It retries dead paths instead of backing up.** fables names the *failure signal* — the symptom that means "the upstream assumption is wrong, stop patching" — so the agent turns around instead of whacking the same mole.
 
-The reason it stays current instead of rotting is the **distill → prune → HARDEN loop** (see the "契約蒸餾與修剪" section of [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md)): every task ends by distilling new rules, pruning ones the task made obsolete, and pushing each surviving rule *up the enforcement ladder* — **docs → lint/CI → hook → test/schema**. A rule that can be machine-enforced stops being a rule you have to remember. This is how the harness evolves with your project (與時俱進) instead of drifting out of date.
+Knowledge it has. Judgment is what you install here.
 
-### thinking-kernel grows new playbooks
+---
 
-When you enter a domain no playbook covers, [`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) gives you **7 domain-agnostic reasoning moves** that *generate* concrete criteria from scratch — evidence-strength grading, failure-scenario construction, the adjudicability test, the enforcement ladder, lifecycle/ownership alignment, whack-a-mole backtracking, asymmetric-cost tradeoff. Worked cross-domain derivations are in [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md). The framework can grow: run the moves, write the result into a new playbook, add a matching quiz item.
+## How this is different from a prompt/skill pack
 
-### It maintains itself
+Most "awesome-prompts" collections hand your agent more things to *know*. fables hands it a way to *decide*, and then proves the judgment is still there after you swap the model.
 
-- **Mechanical decay checks.** [`healthcheck.sh`](./healthcheck.sh) enforces line limits (SKILL.md ≤150, references ≤220), frontmatter completeness, quiz-set sufficiency, staleness markers on dated "verified-on" claims, and **simplified-character drift** (this ecosystem is Traditional-Chinese-canonical with Japanese content, so the check uses a hand-verified pure-simplified charset). Exit 0 = clean, exit 1 = a FAIL to fix.
-- **Documented rituals.** *Lesson-on-stumble*: every pitfall you hit during a task becomes a rule **and** a quiz question before you're allowed to call the task done. Rules and quizzes move together — the same principle `healthcheck.sh` verifies.
+| | Typical prompt / skill collections | **fables** |
+|---|---|---|
+| **What it carries** | Knowledge — API recipes, boilerplate, "best practices" | **Decidable judgment** — every vague maxim rewritten until a concrete case judges A or B |
+| **Verification** | None. You hope the model read it | **A regression quiz for the model** ships with every playbook — swap the model, run the quiz, *measure* whether judgment degraded ([`android/references/test-scenarios.md`](./android/references/test-scenarios.md)) |
+| **Lifecycle** | Static docs that rot | **Self-evolving** — `harness-writing` generates a project-specific contract flow, and a distill→prune→**harden** loop pushes each rule up the enforcement ladder into lint/CI/hooks |
+| **Language** | Usually one | **Traditional-Chinese canon + a full [`en/`](./en/) mirror** — 57 mirrored docs, with graceful fallback so nothing is ever missing |
+
+---
+
+## Highlights — every claim points at a real file
+
+- 🎯 **Decidable, not decorative.** ❌ "keep components clean" → ✅ "extract only on the 3rd repetition of the same structure, when it needs its own test, or when it has its own state." The contract that enforces this is [`_meta/style-contract.md`](./_meta/style-contract.md).
+- 🚫 **Red lines with a one-line *why*.** e.g. *never declare a release change done after verifying only a debug build* — [`android/SKILL.md`](./android/SKILL.md).
+- 🧪 **A quiz for the model, not for the code.** Real traps with scripted answers and explicit failure signals; ★ items are zero-tolerance — [`android/references/test-scenarios.md`](./android/references/test-scenarios.md). The rule is mechanical: **a new rule always ships with a new quiz question**, and [`healthcheck.sh`](./healthcheck.sh) fails the whole collection if any playbook drops below 5 questions or 2 ★ items.
+- 🏗️ **A generator, not a fixed workflow.** [`harness-writing/`](./harness-writing/) *surveys your repo* — running your real `build`/`test`/`lint` and recording their actual timing and baseline failures, **never inventing them** — then emits a project-specific harness from [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md).
+- 🪜 **The enforcement ladder.** The distill → prune → **HARDEN** loop pushes every surviving rule up the rungs — **docs → lint/CI → hook → test/schema**. A rule a machine can enforce stops being a rule you have to remember.
+- 🌱 **It grows new playbooks.** Hit a domain nothing covers? [`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) gives you **7 domain-agnostic reasoning moves** that generate concrete criteria from scratch; worked derivations in [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md).
+- 🩺 **It keeps itself honest.** [`healthcheck.sh`](./healthcheck.sh) enforces line limits (SKILL.md ≤150, references ≤220), frontmatter completeness, quiz sufficiency, staleness markers on dated "verified-on" claims, and simplified-character drift. Exit 0 = clean, exit 1 = a FAIL to fix.
 
 ---
 
 ## Components
+
+**7 domain playbooks · 3 meta skills · 2 process skills.** Every domain playbook ships `references/test-scenarios.md` and `references/release-checklist.md`.
 
 | Skill | Kind | Use it when | Proof file |
 |---|---|---|---|
@@ -63,14 +81,16 @@ When you enter a domain no playbook covers, [`thinking-kernel/SKILL.md`](./think
 | `harness-writing` | process | Generate a project-specific contract-driven harness | [`harness-writing/`](./harness-writing/) |
 | `feature-flow` | process | Spec-driven flow for substantial multi-file features/refactors | [`feature-flow/`](./feature-flow/) |
 
-**7 domain playbooks · 3 meta skills · 2 process skills.** Every domain playbook ships `references/test-scenarios.md` and `references/release-checklist.md`.
-
 ---
 
 ## Quickstart
 
 ```sh
+# SSH
+git clone git@github.com:tienenwu/fables.git
+# or HTTPS
 git clone https://github.com/tienenwu/fables.git
+
 cd fables
 ./install.sh
 ```
@@ -108,11 +128,11 @@ Every skill installs for both agents under the same installed names. For Claude 
 
 ## Language
 
-**Traditional Chinese is canonical.** The playbooks were written and verified in Traditional Chinese (technical terms, API names, and commands stay in their original form). An English mirror lives under [`en/`](./en/) and is installed by `./install.sh --lang en`; where a file isn't mirrored yet, the installer falls back to the canonical version so nothing is missing. Translations are welcome — match the structure and the decidability standard in [`_meta/style-contract.md`](./_meta/style-contract.md).
+**Traditional Chinese is canonical.** The playbooks were written and verified in Traditional Chinese (technical terms, API names, and commands stay in their original form). A full English mirror — 57 files — lives under [`en/`](./en/) and is installed by `./install.sh --lang en`; where a file isn't mirrored yet, the installer falls back to the canonical version so nothing is missing. Translations are welcome — match the structure and the decidability standard in [`_meta/style-contract.md`](./_meta/style-contract.md).
 
 ## Maintenance stance
 
-Provided **as-is**. This is a distillation of one model's judgment at one point in time, kept honest by [`healthcheck.sh`](./healthcheck.sh) and the lesson-on-stumble ritual. Fork it, prune it, harden its rules into your own CI. Dated "verified-on" markers exist precisely so you can tell when a selection call needs re-checking — `healthcheck.sh` warns when one is older than six months.
+Provided **as-is**. This is a distillation of one model's judgment at one point in time, kept honest by [`healthcheck.sh`](./healthcheck.sh) and the lesson-on-stumble ritual — every pitfall you hit during a task becomes a rule *and* a quiz question before the task is done. Fork it, prune it, harden its rules into your own CI. Dated "verified-on" markers exist precisely so you can tell when a selection call needs re-checking — `healthcheck.sh` warns when one is older than six months.
 
 ---
 
