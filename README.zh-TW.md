@@ -1,6 +1,8 @@
 <!-- 語言：**繁體中文** · [English](./README.md) -->
 
-# fables
+<p align="center"><img src="assets/logo.png" alt="fables logo——站在攤開書頁上的狐狸，書頁化作天平" width="200"></p>
+
+<h1 align="center">fables</h1>
 
 ### 你的 coding agent 早就會用 API，它不知道的是「何時該收手」。**fables 給它判斷力——可裁決、可測驗、可強制。**
 

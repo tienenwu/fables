@@ -1,6 +1,8 @@
 <!-- Language: **English** · [繁體中文](./README.zh-TW.md) -->
 
-# fables
+<p align="center"><img src="assets/logo.png" alt="fables — a fox of judgment standing on an open book whose pages become scales" width="200"></p>
+
+<h1 align="center">fables</h1>
 
 ### Your coding agent already knows the API. It doesn't know when to stop. **fables gives it judgment — decidable, testable, and enforced.**
 
