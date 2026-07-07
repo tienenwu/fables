@@ -13,6 +13,8 @@
 
 **一套會自我演化的 harness 框架，把「判斷力」——而非知識——蒸餾成可轉移、可測驗的規則，交給 coding agent 遵循。**
 
+> **Fable 5 走了，它的判斷力沒有。** 它在真實生產環境裡付過學費的每一次「該收手」「該回頭」「該先問」，現在都是你的 agent 照著走的規則——每一個岔路口，你的 agent 走的是 frontier 模型走過的那條。而且它不像 prompt 包那樣下載完就開始腐爛：踩過的坑變成規則、每條規則附帶測驗、測驗在你下次換模型時依然有效。
+
 ---
 
 ## 名字背後的故事
@@ -36,6 +38,8 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 - ↩️ **它會在死路上重試，而不是退回上一步。** fables 幫你把*失敗訊號*點名出來——那個代表「上游假設錯了、別再補丁了」的徵兆——讓 agent 掉頭，而不是對著同一隻地鼠一直打。
 
 知識它有，判斷力才是你在這裡安裝的東西。
+
+**看不懂程式碼？這套框架守護的正是你。** 你不需要知道 R8 會在 release 剝掉什麼、hydration mismatch 是什麼、goroutine 為什麼會洩漏——playbook 知道，而且它會在錯誤「出貨之前」擋下你的 agent，而不是出事之後。你提需求就好；那些你不知道該把關的事，框架替你站崗。
 
 ---
 
@@ -82,6 +86,21 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 | `agent-design` | meta | 建立或審計自訂 agent 定義 | [`agent-design/`](./agent-design/) |
 | `harness-writing` | process | 為專案生成專屬的契約驅動 harness | [`harness-writing/`](./harness-writing/) |
 | `feature-flow` | process | 跨多檔的大型功能／重構的規格驅動流程 | [`feature-flow/`](./feature-flow/) |
+
+---
+
+## 治理層（The governance layer）
+
+手冊是拳，**[`governance/`](./governance/) 是腰馬**——決定「哪一條規則說了算」、並在你換模型時不讓判斷力流失的那一層。它把一堆 skills 變成一套制度：優先序裁決＋每 session 注入的判斷力 rubric＋維護協議＋可直接安裝的 agent＋給模型的離線回歸測驗。
+
+- **[`governance/CLAUDE.md.template`](./governance/CLAUDE.md.template)**——一份要*合併*進你自己 CLAUDE.md 的全域模板：三層指令優先序裁決（plugin 的「MUST」不能推翻你的規則）、skill 使用分流、六條行為紅線。
+- **[`governance/rules/judgment.md`](./governance/rules/judgment.md)**——判斷力 rubric，每 session 自動注入：何時升級、何時算*完成*、何時該問、何時方向錯了。
+- **[`governance/rules-ondemand/maintenance.md`](./governance/rules-ondemand/maintenance.md)**——如何安全地演化制度本身，加上每季健檢儀式。
+- **[`governance/agents/`](./governance/agents/)**——8 個可直接安裝的 subagent 定義（交叉驗證的 reviewer 雙人組、除錯、實作、測試、UI/UX 顧問），各帶收斂的工具白名單。
+- **[`governance/OFFLINE-TESTSET.md`](./governance/OFFLINE-TESTSET.md)**——離線裁判測驗集機制：換模型時量測判斷力退化，且不洩題。
+- **[`governance/skills/golden-examples/`](./governance/skills/golden-examples/)**——一個從你自己的裁決長出來的品味樣本庫骨架。
+
+採用方式是手動合併——見 [**docs/MANUAL.zh-TW.md → 採用治理層**](./docs/MANUAL.zh-TW.md#7-採用治理層adopting-the-governance-layer)。`install.sh` 刻意不碰你的 CLAUDE.md（覆蓋它太侵入，手動合併才安全）。
 
 ---
 

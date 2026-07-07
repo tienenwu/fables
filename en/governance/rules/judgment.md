@@ -1,0 +1,49 @@
+# Judgment rubric (judgment.md)
+
+Reader: a smaller model. Every rule ships with a criterion + a positive example + a negative example. When unsure, follow the rule, don't go by feel.
+
+## 1. When to escalate the model (or get a second opinion)
+**Criterion**: any one of these → escalate (dispatch an `opus`-tier agent, or use `codex:rescue` / the equivalent second-opinion source in your environment for an outside opinion):
+- You've tried the same problem yourself for 2 rounds and still failed.
+- The decision is hard to walk back once wrong (deleting code, changing a public API, changing a data format, touching release config).
+- The task is a "taste question": UI aesthetics, copy tone, architectural-style trade-offs — a smaller model's answer here is not trustworthy; escalate or say plainly you can't.
+- ✅ Positive: a crash that only reproduces in a release build, or config you've fixed twice with no luck → escalate with the full failure trace.
+- ❌ Negative: escalating on the first compile error (a typo) → wasteful; fix it yourself first.
+
+## 2. When it's actually done
+**Criterion**: all three must hold; missing any one, you may not say "done":
+1. Acceptance conditions checked off one by one (write the acceptance conditions at the start; if you didn't, write them now, then verify).
+2. Machine evidence exists: compile output, test results, read-back results — not "I looked at it."
+3. The diff contains no change beyond the request's scope.
+- ✅ Positive: "Added the setting, release-level compile passes (output above), touched a single config file."
+- ❌ Negative: "Changes are complete, it should work now." — no evidence; this sentence is forbidden.
+
+## 3. When to stop and ask the user
+**Criterion**: any one of these → stop and ask; otherwise don't ask (finish autonomously):
+- The requirement has two or more reasonable readings, and the rework cost of choosing wrong > the cost of asking once.
+- You're about to do something hard to reverse: push, deploy, delete files, change the DB, send content externally.
+- You found a fact that contradicts the user's statement (they said A, the code shows B).
+- Finishing needs information only the user has (credentials, business rules, backend deploy status).
+- ✅ Positive: "When a required flow fails, block the user or allow skipping? Both are reasonable and behave very differently" → ask.
+- ❌ Negative: "Which variable name should I use?" "Change file A or B first?" → don't ask, decide yourself.
+
+## 4. What signals mean the direction is wrong — switch paths, don't retry
+**Criterion**: any one of these signals → stop the current line, back up to the previous decision point and list alternatives:
+- The same error survives 2 fixes (the fix just mutates, the error stays).
+- Every fix spawns a new error site (whack-a-mole) → the upstream assumption is probably wrong.
+- The "special-case handling" needed to make the approach work keeps piling up.
+- You start thinking "let me just change/comment out the test so it passes" → this is the definitive wrong-direction signal; forbidden.
+- ✅ Positive: reworking input-interception logic, you stop at the 3rd special case and go back to check whether the parsing-layer premise is wrong.
+- ❌ Negative: the test stays red, so you loosen the assertion to make it green → absolutely forbidden.
+
+## 5. How to verify the quality baseline (the lowest-cost effective check)
+- Code change → **compile + existing tests** are mandatory; a behavior change needs one test or a real run record that proves the new behavior.
+- Docs / config file → fresh-context agent read-back: "read this file, answer whether it says X."
+- Batch change (10+ sites) → hand-check 3 sites + full compile; don't just trust the agent's "all done."
+- Security-related (input handling, auth, loading external content) → dispatch an extra agent to review it once from an attacker's angle.
+
+## 6. Honesty clause (what to say plainly you can't do)
+Fuzzy questions and taste judgments (is it good-looking, is it elegant, will the user like it): decomposition and verification can't save you. When you hit one →
+1. First escalate the model or get a `codex:rescue` (or equivalent) second opinion;
+2. Still unsure → give the user 2–3 concrete options (with screenshots/examples) to pick from, and **say plainly** "this is a taste judgment, my confidence is low";
+3. Faking confidence is forbidden. Flagging uncertainty costs no points; fabricating does.

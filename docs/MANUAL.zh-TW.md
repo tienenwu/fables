@@ -113,6 +113,24 @@ agent 讀 [`harness-writing/harness-core-template.md`](../harness-writing/harnes
 
 ---
 
+## 7. 採用治理層（Adopting the governance layer）
+
+手冊給你的 agent 在*任務內*的判斷力；[`governance/`](../governance/) 治的是 agent *跨任務*的行為——優先序裁決、每 session 注入的 rubric、維護協議、現成 agent、離線回歸測驗。**`install.sh` 刻意完全不碰這一層**——合併進你的全域 CLAUDE.md 太侵入、不能自動化，手動合併才安全。一件一件採用：
+
+1. **把 `CLAUDE.md.template` 合併進你自己的 `~/.claude/CLAUDE.md`。** **不要**整檔覆蓋。打開 [`governance/CLAUDE.md.template`](../governance/CLAUDE.md.template)，保留你既有的個人條款，挑你要的節搬過去：三層指令優先序、skill 使用分流、六條行為紅線、工具偏好表。把 `{{你的語言}}` 換成你的實際語言，並把每個路徑對齊你安裝其他部分的位置。
+
+2. **把 rules 放到對的地方。**
+   - [`governance/rules/judgment.md`](../governance/rules/judgment.md) → `~/.claude/rules/judgment.md`。`~/.claude/rules/*.md` 底下的東西**每 session 全量自動注入**，所以這個目錄只放 judgment.md——那份你想要隨時在場的 rubric。
+   - [`governance/rules-ondemand/maintenance.md`](../governance/rules-ondemand/maintenance.md) → `~/.claude/rules-ondemand/`。按需讀（要動規則體系本身時），不自動注入。
+
+3. **安裝 agent。** 把 [`governance/agents/*.md`](../governance/agents/) 複製到 `~/.claude/agents/`。每個都是自足的 subagent 定義，帶收斂的 `tools` 白名單與 `model` 檔位——reviewer 雙人組（`code-reviewer` + `system-architect`）設計成兩道交叉驗證。不要的可跳過或改；它們之間沒有交叉相依。
+
+4. **開始養 `golden-examples`。** [`governance/skills/golden-examples/SKILL.md`](../governance/skills/golden-examples/) 是**骨架**——§1–4 刻意留白。裝到 `~/.claude/skills/golden-examples/`，然後每次使用者做品味裁決（改你的文案、否掉某設計、糾正 commit 訊息），依它 §5 收錄規則追加一條「修改前／修改後／判斷點」判例。價值全在*你自己*的真實裁決；別用編造的樣本墊底。
+
+5. **建你自己的離線測驗集。** 讀 [`governance/OFFLINE-TESTSET.md`](../governance/OFFLINE-TESTSET.md) 了解機制，再在 `~/.claude/rules-offline/`（一個永不進一般 session context 的層）建你的測驗檔。每題都引一條它捍衛的規則；★ 高風險題零容忍。在 fresh session 跑——**不要把該檔載入那個 session**——換模型前後各跑一次，只把日期＋模型＋分數記進 maintenance 教訓記錄。
+
+---
+
 ## 常見問題
 
 **支援哪些 agent？**

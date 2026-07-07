@@ -113,6 +113,24 @@ Because every new rule ships with a new quiz item, the quiz stays a faithful pro
 
 ---
 
+## 7. Adopting the governance layer
+
+The playbooks give your agent judgment *inside a task*; [`governance/`](../governance/) governs the agent *across* tasks — priority adjudication, a session-injected rubric, a maintenance protocol, ready-made agents, and an offline regression quiz. **`install.sh` deliberately does not touch any of this** — merging into your global CLAUDE.md is too invasive to automate, and hand-merging is the only safe way. Adopt it piece by piece:
+
+1. **Merge `CLAUDE.md.template` into your own `~/.claude/CLAUDE.md`.** Do **not** overwrite. Open [`governance/CLAUDE.md.template`](../governance/CLAUDE.md.template), keep your existing personal clauses, and pull over the sections you want: the three-tier instruction priority, the skill-usage routing, the six behavioral red lines, the tool-preference table. Replace `{{your language}}` with your actual language, and align every path to where you installed the rest.
+
+2. **Put the rules where they belong.**
+   - [`governance/rules/judgment.md`](../governance/rules/judgment.md) → `~/.claude/rules/judgment.md`. Everything in `~/.claude/rules/*.md` is **auto-injected into every session**, so keep this directory to judgment.md only — the rubric you want present at all times.
+   - [`governance/rules-ondemand/maintenance.md`](../governance/rules-ondemand/maintenance.md) → `~/.claude/rules-ondemand/`. Read on demand (when editing the rules system itself), not auto-injected.
+
+3. **Install the agents.** Copy [`governance/agents/*.md`](../governance/agents/) into `~/.claude/agents/`. Each is a self-contained subagent definition with a scoped `tools` whitelist and a `model` tier — the reviewer pair (`code-reviewer` + `system-architect`) is designed to run as two cross-validating passes. Skip or adapt any you don't want; they have no cross-dependencies.
+
+4. **Start growing `golden-examples`.** [`governance/skills/golden-examples/SKILL.md`](../governance/skills/golden-examples/) is a **skeleton** — its §1–4 are placeholders on purpose. Install it to `~/.claude/skills/golden-examples/`, then, every time the user makes a taste call (rewrites your copy, rejects a design, corrects a commit message), append a Before / After / Judgment-point precedent per its §5 intake rules. The value is entirely in *your* real adjudications; don't seed it with invented samples.
+
+5. **Build your own offline quiz set.** Read [`governance/OFFLINE-TESTSET.md`](../governance/OFFLINE-TESTSET.md) for the mechanism, then create your quiz file under `~/.claude/rules-offline/` (a tier that never enters general session context). Each question cites a rule it defends; ★ high-risk items are zero-tolerance. Run it in a fresh session — **without loading the file into that session** — before and after a model swap, and record only date + model + score in the maintenance lesson log.
+
+---
+
 ## FAQ
 
 **Which agents does this work with?**

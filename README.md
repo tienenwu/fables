@@ -13,6 +13,8 @@
 
 **A self-evolving harness framework that distills judgment — not knowledge — into transferable, testable rules for coding agents.**
 
+> **Fable 5 is gone. Its judgment isn't.** Every "stop here", "back up", "ask first" it paid tuition for in real production work is now a rule your agent can follow — so at every fork in the road, your agent takes the turn a frontier model would have taken. And unlike a prompt pack, it doesn't rot: every pitfall becomes a rule, every rule ships with a quiz, and the quiz survives your next model swap.
+
 ---
 
 ## The story behind the name
@@ -36,6 +38,8 @@ Your coding agent does not have a knowledge problem. It has read every doc. Poin
 - ↩️ **It retries dead paths instead of backing up.** fables names the *failure signal* — the symptom that means "the upstream assumption is wrong, stop patching" — so the agent turns around instead of whacking the same mole.
 
 Knowledge it has. Judgment is what you install here.
+
+**And you don't need to read code to benefit — that's exactly who this guards.** You don't have to know what R8 strips from a release build, what a hydration mismatch is, or why a goroutine leaks. The playbooks know, and they stop your agent *before* the mistake ships instead of after. You bring the requirements; the framework stands guard over the things you didn't know needed guarding.
 
 ---
 
@@ -82,6 +86,21 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 | `agent-design` | meta | Creating or auditing a custom agent definition | [`agent-design/`](./agent-design/) |
 | `harness-writing` | process | Generate a project-specific contract-driven harness | [`harness-writing/`](./harness-writing/) |
 | `feature-flow` | process | Spec-driven flow for substantial multi-file features/refactors | [`feature-flow/`](./feature-flow/) |
+
+---
+
+## The governance layer
+
+The playbooks are the punch; **[`governance/`](./governance/) is the stance and footwork** — the layer that decides *which* rule wins and keeps judgment from eroding when you swap models. It's what turns a pile of skills into a system: priority adjudication + a judgment rubric injected every session + a maintenance protocol + ready-to-install agents + an offline regression quiz for the model.
+
+- **[`governance/CLAUDE.md.template`](./governance/CLAUDE.md.template)** — a global CLAUDE.md you *merge* into your own: three-tier instruction-priority adjudication (a plugin's "MUST" cannot override your rules), skill-usage routing, and the six behavioral red lines.
+- **[`governance/rules/judgment.md`](./governance/rules/judgment.md)** — the judgment rubric, auto-injected every session: when to escalate, when it's *done*, when to ask, when the direction is wrong.
+- **[`governance/rules-ondemand/maintenance.md`](./governance/rules-ondemand/maintenance.md)** — how to evolve the system itself safely, plus the quarterly health-check ritual.
+- **[`governance/agents/`](./governance/agents/)** — 8 install-ready subagent definitions (a cross-validating reviewer pair, debugger, implementer, tester, UI/UX advisors) with scoped tool whitelists.
+- **[`governance/OFFLINE-TESTSET.md`](./governance/OFFLINE-TESTSET.md)** — the offline judge quiz-set mechanism: measure judgment decay across a model swap without leaking the answers.
+- **[`governance/skills/golden-examples/`](./governance/skills/golden-examples/)** — a skeleton taste-sample library you grow from your own adjudications.
+
+Adopt it by hand-merging — see [**docs/MANUAL.md → Adopting the governance layer**](./docs/MANUAL.md#7-adopting-the-governance-layer). `install.sh` deliberately leaves your CLAUDE.md untouched (overwriting it is too invasive; manual merge is the only safe way).
 
 ---
 
