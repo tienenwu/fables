@@ -164,4 +164,4 @@ cd fables
 
 ## 授權
 
-[MIT](./LICENSE) © 2026 Tien-En Wu.
+[MIT](./LICENSE) © 2026 Xavier Wu.

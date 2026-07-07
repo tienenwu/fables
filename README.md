@@ -164,4 +164,4 @@ Provided **as-is**. This is a distillation of one model's judgment at one point 
 
 ## License
 
-[MIT](./LICENSE) © 2026 Tien-En Wu.
+[MIT](./LICENSE) © 2026 Xavier Wu.
