@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/governance/rules/judgment.md) · English mirror
+
 # Judgment rubric (judgment.md)
 
 Reader: a smaller model. Every rule ships with a criterion + a positive example + a negative example. When unsure, follow the rule, don't go by feel.

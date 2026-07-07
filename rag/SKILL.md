@@ -3,6 +3,8 @@ name: rag-playbook
 description: Use when building or debugging RAG / semantic search / retrieval systems — before choosing a vector store (pgvector, Qdrant, Milvus, Elasticsearch), designing chunking, embedding models, hybrid search (BM25 + vector), HNSW indexing, or a reranker; or when facing bad recall, "retrieved the wrong docs", LLM answers wrong despite good docs, stale index, post-filter emptying top-k, metadata filtering, or planning a semantic similarity / retrieval evaluation with recall@k / MRR / nDCG.
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/rag/SKILL.md) · 繁體中文（正本 / canonical）
+
 # RAG 與語意搜尋判準手冊
 
 時效：判準以 2026 年初生態為準。涉及具體模型/產品名處標「查證日期 2026-07，選型前重驗」——榜單與定價變動快，別把兩年前的排名當現況。

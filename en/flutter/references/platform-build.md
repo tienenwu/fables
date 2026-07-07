@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/flutter/references/platform-build.md) · English mirror
+
 # Platform & Build Mode Criteria (platform-build.md)
 
 Applies to: touching native APIs, writing platform channels, triaging "fine in debug, crashes in release", deciding whether to support web/desktop.

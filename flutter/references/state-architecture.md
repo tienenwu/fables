@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/flutter/references/state-architecture.md) · 繁體中文（正本 / canonical）
+
 # 狀態與架構判準（state-architecture.md）
 
 適用：新增畫面/功能、選狀態管理方案、決定邏輯放哪層、重構 God Widget。

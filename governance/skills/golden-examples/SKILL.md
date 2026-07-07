@@ -3,6 +3,8 @@ name: golden-examples
 description: Use before writing a git commit message, Japanese UI copy or app strings (ボタン/エラーメッセージ等の文言), code review comments, or a completion report to the user — match the approved style samples first; also when unsure how formal/verbose Japanese app text should be, or how to phrase a review finding.
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/governance/skills/golden-examples/SKILL.md) · 繁體中文（正本 / canonical）
+
 # 品味樣本庫（golden-examples）— 骨架
 
 這是**骨架版**。品味樣本庫的價值全在「你自己的真實裁決」——別人的樣本不能替你定調，

@@ -3,6 +3,8 @@ name: harness-writing
 description: Use when standing up a project-specific harness development process (staged gates + project-contract system) for a new or existing project, or when the user says "build a harness", "adopt a development-process framework", or "set up contracts for this project". Applies to repos in any language/stack.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/harness-writing/SKILL.md) · English mirror
+
 # Harness Writing — Generate a project-specific contract-driven development process
 
 ## Overview

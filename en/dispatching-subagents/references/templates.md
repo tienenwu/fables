@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/dispatching-subagents/references/templates.md) · English mirror
+
 # Delegation prompt templates (templates.md)
 
 Usage: copy the matching template, fill in the `[...]` blanks, and dispatch with the `Agent` tool. Shared rules are in SKILL.md (the trio, the reporting contract, the doer does not verify their own work).

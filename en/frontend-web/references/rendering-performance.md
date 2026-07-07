@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/frontend-web/references/rendering-performance.md) · English mirror
+
 # Rendering & Performance Judgment (rendering-performance.md)
 
 Applies to: janky screen, too many re-renders, sluggish interaction, oversized bundle, CLS / slow above-the-fold.

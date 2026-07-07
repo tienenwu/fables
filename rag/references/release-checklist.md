@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/rag/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # RAG 上線必查清單（release-checklist.md）
 
 適用：RAG 系統上線/擴大流量前。核心事實：**demo（十份文件、一個人點）驗不出的東西，會在上線（百萬文件、並發、惡意輸入）全爆。** demo 綠燈對這些零證據力。

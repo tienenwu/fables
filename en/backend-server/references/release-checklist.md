@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/release-checklist.md) · English mirror
+
 # Release Mandatory Checklist (release-checklist.md)
 
 Applies to: deploying, changing the startup flow, diagnosing "fine locally, blows up only on deploy".

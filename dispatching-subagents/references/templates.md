@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/dispatching-subagents/references/templates.md) · 繁體中文（正本 / canonical）
+
 # 派工 prompt 模板（templates.md）
 
 用法：複製對應模板，填空 `[...]`，用 `Agent` 工具發出。共同規則見 SKILL.md（三件套、回報合約、驗證不自驗）。

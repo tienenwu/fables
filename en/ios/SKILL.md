@@ -3,6 +3,8 @@ name: ios-dev-playbook
 description: Use when writing, refactoring, or debugging iOS app code (Swift, SwiftUI, Swift Concurrency, Xcode) — before adding a feature, choosing state ownership (@State / @Observable / @Environment), touching MainActor/actor/Sendable, preparing a TestFlight/App Store build, or when facing App Store review rejection, provisioning profile errors, missing dSYM / unsymbolicated crashes, data races, or continuation misuse.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/ios/SKILL.md) · English mirror
+
 # iOS Development Judgment Handbook
 
 ## Core Principles

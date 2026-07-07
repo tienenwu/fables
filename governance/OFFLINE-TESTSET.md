@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/governance/OFFLINE-TESTSET.md) · 繁體中文（正本 / canonical）
+
 # 離線裁判測驗集（OFFLINE-TESTSET）— 機制說明
 
 ## 為什麼要有

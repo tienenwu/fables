@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/node-ts.md) · English mirror
+
 # Node.js / TypeScript Criteria (node-ts.md)
 
 Applies to: writing a Node/TS backend, async error propagation, event loop, type boundaries, dependency choice.

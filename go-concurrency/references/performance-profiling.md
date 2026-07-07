@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/go-concurrency/references/performance-profiling.md) · 繁體中文（正本 / canonical）
+
 # 效能與 profiling 判準（performance-profiling.md）
 
 適用：服務變慢、疑似鎖競爭、GC 壓力、要寫 benchmark。核心：**高併發的「慢」多半是在等，不是在算。先量再改，禁止憑感覺。**

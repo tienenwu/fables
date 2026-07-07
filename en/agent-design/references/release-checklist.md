@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/agent-design/references/release-checklist.md) · English mirror
+
 # Pre-Launch Mandatory Checks for Agents (release-checklist.md)
 
 Applies to: after a new agent definition is written, or before redeploying a reworked one. Core fact: **an agent-definition bug throws no error; it leaks continuously in the form of "every delegation drifts a little" — the pre-launch check is the only cheap point of interception.**

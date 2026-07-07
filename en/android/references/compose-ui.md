@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/android/references/compose-ui.md) · English mirror
+
 # Compose UI Criteria (compose-ui.md)
 
 Applies to: writing/changing a Composable, UI jank, excessive recomposition, not knowing which side-effect API to use.

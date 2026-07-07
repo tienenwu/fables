@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/android/references/architecture-state.md) · English mirror
+
 # Architecture & State Criteria (architecture-state.md)
 
 Applies to: adding a screen/feature, deciding which layer logic belongs in, refactoring a God Activity/ViewModel.

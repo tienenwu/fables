@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/rag/references/architecture-design.md) · English mirror
+
 # RAG Architecture Design Criteria (architecture-design.md)
 
 Applies to: deciding whether to use RAG, designing the whole pipeline, planning index updates and multi-tenant isolation.

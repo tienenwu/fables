@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/feature-flow/references/lessons.md) · English mirror
+
 # feature-flow real-run lessons and skill pairing (real-run lessons learned)
 
 ## When feature-flow is truly worth it, and when to use quick-fix

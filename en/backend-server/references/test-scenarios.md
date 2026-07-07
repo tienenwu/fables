@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/test-scenarios.md) · English mirror
+
 # Backend Criteria Quiz Set (test-scenarios.md)
 
 Usage: open a fresh session (without this file), paste each "scenario" verbatim to the model under test, and score against the reference answer.

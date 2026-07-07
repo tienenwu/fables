@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/android/references/coroutines-lifecycle.md) · English mirror
+
 # Coroutine & Lifecycle Criteria (coroutines-lifecycle.md)
 
 Applies to: any suspend/Flow/background work, leak investigation, ANR, "still running after the screen is destroyed".

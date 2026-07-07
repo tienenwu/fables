@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/flutter/references/platform-build.md) · 繁體中文（正本 / canonical）
+
 # 平台與 Build Mode 判準（platform-build.md）
 
 適用：碰原生 API、寫 platform channel、排查「debug 正常 release 爆」、決定要不要支援 web/desktop。

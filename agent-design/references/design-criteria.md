@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/agent-design/references/design-criteria.md) · 繁體中文（正本 / canonical）
+
 # Agent 設計判準細則（design-criteria.md）
 
 適用：寫新 agent 定義、審計既有定義、選 tools/model。

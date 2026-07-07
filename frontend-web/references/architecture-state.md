@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/frontend-web/references/architecture-state.md) · 繁體中文（正本 / canonical）
+
 # 架構與狀態判準（architecture-state.md）
 
 適用：新增畫面/功能、決定資料從哪取、狀態誰擁有、哪些元件要 "use client"、重構 God Component。

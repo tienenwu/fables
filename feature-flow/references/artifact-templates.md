@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/feature-flow/references/artifact-templates.md) · 繁體中文（正本 / canonical）
+
 # feature-flow 產出物模板（五份全文）
 
 產出位置：`specs/changes/<YYYY-MM-DD>-<kebab-change-name>/`。實作時原樣建立、逐段填寫；

@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/frontend-web/references/architecture-state.md) · English mirror
+
 # Architecture & State Judgment (architecture-state.md)
 
 Applies to: adding a screen/feature, deciding where data comes from, who owns state, which components need "use client", refactoring a God Component.

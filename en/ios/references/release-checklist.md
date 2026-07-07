@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/ios/references/release-checklist.md) · English mirror
+
 # Release Checklist (release-checklist.md)
 
 Applies to: shipping to TestFlight/App Store, changing signing or entitlements, diagnosing "fine in the simulator, blows up only on device/Archive/at ship time."

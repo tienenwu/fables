@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/ios/references/architecture-state.md) · 繁體中文（正本 / canonical）
+
 # 架構與狀態判準（architecture-state.md）
 
 適用：新增畫面/功能、決定狀態放哪、選 property wrapper、判斷要不要 ViewModel、建模導航。

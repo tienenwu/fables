@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/ios/references/architecture-state.md) · English mirror
+
 # Architecture & State Judgment (architecture-state.md)
 
 Applies to: adding a screen/feature, deciding where state lives, picking a property wrapper, judging whether a ViewModel is needed, modeling navigation.

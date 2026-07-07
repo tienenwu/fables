@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/rag/references/retrieval-quality.md) · 繁體中文（正本 / canonical）
+
 # 檢索品質判準（retrieval-quality.md）
 
 適用：切 chunk、上 hybrid、用 query 端技巧、建評測集、排查「查不到/查錯/答錯」。

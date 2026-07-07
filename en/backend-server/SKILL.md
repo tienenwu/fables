@@ -3,6 +3,8 @@ name: backend-server-playbook
 description: Use when designing, writing, refactoring, or debugging backend server code (REST API, Node.js/TypeScript, Go) — before adding an endpoint, designing an error/response envelope, choosing pagination, writing a DB migration or query, touching auth (session/JWT), hashing passwords, handling secrets, or preparing a deploy; also when facing N+1 queries, race conditions, IDOR/broken access control, SSRF/injection, goroutine leaks, unhandled promise rejection, event-loop blocking, or graceful-shutdown / migration-ordering failures that only surface in production.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/SKILL.md) · English mirror
+
 # Backend Server Development Criteria Handbook
 
 Main track is Node.js/TypeScript; Go is a standalone reference file (references/go.md), where the traps of writing Go with a Node/TS mindset are concentrated.

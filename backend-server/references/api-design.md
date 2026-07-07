@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/references/api-design.md) · 繁體中文（正本 / canonical）
+
 # API 設計判準（api-design.md）
 
 適用：設計/改 endpoint、選狀態碼、定錯誤格式、分頁、冪等、破壞性變更。

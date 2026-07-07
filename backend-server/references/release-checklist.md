@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # Release 必查清單（release-checklist.md）
 
 適用：部署、改啟動流程、排查「本機正常、部署才爆」。

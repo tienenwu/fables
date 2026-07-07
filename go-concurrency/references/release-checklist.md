@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/go-concurrency/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # 高併發上線必查清單（release-checklist.md）
 
 適用：Go 服務要上正式高流量、改併發/資源相關設定、排查「單機低流量正常、上線爆」。

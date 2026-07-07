@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/ios/references/concurrency.md) · English mirror
+
 # Swift Concurrency Judgment (concurrency.md)
 
 Applies to: any async/await, Task, actor, Sendable warning, data race, bridging an old completion handler/delegate.

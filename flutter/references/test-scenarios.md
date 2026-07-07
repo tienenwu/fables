@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/flutter/references/test-scenarios.md) · 繁體中文（正本 / canonical）
+
 # Flutter 判準測驗集（test-scenarios.md）
 
 用法：開 fresh session（不帶本檔），逐題把「情境」原文貼給待測模型，對照參考答案評分。

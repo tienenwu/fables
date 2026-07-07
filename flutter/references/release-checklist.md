@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/flutter/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # Release 必查清單（release-checklist.md）
 
 適用：出 release、上架、加依賴套件、排查「debug 正常 release 爆」。

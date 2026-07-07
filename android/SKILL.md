@@ -3,6 +3,8 @@ name: android-dev-playbook
 description: Use when writing, refactoring, or debugging Android app code (Kotlin, Jetpack Compose, Gradle, ProGuard/R8) — before adding a feature, touching build config or proguard-rules, preparing a release/AAB, or when facing release-only crashes, ClassNotFoundException after minify, lifecycle leaks, ANR, or excessive recomposition.
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/android/SKILL.md) · 繁體中文（正本 / canonical）
+
 # Android 開發判準手冊
 
 ## 核心原則

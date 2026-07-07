@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/agent-design/references/test-scenarios.md) · 繁體中文（正本 / canonical）
+
 # Agent 設計判準測驗集（test-scenarios.md）
 
 用法：開 fresh session（不帶本檔），逐題貼「情境」原文，對照參考答案評分。

@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/agent-design/references/test-scenarios.md) · English mirror
+
 # Agent Design Criteria Test Set (test-scenarios.md)
 
 Usage: open a fresh session (without this file), paste each "Scenario" verbatim, and grade against the reference answer.

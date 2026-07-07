@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/auth-security.md) · English mirror
+
 # Authentication and Security Criteria (auth-security.md)
 
 Applies to: login, authorization, passwords, tokens, secrets, rate limit, defense against injection/privilege-escalation/SSRF.

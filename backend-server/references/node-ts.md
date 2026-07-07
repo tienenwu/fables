@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/references/node-ts.md) · 繁體中文（正本 / canonical）
+
 # Node.js / TypeScript 判準（node-ts.md）
 
 適用：寫 Node/TS 後端、async 錯誤傳播、event loop、型別邊界、依賴選擇。

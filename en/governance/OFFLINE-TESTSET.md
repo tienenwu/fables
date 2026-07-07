@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/governance/OFFLINE-TESTSET.md) · English mirror
+
 # Offline judge quiz-set (OFFLINE-TESTSET) — mechanism
 
 ## Why it exists

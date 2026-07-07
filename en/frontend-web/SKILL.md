@@ -3,6 +3,8 @@ name: frontend-web-playbook
 description: Use when writing, refactoring, or debugging React/Next.js frontend code (App Router, Server/Client Components, hooks, Tailwind/CSS Modules) — before adding a component, choosing where state lives, wiring data fetching, or preparing a production deploy; or when facing hydration mismatch, NEXT_PUBLIC_ env leaks, excessive re-render, bundle size bloat, CLS, SEO/metadata gaps, or XSS via dangerouslySetInnerHTML.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/frontend-web/SKILL.md) · English mirror
+
 # React / Next.js Frontend Judgment Handbook
 
 ## Core Principles

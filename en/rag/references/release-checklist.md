@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/rag/references/release-checklist.md) · English mirror
+
 # RAG Release Checklist (release-checklist.md)
 
 Applies to: before a RAG system goes live / scales up traffic. Core fact: **what a demo (ten docs, one person clicking) can't test will all blow up in production (millions of docs, concurrency, malicious input).** A green demo carries zero evidentiary weight for these.

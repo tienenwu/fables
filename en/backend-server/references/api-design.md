@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/api-design.md) · English mirror
+
 # API Design Criteria (api-design.md)
 
 Applies to: designing/changing an endpoint, choosing status codes, defining error shape, pagination, idempotency, breaking changes.

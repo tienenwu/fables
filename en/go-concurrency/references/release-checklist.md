@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/go-concurrency/references/release-checklist.md) · English mirror
+
 # High-Concurrency Pre-Release Mandatory Checklist (release-checklist.md)
 
 Applies to: a Go service going to production high traffic, changing concurrency/resource-related settings, investigating "fine on one machine at low traffic, blows up in production."

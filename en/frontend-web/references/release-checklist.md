@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/frontend-web/references/release-checklist.md) · English mirror
+
 # Release Mandatory Checklist (release-checklist.md)
 
 Applies to: shipping to production, deploying, diagnosing "fine in dev, blows up in prod."

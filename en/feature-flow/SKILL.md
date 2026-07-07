@@ -5,6 +5,8 @@ metadata:
   version: "1.1"
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/feature-flow/SKILL.md) · English mirror
+
 # feature-flow — the full spec-driven feature development workflow
 
 Fuses **OpenSpec's change lifecycle** with **agent-skills' engineering discipline**. For changes "worth leaving a decision record behind": new features, cross-module refactors, API design, data migrations.

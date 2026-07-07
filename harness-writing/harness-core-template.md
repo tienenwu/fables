@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/harness-writing/harness-core-template.md) · 繁體中文（正本 / canonical）
+
 # Harness 不變核心模板
 
 生成專案 harness 時的基底。`{{SLOT}}` 由探勘結果填入；核心條文不得刪減（不適用者列給用戶裁決）。

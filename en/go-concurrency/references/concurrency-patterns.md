@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/go-concurrency/references/concurrency-patterns.md) · English mirror
+
 # Concurrency Pattern Criteria (concurrency-patterns.md)
 
 Applies to: deciding "whether to go concurrent, how many, which primitive." The prerequisite channel vs mutex and the three classic leaks live in go.md; here we only cover the structural choice of "multiple pieces of work running at once."

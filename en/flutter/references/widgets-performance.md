@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/flutter/references/widgets-performance.md) · English mirror
+
 # Widget & Performance Criteria (widgets-performance.md)
 
 Applies to: writing/changing widgets, UI jank, dropped frames, too many rebuilds, unsure whether to extract a widget or a helper method.

@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/harness-writing/harness-core-template.md) · English mirror
+
 # Harness Invariant-Core Template
 
 The base for generating a project harness. `{{SLOT}}`s are filled from exploration results; core clauses must not be trimmed (list any that don't apply for the user to decide).

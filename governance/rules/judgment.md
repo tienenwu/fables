@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/governance/rules/judgment.md) · 繁體中文（正本 / canonical）
+
 # 判斷力 rubric（judgment.md)
 
 讀者：較小的模型。每條規則附判準 + 正例 + 反例。拿不準時照規則走，不要憑感覺。

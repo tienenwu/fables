@@ -3,6 +3,8 @@ name: harness-writing
 description: Use when 要為新專案或既有專案建立專屬的 harness 開發流程（階段化閘門 + 專案契約制度），或用戶說「建 harness」「導入開發流程框架」「幫這個專案定契約」。適用於任何語言/stack 的 repo。
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/harness-writing/SKILL.md) · 繁體中文（正本 / canonical）
+
 # Harness Writing — 為專案生成專屬的契約驅動開發流程
 
 ## Overview

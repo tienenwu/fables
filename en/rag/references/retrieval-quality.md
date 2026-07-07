@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/rag/references/retrieval-quality.md) · English mirror
+
 # Retrieval Quality Criteria (retrieval-quality.md)
 
 Applies to: chunking, going hybrid, using query-side techniques, building an eval set, troubleshooting "can't find / finds wrong / answers wrong."

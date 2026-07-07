@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/go-concurrency/references/concurrency-patterns.md) · 繁體中文（正本 / canonical）
+
 # 併發模式判準（concurrency-patterns.md）
 
 適用：決定「要不要併發、開幾個、用哪個原語」。前置的 channel vs mutex、洩漏三典型見 go.md，這裡只講「多個工作同時跑」的結構選擇。

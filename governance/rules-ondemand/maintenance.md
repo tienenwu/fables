@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/governance/rules-ondemand/maintenance.md) · 繁體中文（正本 / canonical）
+
 # 維護協議（maintenance.md）— 未來 session 如何安全地更新這套制度
 
 ## 可以自行改（不必問使用者）

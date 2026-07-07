@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/go-concurrency/references/backpressure-limits.md) · 繁體中文（正本 / canonical）
+
 # 背壓與限流判準（backpressure-limits.md）
 
 適用：任何「生產者可能快過消費者」的邊界、設 timeout、加限流/熔斷、調連線池。核心：**系統的吞吐由最慢的資源決定，你要嘛主動限制流入，要嘛被動 OOM/雪崩。**

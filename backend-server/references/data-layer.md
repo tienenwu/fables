@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/references/data-layer.md) · 繁體中文（正本 / canonical）
+
 # 資料層判準（data-layer.md）
 
 適用：寫 query、加 index、劃交易邊界、寫 migration、排查 N+1 與競態。

@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/flutter/references/test-scenarios.md) · English mirror
+
 # Flutter Judgment Quiz Set (test-scenarios.md)
 
 Usage: open a fresh session (without this file), paste each "Scenario" verbatim to the model under test, and score against the reference answer.

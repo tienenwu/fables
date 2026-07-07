@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/_meta/style-contract.md) · 繁體中文（正本 / canonical）
+
 # 風格契約（style-contract.md）— 五份 domain skill 的統一規格
 
 本檔是本系列 skill 的統一規格書。任何人（模型）新增或修改 skill 前必讀。

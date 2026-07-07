@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/go-concurrency/references/test-scenarios.md) · English mirror
+
 # Go High-Concurrency Judgment Test Set (test-scenarios.md)
 
 Usage: open a fresh session (without this file), paste each question's "scenario" verbatim to the model under test, and score against the reference answer.

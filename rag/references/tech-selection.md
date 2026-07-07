@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/rag/references/tech-selection.md) · 繁體中文（正本 / canonical）
+
 # RAG 技術選型判準（tech-selection.md）
 
 適用：選 vector store、embedding 模型、similarity metric、ANN 索引、reranker。

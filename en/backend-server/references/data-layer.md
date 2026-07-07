@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/data-layer.md) · English mirror
+
 # Data Layer Criteria (data-layer.md)
 
 Applies to: writing a query, adding an index, drawing transaction boundaries, writing a migration, diagnosing N+1 and races.

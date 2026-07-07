@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/flutter/references/widgets-performance.md) · 繁體中文（正本 / canonical）
+
 # Widget 與效能判準（widgets-performance.md）
 
 適用：寫/改 widget、UI 卡頓、掉 frame、rebuild 過多、不知道該抽 widget 還是 helper method。

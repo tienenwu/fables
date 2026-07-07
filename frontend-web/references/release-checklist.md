@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/frontend-web/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # Release 必查清單（release-checklist.md）
 
 適用：出 production、部署、排查「dev 正常上線爆」。

@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/android/references/release-checklist.md) · English mirror
+
 # Release Mandatory Checklist (release-checklist.md)
 
 Applies to: shipping a release/AAB, changing build.gradle / proguard-rules.pro, investigating "fine in debug, blows up in release".

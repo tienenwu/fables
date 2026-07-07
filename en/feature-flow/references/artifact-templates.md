@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/feature-flow/references/artifact-templates.md) · English mirror
+
 # feature-flow artifact templates (all five, full text)
 
 Artifact location: `specs/changes/<YYYY-MM-DD>-<kebab-change-name>/`. During implementation, create them verbatim and fill in section by section; when a section does not apply, keep the heading and write "N/A + a one-line reason" — do not silently drop it.

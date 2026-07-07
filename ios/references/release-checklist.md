@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/ios/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # Release 必查清單（release-checklist.md）
 
 適用：出 TestFlight/App Store、改簽章或 entitlement、排查「模擬器正常、實機/Archive/上架才爆」。

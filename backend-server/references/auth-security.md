@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/references/auth-security.md) · 繁體中文（正本 / canonical）
+
 # 認證與安全判準（auth-security.md）
 
 適用：登入、授權、密碼、token、secrets、rate limit、防注入/越權/SSRF。

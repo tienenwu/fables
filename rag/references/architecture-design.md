@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/rag/references/architecture-design.md) · 繁體中文（正本 / canonical）
+
 # RAG 架構設計判準（architecture-design.md）
 
 適用：決定要不要用 RAG、設計整條管線、規劃 index 更新與多租戶隔離。

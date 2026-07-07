@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/rag/references/tech-selection.md) · English mirror
+
 # RAG Technology Selection Criteria (tech-selection.md)
 
 Applies to: choosing a vector store, embedding model, similarity metric, ANN index, reranker.

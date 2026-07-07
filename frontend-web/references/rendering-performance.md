@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/frontend-web/references/rendering-performance.md) · 繁體中文（正本 / canonical）
+
 # 渲染與效能判準（rendering-performance.md）
 
 適用：畫面卡頓、re-render 過多、互動遲鈍、bundle 過大、CLS/首屏慢。

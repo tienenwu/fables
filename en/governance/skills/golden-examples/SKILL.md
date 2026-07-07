@@ -3,6 +3,8 @@ name: golden-examples
 description: Use before writing a git commit message, Japanese UI copy or app strings (ボタン/エラーメッセージ等の文言), code review comments, or a completion report to the user — match the approved style samples first; also when unsure how formal/verbose Japanese app text should be, or how to phrase a review finding.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/governance/skills/golden-examples/SKILL.md) · English mirror
+
 # Golden examples (golden-examples) — skeleton
 
 This is the **skeleton** version. A golden-examples library's whole value is "your own real adjudications" —

@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/ios/references/concurrency.md) · 繁體中文（正本 / canonical）
+
 # Swift Concurrency 判準（concurrency.md）
 
 適用：任何 async/await、Task、actor、Sendable 警告、資料競爭、橋接舊 completion handler/delegate。

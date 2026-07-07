@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/agent-design/references/release-checklist.md) · 繁體中文（正本 / canonical）
+
 # Agent 上線前必查（release-checklist.md）
 
 適用：新 agent 定義寫完、或整修後重新部署前。核心事實：**agent 定義的 bug 不會報錯，

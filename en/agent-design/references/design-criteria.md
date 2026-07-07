@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/agent-design/references/design-criteria.md) · English mirror
+
 # Agent Design Criteria — Detailed Rules (design-criteria.md)
 
 Applies to: writing a new agent definition, auditing an existing one, choosing tools/model.

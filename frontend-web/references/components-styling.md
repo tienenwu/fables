@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/frontend-web/references/components-styling.md) · 繁體中文（正本 / canonical）
+
 # Component 與 Styling 判準（components-styling.md）
 
 適用：寫/改 component、決定要不要抽元件、設計 props、選 CSS 策略、a11y 檢查。

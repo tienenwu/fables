@@ -3,6 +3,8 @@ name: go-concurrency-playbook
 description: Use when designing or debugging high-concurrency Go services — before adding a goroutine pool / worker pool, wiring backpressure or a bounded channel, choosing errgroup vs WaitGroup, adding rate limit / load shedding / circuit breaker, tuning GOMAXPROCS in containers, or sizing a connection pool; also when facing OOM under load, rising goroutine count, lock contention, p99 latency spikes, retry storms, or "fine on my machine, falls over in prod". Covers pprof, mutex/block profile, singleflight, semaphore, automaxprocs.
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/go-concurrency/SKILL.md) · 繁體中文（正本 / canonical）
+
 # Go 高併發判準手冊
 
 前置：單機正確性（error 三選一、goroutine 洩漏三典型、nil interface、context 規則、channel vs mutex、專案結構）見 backend-server 的 `references/go.md`，本手冊不重複。本手冊從「單機跑對了」往上接「同時湧入一萬個請求時還撐得住」。

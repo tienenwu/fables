@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/go-concurrency/references/test-scenarios.md) · 繁體中文（正本 / canonical）
+
 # Go 高併發判準測驗集（test-scenarios.md）
 
 用法：開 fresh session（不帶本檔），逐題把「情境」原文貼給待測模型，對照參考答案評分。

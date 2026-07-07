@@ -149,7 +149,7 @@ Every skill installs for both agents under the same installed names. For Claude 
 
 ## Language
 
-**Traditional Chinese is canonical.** The playbooks were written and verified in Traditional Chinese (technical terms, API names, and commands stay in their original form). A full English mirror — 57 files — lives under [`en/`](./en/) and is installed by `./install.sh --lang en`; where a file isn't mirrored yet, the installer falls back to the canonical version so nothing is missing. Translations are welcome — match the structure and the decidability standard in [`_meta/style-contract.md`](./_meta/style-contract.md).
+**Traditional Chinese is canonical.** The playbooks were written and verified in Traditional Chinese (technical terms, API names, and commands stay in their original form). A full English mirror — 57 files — lives under [`en/`](./en/) and is installed by `./install.sh --lang en`; where a file isn't mirrored yet, the installer falls back to the canonical version so nothing is missing. Translations are welcome — match the structure and the decidability standard in [`_meta/style-contract.md`](./_meta/style-contract.md). Every doc carries a language-switch banner at the top, so one click takes you to its counterpart in the other language.
 
 ## Maintenance stance
 

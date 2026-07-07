@@ -3,6 +3,8 @@ name: thinking-kernel
 description: Use when working in a technical domain with no existing playbook, writing new coding guidelines / review criteria / checklists from scratch, judging whether a verification method actually proves a claim (test passed but does it count?), or when repeated fixes keep failing and the direction feels wrong. Domain-agnostic reasoning moves that generate concrete decision criteria for any field — not tied to any language or framework.
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/thinking-kernel/SKILL.md) · 繁體中文（正本 / canonical）
+
 # 思考內核：生成判準的七個動作
 
 定位：各 domain 手冊（android/ios/flutter/frontend-web/backend-server playbook）是「判斷的結晶」；

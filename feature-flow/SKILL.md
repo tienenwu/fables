@@ -5,6 +5,8 @@ metadata:
   version: "1.1"
 ---
 
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/feature-flow/SKILL.md) · 繁體中文（正本 / canonical）
+
 # feature-flow — 規格驅動的完整功能開發流程
 
 融合 **OpenSpec 的 change lifecycle** 與 **agent-skills 的工程紀律**。適用於「值得留下決策紀錄」的變更：新功能、跨模組重構、API 設計、資料遷移。

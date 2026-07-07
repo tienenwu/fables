@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/flutter/references/state-architecture.md) · English mirror
+
 # State & Architecture Criteria (state-architecture.md)
 
 Applies to: new screen/feature, choosing a state-management solution, deciding which layer logic goes in, refactoring a God Widget.

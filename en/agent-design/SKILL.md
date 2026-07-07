@@ -3,6 +3,8 @@ name: agent-design
 description: Use when creating a new custom agent/subagent definition (.claude/agents/*.md), auditing or rewriting existing agent definitions, deciding whether a task deserves a dedicated agent vs general-purpose with a good prompt, choosing an agent's tools whitelist or model tier, or when delegated agents keep going off-scope, dumping full transcripts back, or overlapping each other's roles.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/agent-design/SKILL.md) · English mirror
+
 # Agent Design Criteria (agent-design)
 
 Positioning: `dispatching-subagents` governs how to **use** an agent; this skill governs how to **build** one.

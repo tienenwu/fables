@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/go-concurrency/references/performance-profiling.md) · English mirror
+
 # Performance and Profiling Criteria (performance-profiling.md)
 
 Applies to: service got slow, suspected lock contention, GC pressure, need to write a benchmark. Core: **high-concurrency "slowness" is mostly waiting, not computing. Measure before changing; acting on a hunch is forbidden.**

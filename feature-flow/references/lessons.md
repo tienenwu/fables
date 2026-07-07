@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/feature-flow/references/lessons.md) · 繁體中文（正本 / canonical）
+
 # feature-flow 實戰教訓與 skill 搭配（real-run lessons learned）
 
 ## 何時 feature-flow 真的值得，何時用 quick-fix

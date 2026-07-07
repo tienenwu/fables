@@ -3,6 +3,8 @@ name: dispatching-subagents
 description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
 ---
 
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/dispatching-subagents/SKILL.md) · English mirror
+
 # Subagent Dispatch Rules (dispatching-subagents)
 
 Goal: the main conversation's context holds only conclusions and decisions; the execution details are outsourced. Delegation prompt templates are in `references/templates.md`.

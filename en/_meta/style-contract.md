@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/_meta/style-contract.md) · English mirror
+
 # Style Contract (style-contract.md) — Unified Spec for the Five Domain Skills
 
 This file is the unified specification for this skill series. Anyone (any model) must read it before adding or modifying a skill.

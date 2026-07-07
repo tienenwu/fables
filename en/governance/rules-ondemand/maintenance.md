@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/governance/rules-ondemand/maintenance.md) · English mirror
+
 # Maintenance protocol (maintenance.md) — how a future session safely updates this system
 
 ## You may change on your own (no need to ask the user)

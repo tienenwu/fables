@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/frontend-web/references/components-styling.md) · English mirror
+
 # Component & Styling Judgment (components-styling.md)
 
 Applies to: writing/changing a component, deciding whether to extract one, designing props, choosing a CSS strategy, a11y checks.

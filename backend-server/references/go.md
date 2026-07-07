@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/references/go.md) · 繁體中文（正本 / canonical）
+
 # Go 判準（go.md）
 
 定位：**帶著 Node/TS 思維寫 Go 會踩的坑** + Go 自身判準。每節先講「Node 思維為什麼會這樣想、Go 裡為什麼爆」。

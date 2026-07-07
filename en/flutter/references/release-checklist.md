@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/flutter/references/release-checklist.md) · English mirror
+
 # Release Checklist (release-checklist.md)
 
 Applies to: shipping release, store submission, adding a dependency, triaging "fine in debug, crashes in release".

@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/android/references/compose-ui.md) · 繁體中文（正本 / canonical）
+
 # Compose UI 判準（compose-ui.md）
 
 適用：寫/改 Composable、UI 卡頓、recomposition 過多、不知道用哪個副作用 API。

@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/frontend-web/references/test-scenarios.md) · English mirror
+
 # Frontend Judgment Test Set (test-scenarios.md)
 
 Usage: open a fresh session (without this file), paste each "scenario" verbatim to the model under test, and grade against the reference answer.

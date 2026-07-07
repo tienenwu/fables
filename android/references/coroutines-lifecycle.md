@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/android/references/coroutines-lifecycle.md) · 繁體中文（正本 / canonical）
+
 # 協程與生命週期判準（coroutines-lifecycle.md）
 
 適用：任何 suspend/Flow/背景工作、洩漏排查、ANR、「畫面銷毀後還在跑」。

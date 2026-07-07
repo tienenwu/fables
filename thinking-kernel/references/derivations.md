@@ -1,3 +1,5 @@
+> 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/thinking-kernel/references/derivations.md) · 繁體中文（正本 / canonical）
+
 # 推導對照與陌生領域實戰（derivations.md）
 
 本檔證明兩件事：①五份 domain 手冊的判準確實由七個動作生成（對照表）

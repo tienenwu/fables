@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/go-concurrency/references/backpressure-limits.md) · English mirror
+
 # Backpressure and Throttling Criteria (backpressure-limits.md)
 
 Applies to: any boundary where "the producer may outpace the consumer," setting timeouts, adding throttling/circuit breakers, tuning connection pools. Core: **a system's throughput is determined by its slowest resource; you either actively limit inflow, or you passively OOM/avalanche.**

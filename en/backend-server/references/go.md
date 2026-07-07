@@ -1,3 +1,5 @@
+> 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/backend-server/references/go.md) · English mirror
+
 # Go Criteria (go.md)
 
 Positioning: **the traps of writing Go with a Node/TS mindset** + Go's own criteria. Each section first explains "why a Node mindset thinks this way, and why it blows up in Go".
