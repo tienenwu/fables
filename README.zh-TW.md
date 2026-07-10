@@ -70,7 +70,7 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 
 ## 元件一覽
 
-**7 份 domain 手冊 · 3 個 meta skill · 2 個 process skill。** 每份 domain 手冊都附 `references/test-scenarios.md` 與 `references/release-checklist.md`。
+**8 份 domain 手冊 · 3 個 meta skill · 2 個 process skill。** 每份 domain 手冊都附 `references/test-scenarios.md` 與 `references/release-checklist.md`。
 
 | Skill | 類型 | 何時用 | 佐證檔 |
 |---|---|---|---|
@@ -81,6 +81,7 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 | `backend-server-playbook` | domain | REST/Node/Go；error envelope、auth、N+1、IDOR、graceful shutdown | [`backend-server/`](./backend-server/) |
 | `go-concurrency-playbook` | domain | worker pool、backpressure、goroutine 洩漏、p99 尖峰 | [`go-concurrency/`](./go-concurrency/) |
 | `rag-playbook` | domain | 向量庫、chunking、hybrid search、recall@k 評估 | [`rag/`](./rag/) |
+| `mobile-ui-playbook` | domain | mobile UI 美觀；間距/字級/色彩 token、深色模式、觸控目標、動效 | [`mobile-ui/`](./mobile-ui/) |
 | `thinking-kernel` | meta | 沒有手冊覆蓋你的領域——從零生成判準 | [`thinking-kernel/`](./thinking-kernel/) |
 | `dispatching-subagents` | meta | 要派 subagent、選 model 檔位、寫派工 prompt | [`dispatching-subagents/`](./dispatching-subagents/) |
 | `agent-design` | meta | 建立或審計自訂 agent 定義 | [`agent-design/`](./agent-design/) |

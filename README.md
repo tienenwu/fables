@@ -70,7 +70,7 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 
 ## Components
 
-**7 domain playbooks · 3 meta skills · 2 process skills.** Every domain playbook ships `references/test-scenarios.md` and `references/release-checklist.md`.
+**8 domain playbooks · 3 meta skills · 2 process skills.** Every domain playbook ships `references/test-scenarios.md` and `references/release-checklist.md`.
 
 | Skill | Kind | Use it when | Proof file |
 |---|---|---|---|
@@ -81,6 +81,7 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 | `backend-server-playbook` | domain | REST/Node/Go; error envelopes, auth, N+1, IDOR, graceful shutdown | [`backend-server/`](./backend-server/) |
 | `go-concurrency-playbook` | domain | Worker pools, backpressure, goroutine leaks, p99 spikes | [`go-concurrency/`](./go-concurrency/) |
 | `rag-playbook` | domain | Vector stores, chunking, hybrid search, recall@k evaluation | [`rag/`](./rag/) |
+| `mobile-ui-playbook` | domain | Mobile UI aesthetics; spacing/type/color tokens, dark mode, touch targets, motion | [`mobile-ui/`](./mobile-ui/) |
 | `thinking-kernel` | meta | No playbook covers your domain — generate criteria from scratch | [`thinking-kernel/`](./thinking-kernel/) |
 | `dispatching-subagents` | meta | Delegating to a subagent, choosing a model tier, writing the prompt | [`dispatching-subagents/`](./dispatching-subagents/) |
 | `agent-design` | meta | Creating or auditing a custom agent definition | [`agent-design/`](./agent-design/) |

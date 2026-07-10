@@ -20,6 +20,7 @@ frontend-web:frontend-web-playbook
 backend-server:backend-server-playbook
 go-concurrency:go-concurrency-playbook
 rag:rag-playbook
+mobile-ui:mobile-ui-playbook
 thinking-kernel:thinking-kernel
 dispatching-subagents:dispatching-subagents
 agent-design:agent-design
