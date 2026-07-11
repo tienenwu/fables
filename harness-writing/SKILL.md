@@ -27,11 +27,12 @@ Harness = 一台會自我改寫的有限狀態機：狀態有產出、轉移靠�
 - **新專案**：問用戶 stack/測試框架/品質要求（一次問完），先把最小工具鏈建起來（linter + test runner 能跑空測試），才有東西給機械檢查用
 - 查無的項目明確記「無」——「這專案沒有 CI」本身就是 AI 必須知道的事實
 
-### 2. 填模板生成 SKILL.md
+### 2. 填模板生成 SKILL.md 與 references/pipelines.md
 
-讀 `harness-core-template.md`，填入所有 `{{SLOT}}`。鐵律：
+讀 `harness-core-template.md`，填入所有 `{{SLOT}}`，**產出兩檔**：核心 `SKILL.md`（全任務都載入）與 `references/pipelines.md`（管線 A/B 逐階段規格，只全管線任務載入）——分層目的是讓瑣事/中型任務不必吞下全管線細節，對齊 domain 手冊的 SKILL+references 慣例。鐵律：
 - **機械檢查指令沒實跑過不得寫入**（寫了跑不動的指令，整個閘門形同虛設）
 - 不變核心條文（雙審、鐵律、三檔分流、蒸餾格式）**不得刪減**，只能追加專案特定內容；覺得某條不適用 → 在生成報告中列出理由給用戶裁決，不要默默拿掉
+- 核心 SKILL.md 的第零步必須保留「全管線任務載入 references/pipelines.md」的路由指標，否則全管線任務讀不到管線細節
 
 ### 3. 初始契約引導
 

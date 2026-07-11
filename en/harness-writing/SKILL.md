@@ -27,11 +27,12 @@ Harness = a self-rewriting finite state machine: states have outputs, transition
 - **New project**: ask the user for stack/test framework/quality requirements (all at once), then stand up the minimal toolchain first (linter + test runner able to run an empty test), so there is something for the mechanical checks to act on
 - Explicitly record any item you can't find as "none" — "this project has no CI" is itself a fact the AI must know
 
-### 2. Fill the template to generate SKILL.md
+### 2. Fill the template to generate SKILL.md and references/pipelines.md
 
-Read `harness-core-template.md`, fill every `{{SLOT}}`. Iron rules:
+Read `harness-core-template.md`, fill every `{{SLOT}}`, and **produce two files**: the core `SKILL.md` (loaded for every task) and `references/pipelines.md` (the per-stage Pipeline A/B specs, loaded only for full-pipeline tasks) — the layering keeps chore/medium tasks from swallowing full-pipeline detail, mirroring the domain playbooks' SKILL+references convention. Iron rules:
 - **No mechanical-check command may be written in without having been run** (a command that won't run turns the whole gate into a sham)
 - The invariant-core clauses (dual review, iron rules, three-tier routing, distillation format) **must not be trimmed** — only project-specific content may be appended; if you think some clause doesn't apply → list the reason in the generation report for the user to decide, don't silently remove it
+- The core SKILL.md's Step Zero must keep the "full-pipeline tasks load references/pipelines.md" routing pointer, or full-pipeline tasks can't reach the pipeline detail
 
 ### 3. Bootstrap the initial contracts
 

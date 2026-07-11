@@ -3,7 +3,8 @@
 # Harness Invariant-Core Template
 
 The base for generating a project harness. `{{SLOT}}`s are filled from exploration results; core clauses must not be trimmed (list any that don't apply for the user to decide).
-Output locations: `<project>/.claude/skills/harness/SKILL.md` + `<project>/docs/contracts/README.md`.
+Output locations: `<project>/.claude/skills/harness/SKILL.md` + `<project>/.claude/skills/harness/references/pipelines.md` + `<project>/docs/contracts/README.md`.
+Layering principle: the core SKILL.md holds what every task needs (mental model / iron rules / three-tier routing / distillation / dispatch); the per-stage Pipeline A/B specs, needed only for the full pipeline, go in `references/pipelines.md` and are not loaded for chore or medium tasks — mirroring the domain playbooks' SKILL+references layering to cut the load on the common path.
 
 ---
 
@@ -57,27 +58,10 @@ Principle: skills provide the "how-to" discipline, the harness provides the "whe
 |---|---|---|
 | Chore | single-file small change, doesn't touch shared files | contract scan → change + verify → single reviewer → done |
 | Medium | 2–5 files, clear pattern, reversible | spec-free: investigate → plan (incl. restate-to-confirm with user) → single review → implement → dual-review the final diff → wrap-up |
-| Full pipeline | touches shared files/integration points, new subsystem, irreversible | full pipeline A/B (dual review ×3) |
+| Full pipeline | touches shared files/integration points, new subsystem, irreversible | full pipeline A/B (dual review ×3) — per-stage spec in `references/pipelines.md` |
 
 When unsure, ask the user; between two tiers, take the higher. {{project-specific list of high-risk shared files (found during exploration; touching one forces the full pipeline)}}
-
-## Pipeline A: New feature (full-pipeline tier)
-
-A1 Information gathering (parallel investigation: existing architecture / reusable patterns / matching contracts)
-A2 Spec (filed under docs/plans/: goal / scope / non-goals / GIVEN-WHEN-THEN acceptance / matching contracts)
-   → restate-to-confirm with user → dual-review gate #1 (A: requirements perspective / B: contract + architecture perspective)
-A3 Implementation plan (split into Phases: implementation spec incl. copy-source file:line + verification spec incl. concrete expected values)
-   → dual-review gate #2 (A: consistency with spec / B: blast radius + anti-patterns)
-A4 TDD implementation (Phases in order; each Phase: RED → GREEN → mechanical check → commit)
-A5 dual-review gate #3 (final diff. A: bug perspective / B: contract compliance + regression + test quality) → Fix loop until dual PASS
-A6 Wrap-up (regression vs baseline, verdict-completeness check, acceptance guide, contract distillation and pruning)
-
-## Pipeline B: Bug fix (full-pipeline tier)
-
-B1 Systematic debugging (reproduce → locate → root-cause report with evidence) → restate-to-confirm with user → dual-review gate #1 (A: root cause / B: contracts)
-B2 TDD fix (write the reproducing test first → minimal fix → regression)
-B3 dual review + Fix loop until dual PASS
-B4 Wrap-up (same as A6)
+**Full-pipeline tasks**: load `references/pipelines.md` for the per-stage specs of Pipeline A (new feature) / B (bug fix); chore and medium tasks need not load it (the medium flow is summarized in the table above).
 
 ## Contract distillation and pruning (mandatory at every wrap-up)
 
@@ -105,6 +89,36 @@ B4 Wrap-up (same as A6)
 ## Output landing spots
 
 - spec/plan: docs/plans/　- verdict: {{same as iron rule 8}}　- contracts: docs/contracts/　- tests: {{test directory convention}}
+```
+
+---
+
+## Appendix: references/pipelines.md template
+
+Loaded only for full-pipeline tasks (Step Zero in the core SKILL.md routes here); chore and medium tasks don't read it. Generated together with the core.
+
+```markdown
+# Harness pipeline specs (loaded for full-pipeline tasks)
+
+The core SKILL.md's iron rules, Skill Utilization Map, contract distillation, and reviewer dispatch spec apply throughout; this file only adds the full pipeline's per-stage transitions.
+
+## Pipeline A: New feature
+
+A1 Information gathering (parallel investigation: existing architecture / reusable patterns / matching contracts)
+A2 Spec (filed under docs/plans/: goal / scope / non-goals / GIVEN-WHEN-THEN acceptance / matching contracts)
+   → restate-to-confirm with user → dual-review gate #1 (A: requirements perspective / B: contract + architecture perspective)
+A3 Implementation plan (split into Phases: implementation spec incl. copy-source file:line + verification spec incl. concrete expected values)
+   → dual-review gate #2 (A: consistency with spec / B: blast radius + anti-patterns)
+A4 TDD implementation (Phases in order; each Phase: RED → GREEN → mechanical check → commit)
+A5 dual-review gate #3 (final diff. A: bug perspective / B: contract compliance + regression + test quality) → Fix loop until dual PASS
+A6 Wrap-up (regression vs baseline, verdict-completeness check, acceptance guide, contract distillation and pruning — distillation spec in the core SKILL.md)
+
+## Pipeline B: Bug fix
+
+B1 Systematic debugging (reproduce → locate → root-cause report with evidence) → restate-to-confirm with user → dual-review gate #1 (A: root cause / B: contracts)
+B2 TDD fix (write the reproducing test first → minimal fix → regression)
+B3 dual review + Fix loop until dual PASS
+B4 Wrap-up (same as A6)
 ```
 
 ---
