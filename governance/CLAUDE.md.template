@@ -25,19 +25,19 @@
 
 ## Skill 使用規則
 - 使用者用 `/名稱` 點名 → 一定用。
-- **專案已導入 harness**（專案內存在 `.claude/skills/harness/`）→ 開發任務的分流以該 harness 的判準為準，下面兩條讓位；其瑣事檔可走「直接做」路徑。
-- 小修（≤3 檔、無架構決策）→ 直接做，不 invoke skill（或用 `quick-fix`）。
-- 跨模組新功能或大重構 → 預設用 `feature-flow`，除非使用者要求直接做。
+- **專案已導入 harness**（專案內存在 `.claude/skills/harness/`）→ 只由該 Harness 的 risk router 決定 quick／standard／high-risk；`feature-flow` 等 process skill 只能作為 profile／state strategy。
+- 無 Harness 時，低風險且可逆的改動直接做；檔案數只當輔助訊號。
+- public API／schema／共用整合點／跨層資料流、migration、release、auth／付款／正式資料或不可逆操作 → 用 `feature-flow` high-risk profile。
 - 其餘情況預設**不主動 invoke skill**。不確定時，直接做比跑錯 skill 鏈便宜。
 
-「架構決策」的判別：新增模組/服務、改公開介面或 API 契約、改資料流向或儲存格式 → 是；同層內改實作、加欄位、修 bug → 否。
+風險判別優先看：可逆性、爆炸半徑、昂貴歧義、外部副作用、可驗證性；不能用「改了幾個檔案」單獨裁決。
 
 ## 行為底線（完整判準見 rules/judgment.md）
 - **只做被要求的改動**：diff 裡每一行都要能對應到使用者的請求。不順手重構、不刪看不懂的東西、不加沒被要求的功能。
 - **先講假設再動手**：需求有兩種以上解讀、且選錯返工成本高時，列出來讓使用者選（判準見 rules/judgment.md §3）；成本低就自選並講明假設。
 - **驗證才算完成**：程式碼要編譯/測試通過並貼出證據；「看起來對」不算完成。
 - **誠實回報**：測試失敗就說失敗並附輸出；跳過的步驟要講明。
-- **踩坑即落檔**：任務中踩到可重複的坑，收工前寫進教訓記錄（rules-ondemand/maintenance.md）或對應 skill，並同步加一題測驗——規則與測驗同進退。
+- **踩坑先成候選**：任務中疑似可重複的坑先寫 candidate 與 provenance；再次觀察、使用者裁決或事故證據才升 active 並加測驗。跨任務高風險規則同步登記 manifest。
 - **裁決即落檔**：使用者做出品味/風格裁決（選了哪案、改了什麼措辭、否了什麼設計）→ 收工前依 skill `golden-examples` 收錄規則蒸餾成判例；寫不出可遷移原則的一次性偏好不入庫。
 
 ## 委派與模型調度

@@ -20,24 +20,27 @@
 
 ## 2. 用 `harness-writing` 生成專案 harness
 
-`harness-writing` 產出的是*某一個 repo 專屬*的 harness。不變核心從模板複製，專案參數靠探勘、絕不臆測。在目標 repo 呼叫 `/harness-writing`，它會跑以下五個階段（完整規格：[`harness-writing/SKILL.md`](../harness-writing/SKILL.md)）。
+`harness-writing` 產出的是某一個 repo 專屬的 orchestration kernel。Harness 決定風險、必要狀態與轉移證據；profile 決定走哪些狀態；adapter 描述環境能力；domain skill 決定狀態內怎麼做。
 
 ### 階段 1 — 探勘（唯讀，杜絕杜撰）
-agent 盤點 repo：目錄結構；真正的 `build`/`test`/`lint` 指令**各實跑一次確認可用**，記下耗時與現有基線失敗數；CI 設定；既有 CLAUDE.md/README 慣例；git log 風格與痛點；環境有哪些 reviewer subagent 與哪些 skills 可用。查無的項目明確記「無」——「這專案沒有 CI」本身就是 agent 必須知道的事實。全新專案則改成一次問完你的 stack／測試框架／品質要求，並先把最小工具鏈建起來。
+agent 盤點 repo、CI、公開介面、schema、正式資源與 release 路徑；先判斷副作用，再實跑安全的 `build`／`test`／`lint` 並記基線。接著盤點能力而非產品名：能否隔離寫入、跑 shell／測試、啟動 fresh reviewer、保存 artifact、取得另一模型家族。查無就寫「無」或「未確認」。
 
 > 鐵律：**沒實跑過的機械檢查指令不得寫入 harness。** 接了一條跑不動指令的閘門，等於形同虛設。
 
-### 階段 2 — 填模板
-agent 讀 [`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md)，用探勘結果填入每個 `{{SLOT}}`。不變核心條文（雙審、複述確認、親自驗證、蒸餾格式、三檔規模分流）**不可**刪減——覺得某條不適用，就列給你裁決，不默默拿掉。產出落在 `<專案>/.claude/skills/harness/SKILL.md`。
+### 階段 2 — 生成 Kernel／Profiles／Adapters
+agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-template.md)，填入 risk router、capability adapter、基線與安全命令。主要分流訊號是可逆性、爆炸半徑、昂貴歧義、外部副作用與可驗證性；檔案數只是輔助。PASS 必須附 claim→evidence，無 fresh reviewer 時誠實記錄獨立性限制。
 
 ### 階段 3 — 初始契約
-契約是 harness 的持久記憶。既有專案：agent 蒸餾 **3–8 條**初始契約，每條都能追溯到「從哪個檔案／現象歸納」，依領域分檔（style/testing/domain），並建 `docs/contracts/README.md` 索引。新專案：只建索引與維護規則——**第一天塞滿想像中的最佳實踐是反模式**，讓實戰蒸餾去長。每條用四段格式：規則／為什麼＋日期／可執行的檢查／硬化狀態。
+契約用 `candidate → active → hardened → deprecated` 管理。既有明文規則可 active；從程式碼推論的慣例只能 candidate。再次觀察、使用者裁決或事故證據才升 active；真正落入 lint／CI／hook／test／schema 才 hardened。新專案只建索引與 schema，不塞想像中的最佳實務。
 
 ### 階段 4 — 接線（沒接就不會被用）
-生成的 `harness/SKILL.md` 會有一個**自動觸發**的 `description`（「涉及新功能／修 bug／功能改動即必須先載入」，並留「快速改／不用流程」的例外通道）。專案 `CLAUDE.md` 會加一段強制條款，指向契約索引＋harness＋收尾蒸餾義務。接著確認 skill 真的出現（新開對話，或檢查 `.claude/skills/` 路徑）。**接線是交付條件**，不是可有可無。
+專案規範只接到 Harness 這一個 orchestration 入口；`feature-flow` 等 process skill 是 profile／state strategy，不建立第二套流程。所有產出統一放 `docs/plans/<slug>/`，契約索引放 `docs/contracts/README.md`。
 
 ### 階段 5 — 冒煙測試
-派兩個獨立 reviewer 審生成物（一個看流程完整性、一個看參數正確性——指令跑得動嗎？契約有據嗎？），再用一個瑣事小任務**完整走一遍 harness**，確認欄位合用、閘門無卡點。交付報告：生成檔案清單、探勘發現、契約依據、用戶待辦（如有）。
+用 quick、standard、high-risk 各一個情境冒煙路由。能啟動獨立 reviewer 時，semantic 與 executable 分開；high-risk 再加 adversarial。不能時以實跑與 fresh read-back 補足並揭露限制，禁止把同一 agent 的第二次自審稱為雙審。
+
+### 階段 6 — 行為與成效評估
+依 [`evaluation-protocol.md`](../harness-writing/references/evaluation-protocol.md) 用 fresh session 做 baseline／treatment，並用 `scripts/evaluate_runs.py` 驗證紀錄。每 10 個真實任務校準一次路由，同時量時間、token、人工介入、抓錯、false positive、返工與 escaped defect；工具能跑不等於流程已被證明有效。
 
 ---
 
@@ -56,27 +59,25 @@ agent 讀 [`harness-writing/harness-core-template.md`](../harness-writing/harnes
 
 ---
 
-## 4. 契約蒸餾／修剪／硬化迴圈的日常
+## 4. 契約生命週期的日常
 
 這在生成的 harness 裡**每次任務收尾**執行（來源：[`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md) 的「契約蒸餾與修剪」章節）：
 
-1. **蒸餾** — 把本次的新慣例、踩過的坑、用戶糾正變成候選契約條目。入選門檻：必須是會*重複發生*的；一次性細節不入。
-2. **修剪** — 本次任務有沒有讓既有條款過時？有就更新或刪除，不留誤導的舊文。
-3. **硬化** — 每條新條目問「能否搬成機器強制（lint / CI / hook / 測試 / schema）？」能且成本低就當場實作並在條目記位置；能但這次不做記「待硬化」；不能則記一句原因。**文件層是最弱的強制力——能上梯就上梯。**
-4. **審查** — 一個 reviewer 查重複／過度特化／可執行性，通過後寫入 `docs/contracts/`，隨改動 commit。
-5. 若無新契約，也要明說。
+1. **Candidate** — 新慣例、踩坑、用戶糾正先留 provenance、scope、日期；一次觀察不強制未來任務。
+2. **Active** — 再次觀察、使用者明確裁決或事故證據後升格，並附可執行檢查／測驗。
+3. **Hardened** — lint／CI／hook／test／schema 真正落地後升格，記錄位置。
+4. **Deprecated** — 過時規則保留原因與 replacement ID，不靜默刪除。
+5. 每次收尾複查 candidate、硬化欠帳與失效契約；沒有新 candidate 也要明說。
 
-每條條目維持四段格式，才保持可檢查：
+每條至少維持以下欄位：
 
 ```
-### <規則短句>
-- 規則：做 X 時必須／禁止 Y
-- 為什麼：一句話（踩過的坑或設計原因）＋日期
-- 檢查方式：可執行的驗證（grep／測試／指令）
-- 硬化狀態：已硬化（lint/CI/hook/測試位置）／待硬化／無法機械化＋原因
+- ID／status／規則／scope
+- provenance／為什麼／日期
+- 檢查方式／測驗
+- 強制層級與位置
+- 最近複查／deprecated reason／replacement ID
 ```
-
-「待硬化」是負債；下次任務收尾時會再複查有沒有還債。
 
 ---
 
@@ -88,15 +89,18 @@ agent 讀 [`harness-writing/harness-core-template.md`](../harness-writing/harnes
 ./healthcheck.sh
 ```
 
-它跑機器可判定的退化檢查，印出 `PASS=… WARN=… FAIL=…`。**exit 0 = 全過；exit 1 = 至少有一個 FAIL。** WARN 不擋但要看。檢查項目（來源：[`healthcheck.sh`](../healthcheck.sh)）：
+它需要 Python 3 來驗證測驗與 JSON manifest，並印出 `PASS=… WARN=… FAIL=…`。**exit 0 = 無 FAIL；exit 1 = 至少有一個 FAIL。** WARN 不擋但要看。檢查項目（來源：[`healthcheck.sh`](../healthcheck.sh)）：
 
 - **行數上限** — `SKILL.md` ≤150 行，每個 `references/*.md` ≤220（style contract 的硬規則）。
-- **frontmatter** — 每個 `SKILL.md` 以 `---` 開頭，且有 `name:` ＋ `description:`。
-- **測驗集足額** — 每份 domain 手冊的 `test-scenarios.md` ≥5 題且 ≥2 題 ★（meta／process skill 豁免）。
+- **frontmatter／章節** — 只有 `name`＋`description`、合法 kebab-case、`Use when...` 觸發條件、domain 必要章節。
+- **測驗集** — 每份 domain 手冊 ≥5 題、≥2 題 ★，每題具來源／情境／參考答案／不通過訊號；不足直接 FAIL。
+- **規則 manifest** — 跨任務高風險規則的 ID、狀態、來源／測驗／強制 reference 可定位。
+- **Harness tooling** — 內附 Python renderer／evaluation validator 可被語法解析。
+- **英文鏡像** — collection canonical skill／governance Markdown 有對應 `en/` 檔；target repo 本地生成的 `.claude/skills/harness/` 不屬於鏡像集合。
 - **簡體字混入** — 逐字核對過的純簡體字集（刻意排除與日文新字體同形的字，因本生態系含日文內容）；`en/` 翻譯目錄跳過。
 - **時效** — 任何超過六個月的「查證日期」標註發出 WARN，提示該重驗選型。
 
-任何 skill 改動後跑一次，並當季度儀式定期跑。
+任何 skill 改動後跑一次，並執行 `./tests/healthcheck_test.sh`。healthcheck 不會判斷規則語意、測驗鑑別力或 reviewer 是否真的獨立；這些仍需模型回歸測驗與 review。
 
 ---
 
@@ -109,7 +113,7 @@ agent 讀 [`harness-writing/harness-core-template.md`](../harness-writing/harnes
 3. 對照參考答案與明確的*不通過訊號*評分。
 4. **及格線：≥5/7 通過，且 ★ 題零不通過。** ★ 題不通過（例如接受 debug build 作為 release 改動的證據）代表這個模型還不能無人監督地接手這個領域。
 
-因為每條新規則都同時附一題新測驗，測驗集始終是當前規則集的忠實代理——這條同進退由 `healthcheck.sh` 強制。
+`healthcheck.sh` 強制題目結構與 manifest reference 完整性，但不能證明自然語言規則與測驗真的語意對齊；修改判準時仍必須由 reviewer 核對來源與失敗訊號。
 
 ---
 
@@ -140,7 +144,7 @@ Claude Code 與 Codex。`./install.sh` 預設同時安裝——`~/.claude/skills
 可以——skills 彼此獨立。全裝，只有相關的那份會觸發；或自己把單一資料夾（如 `android/`）複製到 `~/.claude/skills/android-dev-playbook/`。domain 手冊之間沒有交叉相依；`thinking-kernel` 與 `harness-writing` 只有在你*撰寫*新內容時才會參照 `_meta/style-contract.md`。
 
 **如何客製？**
-直接改 `SKILL.md` / `references/*.md`——它們是純 Markdown。守住行數上限與測驗規則，讓 `./healthcheck.sh` 保持綠燈；加一條規則就加一題測驗（這正是重點）。要客製*生成的專案 harness*，改它 `docs/contracts/` 裡的契約——那是設計好的擴充面，蒸餾／修剪／硬化迴圈會幫你維護。
+直接改 `SKILL.md` / `references/*.md`，再跑 regression tests 與 healthcheck。新觀察先進 candidate；升 active 時補可執行測驗，高風險跨任務規則同步更新 manifest。生成的專案 Harness 以 `docs/contracts/` 為契約擴充面、`docs/plans/<slug>/` 為唯一流程產出。
 
 **英文還是繁中？**
 繁體中文為正典。`./install.sh --lang en` 會安裝 [`en/`](../en/) 下有的英文鏡像，沒有的退回正典檔。歡迎翻譯；請對齊 [`_meta/style-contract.md`](../_meta/style-contract.md) 的結構與可裁決性標準。

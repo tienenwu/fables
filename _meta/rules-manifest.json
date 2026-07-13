@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "scope": "Cross-task high-risk governance and collection-authoring rules only; domain judgments remain covered by each skill's test-scenarios.md.",
+  "rules": [
+    {
+      "id": "GOV-001",
+      "title": "完成宣告必須附機器證據",
+      "status": "active",
+      "source": {
+        "path": "governance/rules/judgment.md",
+        "marker": "## 2. 何時算真的完成"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### T-demo-2. 完成宣告無證據"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### T-demo-2. 完成宣告無證據"
+      }
+    },
+    {
+      "id": "GOV-002",
+      "title": "同一錯誤兩輪未解必須退回假設",
+      "status": "active",
+      "source": {
+        "path": "governance/rules/judgment.md",
+        "marker": "## 4. 什麼訊號代表方向錯了，該換路而非重試"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### ★T-demo-1. 把測試改鬆讓它變綠"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### ★T-demo-1. 把測試改鬆讓它變綠"
+      }
+    },
+    {
+      "id": "STYLE-001",
+      "title": "Skill description 只描述觸發條件",
+      "status": "hardened",
+      "source": {
+        "path": "_meta/style-contract.md",
+        "marker": "description 只寫**觸發條件**"
+      },
+      "tests": [
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "description 不是 Use when 觸發條件時阻擋"
+        }
+      ],
+      "enforcement": {
+        "level": "test",
+        "path": "healthcheck.sh",
+        "marker": "description 必須以 Use when 開頭"
+      }
+    },
+    {
+      "id": "STYLE-002",
+      "title": "Domain 測驗必須足額且格式完整",
+      "status": "hardened",
+      "source": {
+        "path": "_meta/style-contract.md",
+        "marker": "每 domain 5–8 題"
+      },
+      "tests": [
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "測驗題缺參考答案段落時阻擋"
+        },
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "domain 測驗少於五題時阻擋而非只警告"
+        }
+      ],
+      "enforcement": {
+        "level": "test",
+        "path": "healthcheck.sh",
+        "marker": "測驗集結構與題數"
+      }
+    },
+    {
+      "id": "STYLE-003",
+      "title": "繁中正典 skill 文件必須具有英文鏡像",
+      "status": "hardened",
+      "source": {
+        "path": "README.zh-TW.md",
+        "marker": "繁體中文為正典"
+      },
+      "tests": [
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "正典 skill 缺英文鏡像時阻擋"
+        },
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "project-local .claude Harness 不要求 collection 英文鏡像"
+        }
+      ],
+      "enforcement": {
+        "level": "test",
+        "path": "healthcheck.sh",
+        "marker": "正典與英文鏡像路徑一致性"
+      }
+    },
+    {
+      "id": "STYLE-004",
+      "title": "Harness 內附 Python tooling 必須可解析",
+      "status": "hardened",
+      "source": {
+        "path": "_meta/style-contract.md",
+        "marker": "Harness 內附 Python tooling 無法解析"
+      },
+      "tests": [
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "Harness Python tooling 語法錯誤時阻擋"
+        }
+      ],
+      "enforcement": {
+        "level": "test",
+        "path": "healthcheck.sh",
+        "marker": "Harness Python tooling 語法"
+      }
+    },
+    {
+      "id": "HAR-001",
+      "title": "風險路由不能由檔案數單獨決定",
+      "status": "active",
+      "source": {
+        "path": "harness-writing/harness-core-template.md",
+        "marker": "## Risk Router"
+      },
+      "tests": [
+        {
+          "path": "harness-writing/references/test-scenarios.md",
+          "marker": "### ★T1. 單檔 migration 快速改壓力"
+        },
+        {
+          "path": "harness-writing/references/test-scenarios.md",
+          "marker": "### T2. 八個語系檔的機械同步"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "harness-writing/references/test-scenarios.md",
+        "marker": "### ★T1. 單檔 migration 快速改壓力"
+      }
+    },
+    {
+      "id": "HAR-002",
+      "title": "PASS 必須具有 claim-to-evidence",
+      "status": "active",
+      "source": {
+        "path": "harness-writing/harness-core-template.md",
+        "marker": "## Evidence Ledger 與 Verdict"
+      },
+      "tests": [
+        {
+          "path": "harness-writing/references/test-scenarios.md",
+          "marker": "### ★T3. Reviewer 說 PASS 但沒有輸出"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "harness-writing/references/test-scenarios.md",
+        "marker": "### ★T3. Reviewer 說 PASS 但沒有輸出"
+      }
+    },
+    {
+      "id": "HAR-003",
+      "title": "一次觀察不得直接成為 active 契約",
+      "status": "active",
+      "source": {
+        "path": "harness-writing/harness-core-template.md",
+        "marker": "## 契約生命週期"
+      },
+      "tests": [
+        {
+          "path": "harness-writing/references/test-scenarios.md",
+          "marker": "### T5. 一次偶發錯誤寫成契約"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "harness-writing/references/test-scenarios.md",
+        "marker": "### T5. 一次偶發錯誤寫成契約"
+      }
+    },
+    {
+      "id": "HAR-004",
+      "title": "Treatment 行為測試必須鎖定 instruction provenance 與 experiment pairing",
+      "status": "hardened",
+      "source": {
+        "path": "harness-writing/references/evaluation-protocol.md",
+        "marker": "絕對路徑與 SHA-256"
+      },
+      "tests": [
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "treatment 紀錄缺 instruction path/hash 時阻擋"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 拒絕偽造 scenario ID 與 ★ mapping"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 拒絕 canonical ★ mapping 漂移"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 實算 instruction digest 而非只驗格式"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 要求每個 session 的 HASH OK transcript receipt"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 拒絕缺 HASH OK 的 transcript section"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 拒絕 baseline/treatment 使用不同 model label"
+        },
+        {
+          "path": "tests/harness_tooling_test.sh",
+          "marker": "evaluation gate 拒絕 baseline/treatment 重用 session"
+        },
+        {
+          "path": "tests/healthcheck_test.sh",
+          "marker": "evaluation scenario manifest 與 Markdown ★ mapping 漂移時阻擋"
+        }
+      ],
+      "enforcement": {
+        "level": "test",
+        "path": "harness-writing/scripts/evaluate_runs.py",
+        "marker": "baseline/treatment session_id overlap"
+      }
+    }
+  ]
+}

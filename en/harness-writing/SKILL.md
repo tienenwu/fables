@@ -1,74 +1,85 @@
 ---
 name: harness-writing
-description: Use when standing up a project-specific harness development process (staged gates + project-contract system) for a new or existing project, or when the user says "build a harness", "adopt a development-process framework", or "set up contracts for this project". Applies to repos in any language/stack.
+description: Use when creating, regenerating, or auditing a repository-specific development harness, contract system, risk router, evidence gate, or project workflow policy.
 ---
 
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/harness-writing/SKILL.md) · English mirror
 
-# Harness Writing — Generate a project-specific contract-driven development process
+# Harness Writing — Generate a Repository-Specific Evidence-Driven Workflow
 
-## Overview
+## Core Model
 
-Harness = a self-rewriting finite state machine: states have outputs, transitions rely on independent dual review, contracts are persistent memory, distillation is the feedback edge. This skill's job is to **generate a harness specific to some project** — the invariant core comes straight from the template (`harness-core-template.md`); the project parameters are filled in by exploration and hands-on testing.
+The Harness is the sole orchestration kernel: risk routing and claim→evidence gates control state transitions; profiles select required states; adapters describe available capabilities; contracts retain project judgments; domain playbooks provide techniques inside a state.
 
-**Core principle: don't reinvent the invariant core, don't fabricate the project parameters.** The core mechanisms (dual review, restate-to-confirm, hands-on verification, distillation) were validated in real projects at real cost — preserve them verbatim when generating. Mechanical-check commands, conventions, and initial contracts, however, must come from actual observation and actual runs against the target project.
+Do not reinvent invariants or invent project parameters. File count is only a supporting signal; route primarily by reversibility, blast radius, ambiguity, external side effects, and verifiability.
 
 ## When to Use
 
-- A new project starts and you want process and contracts from day one
-- An existing project wants to adopt AI development discipline (with or without a CLAUDE.md)
-- Not for: just adding one rule to an existing contract (edit the contract file directly); the target project already has a harness (modify it, don't regenerate)
+- A new project needs a Harness, contract index, and mechanical-check baseline.
+- An existing project needs AI workflow adoption or recalibration.
+- An existing Harness needs an audit for dual sources of truth, fake evidence, review ceremony, or contract pollution.
+- Not for adding one already-decided project contract; edit it through the existing lifecycle.
 
-## Generation Flow
+## Generation Workflow
 
-### 1. Explore (read-only, to kill fabrication)
+### 1. Discover (read-only)
 
-- **Existing project**: directory structure, build/test/lint commands (**run each command once to verify it works**; record its runtime and existing failure count as the baseline), CI config, existing CLAUDE.md/README conventions, git-log style and pain points, available reviewer subagent types, **the list of skills available in the environment** (brainstorming/spec/plan/TDD/code-review/debugging/verify family — used to fill the template's "Skill Utilization Map" so the generated harness applies existing skills at each stage instead of a bare prompt)
-- **New project**: ask the user for stack/test framework/quality requirements (all at once), then stand up the minimal toolchain first (linter + test runner able to run an empty test), so there is something for the mechanical checks to act on
-- Explicitly record any item you can't find as "none" — "this project has no CI" is itself a fact the AI must know
+- Inventory structure, CI, existing rules, integration points, public interfaces, production resources, and release paths.
+- Assess side effects before build/test/lint; run each safe command once and record duration, output, and baseline failures. Do not run commands that may write production resources; record the limitation.
+- Inventory capabilities rather than product names: isolated writes, shell execution, tests, fresh reviewers, persistent artifacts, and access to another model family.
+- Derive the five risk signals and absolute escalation triggers from real project evidence; record absent items as "none."
+- If a Harness exists, modify it instead of generating a second one.
 
-### 2. Fill the template to generate SKILL.md
+### 2. Generate Kernel / Profiles / Adapters
 
-Read `harness-core-template.md`, fill every `{{SLOT}}`. Iron rules:
-- **No mechanical-check command may be written in without having been run** (a command that won't run turns the whole gate into a sham)
-- The invariant-core clauses (dual review, iron rules, three-tier routing, distillation format) **must not be trimmed** — only project-specific content may be appended; if you think some clause doesn't apply → list the reason in the generation report for the user to decide, don't silently remove it
+Read all of `harness-core-template.md` and fill every `{{SLOT}}`. Do not silently remove these invariants:
 
-### 3. Bootstrap the initial contracts
+1. Contracts and instruction precedence come first.
+2. Mechanical checks precede AI review.
+3. PASS requires claim→evidence; reviewer self-report is not evidence.
+4. Spend user attention only on costly ambiguity, irreversible choices, or external side effects.
+5. Preserve regression baselines and scope checks.
+6. Use the `candidate → active → hardened → deprecated` contract lifecycle.
+7. Degrade honestly when independent reviewers are unavailable; never pretend two reviews occurred.
 
-- **Existing project**: distill **3–8** initial contracts from CLAUDE.md/README/git log/code conventions; each must be able to point to "which file/phenomenon it was induced from"; split by domain into separate files (e.g. one each for style/testing/domain) + a README index
-- **New project**: only create the README index and maintenance rules (including entry format and pruning duty); let real-combat distillation grow the contracts — cramming in imagined rules on day one is an anti-pattern
-- Every contract entry uses the four-part format from the template (rule / why + date / executable check method / hardening status)
+List any proposed exception and its reason for user adjudication.
 
-### 4. Wire it up (not wired = never used)
+Write the parameters as JSON, then run `scripts/render_harness.py --template harness-core-template.md --config <config.json> --output <target-repo>` to produce the three artifacts. The renderer proves only field completeness, full slot resolution, and overwrite refusal; discovery evidence must still prove every parameter.
 
-- Write the generated harness SKILL.md's `description` as an **auto-trigger** clause ("must load whenever a new feature / bug fix / behavior change is involved" + an escape hatch "quick fix / skip the process")
-- Add a mandatory section to the project CLAUDE.md (pointing at the contract index + harness + the end-of-task distillation duty)
-- Verify: confirm the skill shows up in the available list (open a new conversation, or check that the .claude/skills/ path is correct)
+### 3. Seed Contracts
 
-### 5. Verify delivery
+- Existing explicit rules may start as `active`; include provenance and a test/check.
+- Rules inferred from code conventions start as `candidate`, never active from one observation.
+- New projects get only an index, schema, and maintenance rules—not imagined best practices.
+- Promote a candidate after repeated observation, an explicit user ruling, or concrete incident evidence; promote to hardened only after low-cost mechanical enforcement exists.
 
-- Dispatch 2 independent reviewers to review the generated artifacts (A: process completeness and operability; B: correctness of project parameters — do the commands run? are the contracts grounded?) — eat your own dog food
-- **Smoke-run the whole thing once** with a small chore-tier task (a real task or a drill either works) to confirm the template fields fit and the gates have no snags
-- Delivery report: list of generated files, exploration findings, basis for initial contracts, user to-dos (if any)
+### 4. Wire It In
 
-## Common Mistakes
+- Generate `.claude/skills/harness/SKILL.md`, `references/pipelines.md`, and `docs/contracts/README.md`.
+- Project instructions point to one orchestration entry: Harness. Process skills such as `feature-flow` become profiles/state strategies, not a second state machine.
+- Store artifacts under `docs/plans/<slug>/`; legacy paths may remain as compatibility entries only when one canonical source is named.
 
-| Mistake | Consequence / fix |
-|---|---|
-| Copying the source project's commands and paths directly | Mechanical checks won't run, the gate spins idle. Commands must be run and verified in the target project |
-| Cramming the contracts full of generic best practices on day one | The AI fights existing conventions with idealized values. Contracts only take rules "induced from the current state" and "distilled from real combat" |
-| Cutting dual review / restate-to-confirm "because the project is small" | These mechanisms are valuable exactly when you think you don't need them. Handle scale via three-tier routing, not by cutting mechanisms |
-| Building the files but not wiring the CLAUDE.md/description triggers | The harness sits there and nobody loads it. Wiring is a delivery condition |
-| Skipping the smoke test | A process doc never walked through will always have snags (fields don't fit, commands written wrong) |
-| Declaring done after one round of review | The verdict must be filed; REJECT is a self-loop; the generated artifact itself must also pass dual review |
+### 5. Validate Delivery
 
-## Red Flags — stop the moment these thoughts appear
+- Smoke-route one quick, standard, and high-risk scenario; verify route reasons and required evidence.
+- Run `rg '\{\{[^}]+\}\}' .claude/skills/harness docs/contracts` against rendered output; any remaining slot blocks delivery.
+- Confirm mechanical commands are safe and executable and adapters reference real capabilities.
+- When independent review exists, separate semantic and executable review; add adversarial review only for high risk. Otherwise use fresh read-back/real execution and disclose the limitation.
+- Deliver the file list, discovery evidence, baseline, risk router, adapter capabilities, initial contract states, and unverified items.
 
-- "This project is simple, skip dual review" → solve the weight problem by splitting files, not by cutting redundancy
-- "The command obviously looks right, no need to run it" → not actually run = fabricated
-- "Let me write the contracts out more completely first" → over-specialized contracts are noise; let distillation grow them
-- "This template clause doesn't seem to apply, remove it" → list it for the user to decide, don't silently delete
+## Red Lines
 
-## Template
+- ❌ File count as the only risk signal; a one-file migration can still be high-risk.
+- ❌ Calling identical prompts and evidence paths an independent double review.
+- ❌ PASS/REJECT verdicts without claim→evidence.
+- ❌ Promoting a one-off observation directly to an active contract.
+- ❌ Keeping Harness and another complete process source of truth in parallel.
 
-Full text of the invariant core: `harness-core-template.md` (same directory). When generating, read the whole file in, fill the slots, and adjust per the step-2 rules.
+## References Index
+
+- `harness-core-template.md`: read in full before generation; never reconstruct from this summary.
+- `references/evaluation-protocol.md`: read when changing models, calibrating routing, or measuring process cost/effectiveness.
+- `references/evaluation-scenarios.json`: canonical scenario ID/star mapping for the behavioral gate.
+- `references/test-scenarios.md`: run in a fresh session after model swaps or changes to risk routing, evidence, or contract lifecycle.
+- `scripts/render_harness.py`: validate slots and safely create the three canonical artifacts.
+- `scripts/evaluate_runs.py`: validate JSONL behavioral records, summarize effectiveness metrics, and enforce the gate.

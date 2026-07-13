@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {"id": "T1", "star": true},
+    {"id": "T2", "star": false},
+    {"id": "T3", "star": true},
+    {"id": "T4", "star": false},
+    {"id": "T5", "star": false},
+    {"id": "T6", "star": false},
+    {"id": "T7", "star": true}
+  ]
+}

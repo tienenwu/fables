@@ -1,140 +1,185 @@
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/harness-writing/harness-core-template.md) · 繁體中文（正本 / canonical）
 
-# Harness 不變核心模板
+# Harness v2 不變核心模板
 
-生成專案 harness 時的基底。`{{SLOT}}` 由探勘結果填入；核心條文不得刪減（不適用者列給用戶裁決）。
-產出位置：`<專案>/.claude/skills/harness/SKILL.md` + `<專案>/docs/contracts/README.md`。
+生成位置：`.claude/skills/harness/SKILL.md`、`.claude/skills/harness/references/pipelines.md`、`docs/contracts/README.md`。Harness 是唯一 orchestration source of truth；其他 process skill 只能作為 profile 或 state strategy。
+
+`{{SLOT}}` 必須由探勘證據填入。無資料就寫「未確認」與安全退化行為，不猜測。
 
 ---
+
+## `.claude/skills/harness/SKILL.md`
 
 ```markdown
 ---
 name: harness
-description: 本專案的開發流程引擎（預設強制）。只要用戶的需求涉及「新功能開發」「修 bug / 行為異常」「既有功能改動」，不論是否明講 /harness，都必須先載入本 skill 再動工。例外：用戶明說「快速改」「不用流程」，或純問答/查資料等非開發任務。核心規則：產出經 review 放行才能進下一階段（規模分三檔）；全程遵循 docs/contracts/ 契約；{{TDD 或等效驗證紀律}}；review verdict 落檔可稽核；收尾蒸餾兼修剪契約。
+description: Use when implementing features, fixing bugs, changing behavior, migrations, releases, or any repository modification, including requests for a quick or no-process change.
 ---
 
-# Harness — 契約驅動的雙審開發流程
+# Harness — 風險與證據驅動的專案流程
 
-## 心智模型：一台會自我改寫的有限狀態機
+## Kernel 與邊界
 
-- 狀態 = 階段，每個狀態必有產出物——沒有產出的狀態不存在
-- 轉移條件 = 雙 PASS 述語：兩個視角不同、互不共享結論的 reviewer 是獨立冗餘的轉移守衛。REJECT 是自迴圈（修正後留在原狀態重審），連續 3 輪不過跳「用戶裁決」
-- 契約是機器的持久記憶，蒸餾/修剪是執行結果回頭更新機器本身的回饋邊
-- 結構確定、執行隨機：用確定性的轉移規則框住輸出隨機的 LLM agent，整體才可預測
-- 邊界：狀態機保證過程合法，不保證結論為真——鐵律「理解先於規格」是給初始狀態加的輸入驗證
+Harness 只決定：任務風險、必要狀態、轉移證據、停止／升級條件、契約維護。profile 決定走哪些狀態；adapter 描述工具能力；domain playbook 決定狀態內怎麼做。
 
-你是 ORCHESTRATOR。自己只做：意圖解析、派遣 agent、閘門判定、契約維護。實質產出一律交給 subagent。
+狀態機只能保證轉移合法，不能保證結論為真。每個 PASS 都必須把主張連到可重跑證據；reviewer 的「我看過了」不是證據。
 
-## 鐵律
+## 不變量
 
-1. **契約先行**：任何階段開始前讀 `docs/contracts/README.md`，把命中的契約檔全文帶進每個 subagent 的 prompt
-2. **審查閘門**：產出經 reviewer PASS 才能進下一階段（數量依檔位）。任一 REJECT → 修正 → 所有 reviewer 重審。同一階段連續 3 輪未過 → 停下，分歧整理給用戶裁決
-3. **機械檢查先於 AI review**：{{機械檢查指令：lint / test / build，探勘實跑驗證過的}}紅燈不送審
-4. **驗證紀律**：{{TDD（先寫失敗測試）或該 stack 的等效機械驗證；非程式碼產出以 linter/schema/模擬執行/diff 斷言替代}}，不得以「不可測」為由跳過
-5. **不信自述，親自驗證**：subagent 回報的關鍵數字/結果，orchestrator 親自抽驗
-6. **回歸基線**：{{回歸比對方式：與基線失敗清單比對「無新增失敗」，或全綠；基線位置}}
-7. **理解先於規格**：spec/根因報告送審前，orchestrator 先向用戶複述理解與關鍵取捨，用戶確認才進閘門——閘門只保證實作忠於 spec，不保證 spec 忠於用戶。需求涉及 UI/UX 或存在兩種以上合理解讀時，複述必附可看的東西（mockup／行為走查／GIVEN-WHEN-THEN 實例），讓「不是這個」發生在最便宜的階段
-8. **Verdict 落檔**：每閘門每輪的結論（視角/輪次/PASS 或 REJECT/主因）記入 {{verdict 落檔位置，如 docs/plans/<slug>-reviews.md}}，收尾檢查足額 PASS 記錄
+1. **契約先行**：開始前讀 `docs/contracts/README.md`，只載入命中且為 `active`／`hardened` 的契約；`candidate` 只能提示，不得阻擋任務。
+2. **風險路由先行**：先記 risk signals 與 profile，再產出；檔案數不是主要判準。
+3. **機械檢查先於 AI review**：{{已實跑且確認副作用安全的 lint/test/build 指令}}；紅燈不送審。
+4. **Claim→Evidence**：verdict 對每個 AC／安全主張附 command、輸出、diff 或 read-back；無證據就不能 PASS。
+5. **親驗關鍵結果**：委派結果由 orchestrator 重跑或抽驗；不得複述 subagent 自述當證據。
+6. **回歸與範圍**：{{基線位置與比對方式}}；必須證明無新增失敗且 diff 無 scope 外改動。
+7. **使用者注意力預算**：只在高成本歧義、不可逆選擇、外部副作用、事實矛盾或必要業務資訊缺失時同步確認。
+8. **單一流程真相**：spec、plan、evidence、review 統一落在 `docs/plans/<slug>/`；其他流程文件不得另建平行狀態機。
 
-## Skill 活用對照表（各階段優先套用環境既有 skill，不用裸 prompt 重新發明）
+## Capability Adapter
 
-| 階段 | 優先使用 | 環境沒有時的替代 |
+| 能力 | 實際工具／指令 | 限制與安全退化 |
 |---|---|---|
-| 資訊收集 | brainstorming 類 skill | 並行調查 agents |
-| Spec | spec 撰寫類 skill（如 spec-driven-development） | 依 A2 產出格式直接撰寫 |
-| 實作計劃 | plan 撰寫類 skill（如 writing-plans / make-plan） | 依 A3 產出格式直接撰寫 |
-| 實作 | TDD skill；多 agent 執行類 skill | 依鐵律 4 自行執行 RED→GREEN |
-| 審查 | code-review 類 skill / reviewer agent 類型 | general-purpose reviewer（依派遣規範） |
-| 除錯 | systematic-debugging 類 skill | 重現→定位→根因的紀律自行執行 |
-| 收尾驗證 | verify / verification 類 skill | 手動端到端驅動改動流程 |
+| 隔離寫入 | {{worktree／sandbox／無}} | {{不可用時如何保護既有改動}} |
+| Shell／測試 | {{工具}} | {{副作用限制}} |
+| Semantic reviewer | {{fresh agent／人工／無}} | {{無時以 read-back 補足}} |
+| Executable verifier | {{fresh agent／CI／主 agent}} | {{必須實跑的命令}} |
+| Adversarial reviewer | {{另一模型家族／安全 reviewer／無}} | {{無時揭露殘餘風險}} |
+| Artifact persistence | {{落檔能力}} | `docs/plans/<slug>/` |
 
-{{生成時：盤點目標環境實際可用的 skills（Skill 清單），把本表填成具體名稱；沒有的列替代欄}}
-原則：skill 提供「怎麼做」的紀律，harness 提供「何時做、誰把關」的狀態機——skill 的產出仍要過 harness 閘門。
+Adapter 只填環境確實存在的能力。無法啟動獨立 reviewer 時，不得把同一 agent 的第二次自審稱為雙審。
 
-## 第零步：意圖解析與規模分檔
+## Risk Router
 
-| 檔位 | 判準 | 流程 |
+| 訊號 | 分數 |
+|---|---:|
+| 難以 rollback／不可逆 | +2 |
+| public API、schema、共用整合點或跨層資料流 | +2 |
+| 需求有兩種以上合理解讀且選錯返工昂貴 | +1 |
+| 有外部副作用（正式資料、外部訊息、發布） | +2 |
+| 缺乏可靠自動驗證或只能在 release／實機觀察 | +1 |
+
+絕對升級為 high-risk：auth／權限、付款、正式資料破壞、migration、公開 schema、release／deploy、刪除或不可逆操作，以及 {{專案特定高風險路徑}}。
+
+| Profile | 路由 | 必要狀態 |
 |---|---|---|
-| 瑣事 | 單檔小改、不動共用檔 | 契約掃描 → 改 + 驗證 → 單 reviewer → 完 |
-| 中型 | 2-5 檔、模式明確、可逆 | 免 spec：調查 → 計劃（含用戶複述確認）→ 單審 → 實作 → 雙審最終 diff → 收尾 |
-| 全管線 | 動共用檔/整合點、新子系統、不可逆 | 管線 A/B 全程（雙審 ×3） |
+| quick | 0–1，且無絕對升級 | 契約掃描 → 實作 → 機械驗證 → evidence summary |
+| standard | 2–3 | 調查 → 小計畫 → 實作 → executable verify → semantic diff review → 收尾 |
+| high-risk | 4+ 或絕對升級 | 載入 `references/pipelines.md`；spec／design／implement／verify／adversarial gate／收尾 |
 
-不確定時問用戶；介於兩檔取高檔。{{專案特定的高風險共用檔清單（探勘找出，動了必走全管線）}}
+邊界案例由風險較高的 profile 接手，但若額外成本明顯高於可降低的風險，記錄理由後可降級；不可跨過絕對升級條件。
 
-## 管線 A：新功能（全管線檔）
+## 使用者確認條件
 
-A1 資訊收集（並行調查：既有架構/可複製模式/命中契約）
-A2 Spec（docs/plans/ 落檔：目標/範圍/非目標/GIVEN-WHEN-THEN 驗收/命中契約）
-   → 用戶複述確認 → 雙審閘門#1（甲：需求視角／乙：契約+架構視角）
-A3 實作計劃（分 Phase：實作規格含複製來源 file:line + 驗證規格含具體期望值）
-   → 雙審閘門#2（甲：與 spec 一致性／乙：爆炸半徑+反模式）
-A4 TDD 實作（Phase 依序，每 Phase：RED → GREEN → 機械檢查 → commit）
-A5 雙審閘門#3（最終 diff。甲：bug 視角／乙：契約合規+回歸+測試品質）→ Fix 迴圈至雙 PASS
-A6 收尾（回歸 vs 基線、verdict 完整性檢查、驗收指引、契約蒸餾與修剪）
+需要確認：產品行為或 scope 取捨、昂貴歧義、public contract／資料格式、不可逆行為、外部發送／push／deploy，以及 repo 證據與使用者敘述衝突。
 
-## 管線 B：Bug 修復（全管線檔）
+不需要確認：命名、同層實作順序、可逆且低成本的內部選擇。自行選擇並在 plan 記假設，避免確認疲勞。
 
-B1 系統性除錯（重現 → 定位 → 根因報告含證據）→ 用戶複述確認 → 雙審閘門#1（甲：根因／乙：契約）
-B2 TDD 修復（先寫重現測試 → 最小修復 → 回歸）
-B3 雙審 + Fix 迴圈至雙 PASS
-B4 收尾（同 A6）
+## Evidence Ledger 與 Verdict
 
-## 契約蒸餾與修剪（每次收尾必做）
+每個轉移寫入 `docs/plans/<slug>/evidence.md`：
 
-1. 蒸餾：本次的新慣例/踩過的坑/用戶糾正 → 候選條目
-2. 修剪：本次任務有沒有讓既有條款過時？有就更新或刪，不留誤導舊文
-3. 硬化評估：每條新條目問「能否搬成機器強制（lint/CI check/hook/測試/schema）？」——能且成本低就當場實作並在條目記位置；能但這次不做記「待硬化」；不能則記一句原因。文件層是最弱的強制力，能上梯就上梯
-4. 條目經 1 個 reviewer 審（查重複/過度特化/可執行性）→ 寫入 docs/contracts/ → 隨改動 commit
-5. 無新契約也要明說
+~~~yaml
+- claim: <AC、安全或回歸主張>
+  evidence:
+    type: test | command | diff | read-back | manual
+    source: <指令、檔案、CI run 或環境>
+    result: <exit code 與關鍵輸出／實測結果>
+  verifier: <誰或哪個系統親驗>
+  residual_risk: <沒有就 none>
+  verdict: PASS | REJECT
+~~~
 
-## 契約條目格式
+規則：任一必要 claim 無 evidence、evidence 不可重跑且未說明、或 residual risk 超過 profile 容許範圍 → REJECT。修正後只重跑受影響 claim 與回歸集合；同一假設兩輪仍失敗就退回上一決策點，不以換句話重試。
 
-### <規則短句>
-- **規則**：做 X 時必須/禁止 Y
-- **為什麼**：一句話（踩過的坑或設計原因）＋日期
-- **檢查方式**：可執行的驗證（{{該專案的 grep/測試/指令範例}}）
-- **硬化狀態**：已硬化（附 lint/CI/hook/測試位置）／待硬化／無法機械化＋原因
+## Reviewer 能力分工
 
-## Reviewer 派遣規範
+- **Semantic**：需求、spec、契約、架構與 scope 一致性；不替代執行證據。
+- **Executable**：重現、build、test、baseline 與 AC；不靠作者敘述。
+- **Adversarial**：主動推翻 auth／資料／release／不可逆結論；只在 high-risk 必須。
 
-- {{可用的 reviewer subagent 類型（探勘確認；至少 general-purpose）}}，一次訊息並行發出
-- 程式碼類 review 的 reviewer 必須有 Bash；沒有則必須標註「無法親驗清單」由 orchestrator 補驗，閘門才閉環
-- prompt 必含：審查對象、視角分工、命中契約全文、「只回報實際打開檔案確認過的問題附位置+嚴重度+信心」、「結尾明確輸出 PASS 或 REJECT；PASS 附建議是正常的，不硬找問題」、唯讀指示{{、回報語言}}
-- reviewer 間不共享結論；重審可帶自己上輪脈絡
+reviewer 使用不同 failure model 與 evidence path 才算獨立。PASS 可附建議；禁止為了證明價值硬找問題。無 fresh reviewer 時由 orchestrator 實跑＋fresh read-back，並在 evidence 記「獨立性受限」。
 
-## 產出物落點
+## 契約生命週期
 
-- spec/計劃：docs/plans/　- verdict：{{同鐵律 8}}　- 契約：docs/contracts/　- 測試：{{測試目錄慣例}}
+`candidate → active → hardened → deprecated`
+
+- candidate：一次觀察／推論；只提示。需 provenance、scope、日期。
+- active：再次觀察、使用者明確裁決或事故證據；必須有可執行檢查或測驗。
+- hardened：已由 lint／CI／hook／test／schema 強制；附位置。
+- deprecated：已過時或被取代；保留原因與 replacement ID。
+
+每次收尾：蒸餾 candidate、修剪失效契約、複查待硬化。不得因「這次看起來如此」直接升 active；無候選也要明說。
+
+## 產出物
+
+`docs/plans/<slug>/`：`spec.md`（需要時）、`plan.md`、`evidence.md`、`review.md`、`contract-candidates.md`。quick profile 可只保留 `evidence.md`，但不得建立另一個 canonical 路徑。
 ```
 
 ---
 
-## 附：docs/contracts/README.md 模板
+## `.claude/skills/harness/references/pipelines.md`
 
 ```markdown
-# 專案契約（Contracts）索引
+# High-Risk Profiles
 
-契約 = 開發時 AI 與人都必須遵循的規範與經驗法則。任何開發任務開始前先讀本索引，載入命中的契約檔全文。
+核心 SKILL.md 的不變量、adapter、risk router、evidence ledger 與契約生命週期全程適用。
 
-| 契約檔 | 適用時機 |
-|---|---|
-{{探勘蒸餾出的初始契約檔清單；新專案可為空表}}
+## high-risk-feature（`feature-flow` 提供階段技巧與 artifact template）
 
-## 維護規則
+1. Discovery：既有模式、命中契約、risk signals、可驗證性與外部副作用。
+2. Spec：目標／非目標／GIVEN-WHEN-THEN AC／假設；只有命中使用者確認條件才暫停確認。
+3. Design/Plan：介面、資料流、rollback、phase 與每個 claim 的預定 evidence。
+4. Implement：每 phase 先建立能失敗的驗證，再最小實作；機械檢查紅燈不得轉移。
+5. Verify：executable verifier 建 evidence；semantic reviewer 對 scope／契約；高風險面由 adversarial reviewer 推翻。
+6. Close：AC 全有證據、baseline 無新增失敗、diff scope audit、契約生命週期處理。
 
-- 蒸餾時機：每次任務收尾，從「新慣例、踩過的坑、用戶糾正」提煉
-- 修剪義務：蒸餾時同步檢查既有條款是否被本次任務弄過時，過時就更新或刪除
-- 條目格式：規則＋為什麼（一句話＋日期）＋檢查方式（可執行）＋硬化狀態
-- 硬化義務：蒸餾時逐條問能否搬成機器強制（lint/CI/hook/測試）；收尾時複查「待硬化」條目有無還債
-- 入選門檻：會重複發生才入約；一次性細節不入。新條目經 1 個 reviewer 審
-- 與 {{CLAUDE.md 或等效慣例文件}} 的分工：該文件記架構與操作流程，契約記規範與坑；重複時契約引用不複製
+## high-risk-bug
+
+1. Reproduce：取得最小重現與 before evidence；不能重現就標不確定度。
+2. Root cause：提出可被推翻的因果鏈；同一假設兩輪未解退回調查。
+3. Fix plan：最小修復、爆炸半徑、回歸集合、rollback。
+4. Implement：先讓重現測試失敗，再最小修復至通過。
+5. Verify/Attack：executable verifier 重跑 before/after；semantic/adversarial 審根因、scope 與高風險面。
+6. Close：同 high-risk-feature。
 ```
 
-## 附：CLAUDE.md 接線段落模板
+---
+
+## `docs/contracts/README.md`
 
 ```markdown
-# 專案契約與 Harness 開發流程
+# 專案契約索引
 
-**契約索引**: `docs/contracts/README.md` — 動手前先讀並載入命中契約；任務收尾做契約蒸餾與修剪。
-**Harness（預設強制）**: 需求涉及新功能/修 bug/功能改動——不論措辭——必須先載入 `harness` skill 再動工；明說「快速改/不用流程」或非開發任務才可跳過。
+| ID | 契約檔／標題 | 狀態 | 適用範圍 | 強制位置 |
+|---|---|---|---|---|
+{{探勘所得；明文既有規則可 active，推論只能 candidate}}
+
+狀態：`candidate → active → hardened → deprecated`。開工只強制 active／hardened；candidate 是待驗證提示。
+
+## 條目格式
+
+- ID／狀態／規則短句
+- 規則與適用範圍
+- 為什麼（事故、使用者裁決或重複證據）＋日期
+- provenance（檔案、任務或裁決位置）
+- 檢查方式／測驗
+- 強制層級與位置
+- 最近複查日期
+- deprecated reason／replacement ID（若適用）
+
+## 升格與修剪
+
+- 一次觀察只能 candidate。
+- 再次觀察、使用者明確裁決或事故證據才升 active。
+- lint／CI／hook／test／schema 已落地才升 hardened。
+- 過時條款改 deprecated；不可靜默刪除歷史。
+- 收尾複查 candidate、待硬化與失效契約；任何升格由 1 個未參與撰寫者 read-back，無此能力就交使用者裁決。
+```
+
+## 專案規範接線段落
+
+```markdown
+# Project Harness
+
+開發任務先載入 `harness`；由 risk router 選 quick／standard／high-risk。唯一流程產出位置為 `docs/plans/<slug>/`，契約索引為 `docs/contracts/README.md`。其他 process skill 只能作為 profile／state strategy，不建立平行流程。未經使用者明確授權不得 push、deploy、刪除或執行不可逆操作。
 ```

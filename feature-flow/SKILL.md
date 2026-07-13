@@ -1,100 +1,89 @@
 ---
 name: feature-flow
-description: Full spec-driven workflow for substantial features or refactors that span multiple files/modules. Combines OpenSpec's propose→apply→archive pipeline with agent-skills' planning, TDD, incremental implementation, and multi-axis review. Produces spec/design/tasks artifacts, drives a review-fix loop, and ends with shipping verification. Use when the change is non-trivial, touches multiple layers, or involves architectural decisions.
-metadata:
-  version: "1.1"
+description: Use when a feature or refactor changes public contracts, schemas, shared integration points, cross-layer data flow, release behavior, or other high-risk architecture decisions.
 ---
 
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/feature-flow/SKILL.md) · 繁體中文（正本 / canonical）
 
-# feature-flow — 規格驅動的完整功能開發流程
+# feature-flow — Harness 的 high-risk-feature profile
 
-融合 **OpenSpec 的 change lifecycle** 與 **agent-skills 的工程紀律**。適用於「值得留下決策紀錄」的變更：新功能、跨模組重構、API 設計、資料遷移。
+## 核心原則
+
+本 skill 提供高風險功能的 spec／design／implementation 技巧與 artifact template；Harness 存在時，風險路由、狀態轉移、證據與契約生命週期一律由 Harness 決定。本 skill 不建立第二套狀態機。
+
+若專案沒有 Harness，仍沿用下列 profile，但先建立 risk assessment 與單一產出根目錄 `docs/plans/<slug>/`。
 
 ## 何時用
 
-✅ 適用：新功能跨 3+ 檔案或涉及新模組／修改 public API 或共用元件介面／需要架構決策（state 管理、資料流、快取策略、認證）／資料遷移、schema 變更／重構牽動多個使用點／預估工時 > 半天。
+適用：public API／schema／共用整合點、跨層資料流、migration、release、auth／付款／正式資料，或需求歧義與回滾成本都高的功能。
 
-❌ 不適用：小改 → `quick-fix`；想法尚未成形 → 先 `openspec-explore` 或 `superpowers:brainstorming`。
+不適用：只因檔案多；低風險機械變更走 quick／standard。若 design 寫不出實質取捨、也沒有絕對升級條件，回 risk router 降級。
 
-實戰分流表（含「3+ 檔但無架構決策 → quick-fix」與 over-engineering 警訊）：見 `references/lessons.md`。
+## Profile 狀態
 
-## 六階段流程（嚴格依序，每階段有檢查點）
+### 1. Discovery / Risk
 
-```
-┌──────────┐ ┌──────────┐ ┌──────────┐ ┌─────────────┐ ┌──────────┐ ┌──────────┐
-│ 1. Spec  │→│ 2. Design│→│ 3. Tasks │→│4. Implement │→│ 5. Review│→│ 6. Ship  │
-│  (Why)   │ │  (How)   │ │ (Break)  │ │ (TDD loop)  │ │ (5-axis) │ │ (Verify) │
-└──────────┘ └──────────┘ └──────────┘ └─────────────┘ └──────────┘ └──────────┘
-     ▲______________________________________________________│
-                   Review-fix loop：Stage 5 不過回 Stage 4
-```
+產出 `plan.md` 的 Risk Assessment：五個風險訊號、絕對升級條件、命中契約、既有可複製模式、外部副作用與驗證限制。
 
-產出位置：`specs/changes/<YYYY-MM-DD>-<kebab-change-name>/` 下的 proposal.md / design.md / tasks.md / review.md / shipping.md（五份模板全文見 `references/artifact-templates.md`）。若專案已有 OpenSpec `openspec/changes/` 或類似目錄，**優先沿用**。完成 merge 後移至 `specs/changes/archive/`。
+檔案數只記錄爆炸半徑，不直接決定 profile。
 
-## Stage 1 — Spec（Why & What）
+### 2. Spec
 
-- 目標：動手前把 Why 與驗收標準白紙黑字化。產出 `proposal.md`（Why／What in-out scope／Acceptance Criteria／Risks & Assumptions）。
-- **檢查點 ✅**：用戶確認 proposal.md 後才進 Stage 2。模糊處用 `AskUserQuestion` 問清楚。
-- **原型先行**：需求涉及 UI/UX 或存在兩種以上合理解讀時，proposal 必附可看的東西（ASCII mockup／行為走查／截圖標註），讓用戶對實物而非文字點頭——「不是這個」發生得越早越便宜。
+產出 `spec.md`：Why、in/out scope、GIVEN-WHEN-THEN AC、假設、非目標與 rollback 條件。
 
-## Stage 2 — Design（How）
+只有昂貴歧義、產品／scope 取捨、public contract、不可逆或外部副作用需要使用者確認。命名與可逆內部選擇自行決定並記假設。
 
-- 目標：決定技術路徑，留下取捨紀錄。產出 `design.md`（Architecture／Key Decisions 表／Interfaces／Migration／Test Strategy）。
-- 通用要點（視專案調整）：i18n 新字串管理與語系齊備／theme 與深色模式／元件重用與共用目錄／外部依賴的 rate limit、錯誤處理、離線行為／資料層 schema migration 與向下相容／平台差異（iOS/Android/Web/Desktop）。
-- 若專案有 CLAUDE.md / AGENTS.md，對照該檔確認守則（命名、禁用 API、發布流程等）。
-- **檢查點 ✅**：用戶 review 設計取捨，特別是 Key Decisions 表。
+UI/UX 歧義必附 mockup／行為走查／截圖標註，讓錯誤理解在實作前暴露。
 
-## Stage 3 — Tasks（拆解與排序）
+### 3. Design / Plan
 
-- 目標：把 Design 拆成**可獨立驗證、可獨立 commit** 的小任務。產出 `tasks.md`（依賴順序＋可平行 group）。
-- 拆解原則：每 task < 2h／每 task 有明確驗收（test 或可觀測行為）／標註依賴、能平行就標平行／先 scaffolding 基礎層，再功能層，最後打磨。
-- **檢查點 ✅**：用戶確認粒度與順序。
+產出 `plan.md`：架構與資料流、Key Decisions、介面、migration／rollback、phase、每 phase 的驗收，以及每個 AC 預定取得的 evidence。
 
-## Stage 4 — Implement（TDD 增量實作）
+每個 phase 必須可獨立驗證；若一個 phase 同時跨多個風險面，先拆分。既有同性質 pattern 優先於通用設計。
 
-對每個 task 走完整 TDD 小迴圈：
+### 4. Implement
 
-```
-1. 建立或切換到 feature branch
-2. 寫 failing test → 跑、看到紅
-3. 寫最小實作 → 跑、看到綠
-4. Refactor（如需要）→ test 仍綠
-5. 靜態檢查（linter / type check）乾淨
-6. 勾掉 tasks.md 的 checkbox
-7. Commit（含為什麼的訊息）→ 進下一 task
-```
+每 phase 先建立會因缺少新行為而失敗的 test／schema check／模擬執行／diff assertion，再做最小實作。機械檢查紅燈不得轉移。
 
-- 通用守則：新字串進 i18n 資源檔（多語齊全）；UI-only 變更無法自動化測試 → tasks.md 註明「手動驗證」並在 Stage 6 實測；符合專案既有風格與工具。
-- **禁止**：一口氣改完所有 task 才 commit／跳過 test 說「等等再補」／動 tasks.md 以外的檔案（發現遺漏 → 回 Stage 3 補 task，不偷加）。
-- 平行化：同一 Parallelizable Group 可用 `superpowers:dispatching-parallel-agents` 或 `superpowers:subagent-driven-development`。
+實作推翻設計假設時，在 `plan.md` 加「偏離記錄」與新 evidence plan；不要偷偷改 scope，也不要為了文件一致性維持錯誤設計。
 
-## Stage 5 — Review（五維審查 + Fix loop）
+### 5. Verify / Review
 
-- 產出 `review.md`：Correctness／Readability／Architecture（是否符合 design.md、偏離處是否合理）／Security（OWASP Top 10）／Performance 五維，加 Acceptance Criteria checklist（逐條附證據）。
-- **Review-fix loop**：每條 Action 回 Stage 4 以獨立 commit 處理；處理完再走一次 Stage 5，直到 **Actions 清空**且**所有 AC 打勾**；陷 3+ 輪仍有重大問題 → 退回 Stage 2 重新檢視 Design。
-- **獨立審查不要跳過**（實測高價值低成本）：派 `code-reviewer` subagent，給完整 context（spec／design／變動檔清單／commits hash），不要只丟 diff。🔴 必修立刻處理；🟡 評估本輪修或 defer。
-- **檢查點 ✅**：Actions 全關閉、AC 全打勾。
+`evidence.md` 逐條記 claim→evidence。Executable verifier 親跑 AC、build、test 與 baseline；semantic reviewer 審需求、契約、架構與 scope；auth／資料／release／不可逆面再加 adversarial challenge。
 
-## Stage 6 — Ship（驗證與交付）
+相同模型、相同 prompt、相同 evidence path 不算獨立冗餘。無 fresh reviewer 時記錄「獨立性受限」，用實跑與 fresh read-back 補足。
 
-- 目標：evidence-before-assertion，不說「應該可以」。產出 `shipping.md`（Pre-flight／Manual verification log／Rollout／Post-ship 歸檔與監控）。
-- Stage 6 是真 fix loop，不是 checkbox：UI/UX feature 預期實機測出 2~5 個視覺/互動 bug 回 Stage 4——這是流程的一部分，不是失敗。實機測試比 widget test 重要（theme 套用、元件擠壓、動畫節奏、平台差異、權限對話框，test 都驗不出）。
-- **禁止**：未經用戶明確授權 push / merge / deploy（授權 scope 限定當次，不外推）／跳過人眼實測就宣告完成／以「CI 綠燈」代替功能正確性。
-- **檢查點 ✅**：用戶明確授權後才 merge / push。Merge 後歸檔到 `archive/`。
+### 6. Close
 
-## 紅旗與急停
+只有所有必要 claim 有證據、無新增 baseline failure、diff scope audit 通過，才能完成。`review.md` 記 residual risks、rollout／rollback 與未做項目。
 
-下列情況**立即停下**並回報用戶：
-- Design 假設在 Implement 時被打臉 → 退 Stage 2
-- Task 粒度明顯錯誤（一個 task 開 10+ 檔案）→ 退 Stage 3
-- Review 發現 AC 無法達成 → 退 Stage 1 調整 scope
-- 遇到不在 scope 的既有 bug → 記錄但**不修**，另開 `quick-fix`
-- 外部依賴 / API 與假設不符 → 退 Stage 2 重新設計
+本次觀察寫進 `contract-candidates.md`；一次觀察只能是 candidate，需再次發生、使用者裁決或事故證據才升 active。
 
-## References 索引
+## Evidence 最低要求
+
+- 每個 AC：至少一個 test／command／read-back／manual evidence，含來源與結果。
+- 回歸：與開工基線比較，不只寫「全綠」。
+- scope：列出變動檔與其對應 task；範圍外既有 bug 另記、不順手修。
+- release／實機限定行為：實際環境證據；debug／模擬器不能代替。
+
+## 失敗訊號
+
+- 同一設計假設兩輪仍失敗 → 回 Design，不繼續加例外。
+- AC 無法驗證或無法達成 → 回 Spec 調整 scope，需使用者裁決。
+- 一個 phase 同時打開多個無關風險面 → 回 Plan 拆分。
+- reviewer 只有意見沒有 evidence gap／失敗情境 → 降為建議，不阻擋轉移。
+- 流程同時寫入 `specs/changes/` 與 `docs/plans/` → 停止，選定 `docs/plans/<slug>/` 為 canonical。
+
+## 紅線
+
+- 未經明確授權 push、merge、deploy、刪除或執行不可逆操作。
+- 以 reviewer PASS、CI 綠燈或 checklist 勾選代替功能證據。
+- 因為「3+ 檔案」就自動使用本 profile。
+- 把一次性偏好直接升成 active 契約。
+
+## references 索引
 
 | 檔案 | 何時讀 |
-|------|--------|
-| `references/artifact-templates.md` | 產出各階段檔案時——proposal／design／tasks／review／shipping 五份模板全文 |
-| `references/lessons.md` | 開工分流拿不準、design 被 fix loop 推翻、寫 spec 文件抓重點、與其他 skill 搭配時——real-run 教訓 |
+|---|---|
+| `references/artifact-templates.md` | 建立 `spec.md`／`plan.md`／`evidence.md`／`review.md`／`contract-candidates.md` |
+| `references/lessons.md` | 路由拿不準、review 獨立性、設計被推翻或流程成本過高時 |

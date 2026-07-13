@@ -1,74 +1,85 @@
 ---
 name: harness-writing
-description: Use when 要為新專案或既有專案建立專屬的 harness 開發流程（階段化閘門 + 專案契約制度），或用戶說「建 harness」「導入開發流程框架」「幫這個專案定契約」。適用於任何語言/stack 的 repo。
+description: Use when creating, regenerating, or auditing a repository-specific development harness, contract system, risk router, evidence gate, or project workflow policy.
 ---
 
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/harness-writing/SKILL.md) · 繁體中文（正本 / canonical）
 
-# Harness Writing — 為專案生成專屬的契約驅動開發流程
+# Harness Writing — 生成專案專屬的證據驅動流程
 
-## Overview
+## 核心模型
 
-Harness = 一台會自我改寫的有限狀態機：狀態有產出、轉移靠獨立雙審、契約是持久記憶、蒸餾是回饋邊。本 skill 的工作是**生成某個專案專屬的 harness**——不變核心直接套模板（`harness-core-template.md`），專案參數靠探勘實測填入。
+Harness 是唯一的 orchestration kernel：狀態轉移靠風險路由與 claim→evidence 閘門；profile 選擇所需狀態；adapter 描述環境能力；契約保存專案判準；domain playbook 提供階段內技術方法。
 
-**核心原則：不變核心不重新發明，專案參數不憑空杜撰。** 核心機制（雙審、複述確認、親驗、蒸餾）是在真實專案裡付過學費驗證過的，生成時原樣保留；機械檢查指令、慣例、初始契約則必須來自對目標專案的實際觀察與實跑。
+不變核心不重造，專案參數不杜撰。檔案數只能當輔助訊號；主要依可逆性、爆炸半徑、歧義、外部副作用與可驗證性路由。
 
-## When to Use
+## 何時用
 
-- 新專案開張，想從第一天就有流程與契約
-- 既有專案要導入 AI 開發紀律（有或沒有 CLAUDE.md 都適用）
-- 不適用：只想加一條規範到既有契約（直接編輯契約檔）；目標專案已有 harness（去改它，不要重生成）
+- 新專案需要 Harness、契約索引與機械檢查基線。
+- 既有專案要導入或重新校準 AI 開發流程。
+- 稽核現有 Harness 是否有雙真相、假證據、過度審查或契約污染。
+- 不適用：只新增一條已確定的專案契約；直接依既有生命週期修改。
 
 ## 生成流程
 
-### 1. 探勘（唯讀，杜絕杜撰）
+### 1. 探勘（唯讀）
 
-- **既有專案**：目錄結構、build/test/lint 指令（**每個指令實跑一次驗證可用**，記下耗時與現有失敗數當基線）、CI 設定、CLAUDE.md/README 既有慣例、git log 風格與痛點、可用的 reviewer subagent 類型、**環境可用的 skills 清單**（brainstorming/spec/plan/TDD/code-review/debugging/verify 類——用來填模板的「Skill 活用對照表」，讓生成的 harness 各階段套用既有 skill 而非裸 prompt）
-- **新專案**：問用戶 stack/測試框架/品質要求（一次問完），先把最小工具鏈建起來（linter + test runner 能跑空測試），才有東西給機械檢查用
-- 查無的項目明確記「無」——「這專案沒有 CI」本身就是 AI 必須知道的事實
+- 盤點目錄、CI、既有規範、架構整合點、公開介面、正式資源與 release 路徑。
+- build/test/lint 指令先判斷副作用；安全者各實跑一次，記耗時、輸出與基線失敗。不確定是否寫正式資源就不跑並明記。
+- 盤點能力而非產品名：能否隔離寫入、執行 shell、跑測試、啟動 fresh reviewer、保留 artifact、取得第二模型家族。
+- 從真實專案推導五個風險訊號與絕對升級條件；查無就寫「無」。
+- 已有 harness 時修改它，不重新生成第二套。
 
-### 2. 填模板生成 SKILL.md
+### 2. 生成 Kernel／Profiles／Adapters
 
-讀 `harness-core-template.md`，填入所有 `{{SLOT}}`。鐵律：
-- **機械檢查指令沒實跑過不得寫入**（寫了跑不動的指令，整個閘門形同虛設）
-- 不變核心條文（雙審、鐵律、三檔分流、蒸餾格式）**不得刪減**，只能追加專案特定內容；覺得某條不適用 → 在生成報告中列出理由給用戶裁決，不要默默拿掉
+完整讀 `harness-core-template.md` 並填完所有 `{{SLOT}}`。以下不變量不得默刪：
 
-### 3. 初始契約引導
+1. 契約先行與指令優先序。
+2. 機械檢查先於 AI review。
+3. PASS 必須附 claim→evidence；reviewer 自述不是證據。
+4. 只在高成本歧義、不可逆選擇或外部副作用消耗使用者注意力。
+5. 回歸基線與範圍檢查。
+6. 契約 `candidate → active → hardened → deprecated` 生命週期。
+7. 無法取得獨立 reviewer 時誠實降級，不假裝雙審。
 
-- **既有專案**：從 CLAUDE.md/README/git log/程式碼慣例蒸餾 **3–8 條**初始契約，每條必須能指出「從哪個檔案/現象歸納」；分檔依領域（如 style/testing/domain 各一檔）+ README 索引
-- **新專案**：只建 README 索引與維護規則（含條目格式、修剪義務），契約讓實戰蒸餾去長——第一天塞滿想像中的規則是反模式
-- 契約條目一律用模板內的四段格式（規則／為什麼+日期／可執行的檢查方式／硬化狀態）
+覺得某項不適用時，在生成報告列出理由交給使用者裁決。
 
-### 4. 接線（沒接就不會被用）
+參數先寫成 JSON，再用 `scripts/render_harness.py --template harness-core-template.md --config <config.json> --output <target-repo>` 產生三個 artifact。renderer 只保證欄位完整、slot 全數解析與不覆寫既有檔案；參數真實性仍必須由探勘證據證明。
 
-- 生成的 harness SKILL.md 的 `description` 寫成**自動觸發**條款（「涉及新功能/修 bug/功能改動即必須載入」+ 例外通道「快速改/不用流程」）
-- 專案 CLAUDE.md 加強制段落（指向契約索引 + harness + 收尾蒸餾義務）
-- 驗證：確認 skill 出現在可用清單（新開對話或檢查 .claude/skills/ 路徑正確）
+### 3. 初始契約
+
+- 現有明文規則可建為 `active`；必須附來源與測驗／檢查。
+- 從程式碼慣例歸納的規則只能建為 `candidate`，不可因一次觀察直接生效。
+- 新專案只建索引、schema 與維護規則；不塞想像中的最佳實務。
+- `candidate` 只有在再次觀察、使用者明確裁決或明確事故證據下升 `active`；能低成本機械化再升 `hardened`。
+
+### 4. 接線
+
+- 產出 `.claude/skills/harness/SKILL.md`、`references/pipelines.md` 與 `docs/contracts/README.md`。
+- 專案規範只接到 Harness 這個 orchestration 入口；`feature-flow` 等 process skill 作為 profile／階段策略，不建立第二狀態機。
+- 產出統一落在 `docs/plans/<slug>/`；既有路徑可保留相容入口，但必須指定單一 canonical source。
 
 ### 5. 驗證交付
 
-- 派 2 個獨立 reviewer 審生成物（甲：流程完整性與可操作性；乙：專案參數正確性——指令可跑？契約有據？）——吃自己的狗糧
-- 用一個瑣事檔小任務**冒煙走一遍**（真實任務或演練均可），確認模板欄位合用、閘門無卡點
-- 交付報告：生成檔案清單、探勘發現、初始契約依據、用戶待辦（如有）
+- 用 quick、standard、high-risk 各一個情境冒煙路由，核對分檔理由與所需證據。
+- 對 renderer 產物執行 `rg '\{\{[^}]+\}\}' .claude/skills/harness docs/contracts`；任何殘留 slot 都阻擋交付。
+- 驗證所有機械命令安全且可跑，adapter 沒引用不存在的能力。
+- 有獨立 reviewer 能力時：semantic 與 executable 分開審；高風險再加 adversarial。沒有時以 fresh read-back／實跑補足並列出限制。
+- 交付：檔案清單、探勘證據、基線、risk router、adapter 能力、初始契約狀態、未驗證項目。
 
-## 常見錯誤
+## 紅線
 
-| 錯誤 | 後果 / 修正 |
-|---|---|
-| 直接複製來源專案的指令與路徑 | 機械檢查跑不動，閘門空轉。指令必須在目標專案實跑驗證 |
-| 契約第一天塞滿通用最佳實踐 | AI 拿理想值對抗既有慣例。契約只收「從現狀歸納」與「實戰蒸餾」的規則 |
-| 砍掉雙審/複述確認「因為專案小」 | 這些機制的價值恰恰在你以為不需要時。規模考量走三檔分流，不是砍機制 |
-| 只建檔案不接 CLAUDE.md/description 觸發 | harness 躺在那沒人載入。接線是交付條件 |
-| 跳過冒煙測試 | 沒走過一遍的流程文件必有卡點（欄位不合用、指令寫錯） |
-| review 只做一輪就宣告完成 | verdict 要落檔，REJECT 是自迴圈；生成物本身也要過雙審 |
+- ❌ 用檔案數當唯一風險判準；單檔 migration 仍可能是 high-risk。
+- ❌ 兩個相同 prompt／相同證據路徑就宣稱獨立雙審；相關錯誤不會因票數消失。
+- ❌ 只有 PASS/REJECT、沒有 claim→evidence 的 verdict。
+- ❌ 把一次性現象直接寫成 active 契約。
+- ❌ 為了遵守流程同時保留 Harness 與另一套完整 process source of truth。
 
-## Red Flags — 出現這些念頭就停
+## references 索引
 
-- 「這專案很簡單，不用雙審」→ 分檔解決重量問題，不是砍冗餘
-- 「指令看起來就是這樣，不用跑」→ 沒實跑 = 杜撰
-- 「先把契約寫齊全一點」→ 過度特化的契約是雜訊，讓蒸餾去長
-- 「模板這條好像不適用，拿掉」→ 列給用戶裁決，不默刪
-
-## 模板
-
-不變核心全文：`harness-core-template.md`（同目錄）。生成時整檔讀入、填 slot、依第 2 步規則調整。
+- `harness-core-template.md`：生成前全文讀取；不可只靠本檔摘要自行重建。
+- `references/evaluation-protocol.md`：換模型、校準路由或評估流程成本／成效時讀。
+- `references/evaluation-scenarios.json`：行為 gate 的 canonical scenario ID／★ mapping。
+- `references/test-scenarios.md`：換模型、修改 risk router／evidence／契約生命週期後，以 fresh session 回歸。
+- `scripts/render_harness.py`：驗證 slot 並安全產生三個 canonical artifact。
+- `scripts/evaluate_runs.py`：驗證 JSONL 行為紀錄、彙總成效指標並執行 gate。

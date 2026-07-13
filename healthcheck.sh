@@ -1,74 +1,307 @@
 #!/usr/bin/env bash
-# skill collection 健檢 — 機器可判定的退化檢查。用法：./healthcheck.sh
-# 退出碼：0=全過 1=有 FAIL。WARN 不擋，但要看。
+# skill collection 健檢 — 只宣稱檢查下列可機械判定的退化。用法：./healthcheck.sh
+# 退出碼：0=無 FAIL；1=至少一個 FAIL。WARN 不阻擋。
 set -uo pipefail
+
 REPO="$(cd "$(dirname "$0")" && pwd)"
-PASS=0; WARN=0; FAIL=0
-ok(){ PASS=$((PASS+1)); }
-wa(){ WARN=$((WARN+1)); echo "⚠️  WARN: $1"; }
-ng(){ FAIL=$((FAIL+1)); echo "❌ FAIL: $1"; }
+PASS=0
+WARN=0
+FAIL=0
 
-SKILL_DIRS=$(find "$REPO" -maxdepth 2 -name SKILL.md | sed 's|/SKILL.md||')
-
-## 1. 行數上限（style-contract 硬規則）
-for d in $SKILL_DIRS; do
-  n=$(wc -l < "$d/SKILL.md")
-  [ "$n" -le 150 ] && ok || ng "$(basename $d)/SKILL.md 超上限（${n} > 150 行）"
-  for r in "$d"/references/*.md; do
-    [ -f "$r" ] || continue
-    n=$(wc -l < "$r")
-    [ "$n" -le 220 ] && ok || ng "$(basename $d)/references/$(basename $r) 超上限（${n} > 220 行）"
-  done
-done
-
-## 2. frontmatter 完整性
-for d in $SKILL_DIRS; do
-  head -1 "$d/SKILL.md" | grep -q '^---$' && ok || ng "$(basename $d)/SKILL.md 缺 frontmatter"
-  grep -q '^name:' "$d/SKILL.md" && grep -q '^description:' "$d/SKILL.md" && ok \
-    || ng "$(basename $d)/SKILL.md frontmatter 缺 name/description"
-done
-
-## 3. 測驗集完整性（每 skill ≥5 題、≥2 ★；規則與測驗同進退）
-for d in $SKILL_DIRS; do
-  ts="$d/references/test-scenarios.md"
-  if [ -f "$ts" ]; then
-    t=$(grep -c '^### ' "$ts"); s=$(grep -c '★' "$ts")
-    [ "$t" -ge 5 ] && [ "$s" -ge 2 ] && ok || wa "$(basename $d) 測驗集不足（${t}題/${s}★）"
-  else
-    case "$(basename $d)" in thinking-kernel|dispatching-subagents|harness-writing|feature-flow) ok ;; # 豁免：非 domain 型
-      *) wa "$(basename $d) 缺 test-scenarios.md" ;;
-    esac
+ok() { PASS=$((PASS + 1)); }
+wa() { WARN=$((WARN + 1)); printf '⚠️  WARN: %s\n' "$1"; }
+ng() { FAIL=$((FAIL + 1)); printf '❌ FAIL: %s\n' "$1"; }
+record_validator_failure() {
+  local label="$1"
+  local output="$2"
+  if [ -z "$output" ]; then
+    ng "$label 執行失敗且沒有診斷輸出"
+    return
   fi
-done
+  while IFS= read -r line; do [ -n "$line" ] && ng "$label：$line"; done <<< "$output"
+}
 
-## 5. 簡體字混入（逐字核對過的純簡體字集；跳過 en/ 翻譯目錄）
+## 1. 行數上限
+while IFS= read -r skill; do
+  d="${skill%/SKILL.md}"
+  n=$(wc -l < "$skill")
+  if [ "$n" -le 150 ]; then ok; else ng "${skill#"$REPO"/} 超上限（${n} > 150 行）"; fi
+  for reference in "$d"/references/*.md; do
+    [ -f "$reference" ] || continue
+    n=$(wc -l < "$reference")
+    if [ "$n" -le 220 ]; then ok; else ng "${reference#"$REPO"/} 超上限（${n} > 220 行）"; fi
+  done
+done < <(find "$REPO" -path "$REPO/.git" -prune -o -type f -name SKILL.md -print | sort)
+
+## 2. frontmatter 與觸發 description
+while IFS= read -r skill; do
+  rel="${skill#"$REPO"/}"
+  if ! head -1 "$skill" | grep -q '^---$'; then
+    ng "$rel 缺 frontmatter"
+    continue
+  fi
+
+  fields=$(sed -n '2,/^---$/p' "$skill" | sed '$d' | sed -n 's/^\([A-Za-z][A-Za-z0-9_-]*\):.*/\1/p')
+  if [ "$fields" != $'name\ndescription' ]; then
+    ng "$rel frontmatter 只能依序包含 name 與 description"
+  else
+    ok
+  fi
+
+  name=$(sed -n 's/^name:[[:space:]]*//p' "$skill" | head -1)
+  if [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then ok; else ng "$rel name 不是 kebab-case"; fi
+
+  if grep -q '^description: Use when' "$skill"; then
+    ok
+  else
+    ng "$rel description 必須以 Use when 開頭，且只描述觸發條件"
+  fi
+
+  description=$(sed -n 's/^description:[[:space:]]*//p' "$skill" | head -1)
+  chars=$(printf '%s' "$description" | wc -m | tr -d ' ')
+  if [ "$chars" -le 500 ]; then ok; else ng "$rel description 超過 500 字元"; fi
+done < <(find "$REPO" -path "$REPO/.git" -prune -o -type f -name SKILL.md -print | sort)
+
+## 3. domain SKILL 必要章節
+while IFS= read -r skill; do
+  d="${skill%/SKILL.md}"
+  base=$(basename "$d")
+  ts="$d/references/test-scenarios.md"
+  case "$base" in
+    thinking-kernel|dispatching-subagents|harness-writing|feature-flow) continue ;;
+  esac
+  if [ ! -f "$ts" ]; then
+    ng "$base 缺 references/test-scenarios.md"
+    continue
+  fi
+  missing=""
+  for heading in '核心原則' '開工分流' '紅線' '失敗訊號' 'references 索引'; do
+    grep -q "^## .*${heading}" "$skill" || missing="${missing}${heading}, "
+  done
+  if [ -z "$missing" ]; then ok; else ng "$base/SKILL.md 缺必要章節：${missing%, }"; fi
+done < <(find "$REPO" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -print | sort)
+
+## 4. 測驗集結構與題數
 if command -v python3 >/dev/null; then
-  hits=$(python3 - "$REPO" <<'EOF'
-import pathlib,sys
-# 注意：不含與日文新字體同形的字（画区学体写声図単…）——本生態系有日文內容
-simp=set("传给发应该处让说这没过还动经权无组冲订阅删设记错误语请响铁类库线点节态样构问题为对时现执见证实压专业优别开关闭连队务书门长东车马鸟习买卖读认识议论谁调众当归难备变复条张陈岁诉网络软盘头颜图乐观风飞机场馆护顾虑愿诊断续继纪师围绕远进选择泽释紧骤")
-n=0
-for f in pathlib.Path(sys.argv[1]).rglob("*.md"):
-    if ".git" in f.parts: continue
-    if "en" in f.parts: continue   # 跳過英文翻譯目錄
-    for i,l in enumerate(f.read_text(encoding="utf-8").splitlines(),1):
-        bad=[c for c in l if c in simp]
-        if bad: n+=1; print(f"{f}:{i}: {''.join(bad)}")
-print(n)
-EOF
-)
-  last=$(echo "$hits" | tail -1)
-  [ "$last" = "0" ] && ok || { echo "$hits" | sed '$d'; ng "簡體字混入 ${last} 處"; }
+  scenario_output=$(python3 - "$REPO" 2>&1 <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+errors = []
+for path in sorted(root.glob("*/references/test-scenarios.md")):
+    text = path.read_text(encoding="utf-8")
+    blocks = [b for b in re.split(r"(?=^### )", text, flags=re.M) if b.startswith("### ")]
+    stars = sum("★" in block.splitlines()[0] for block in blocks)
+    if len(blocks) < 5 or stars < 2:
+        errors.append(f"{path.relative_to(root)} 測驗集不足（{len(blocks)}題/{stars}★）")
+    for index, block in enumerate(blocks, 1):
+        header = block.splitlines()[0]
+        missing = [label for label in ("**情境**：", "**參考答案**：", "**不通過訊號**：") if label not in block]
+        if "來源：" not in header:
+            missing.append("標題來源")
+        if missing:
+            errors.append(f"{path.relative_to(root)} 第{index}題缺：{', '.join(missing)}")
+
+harness_tests = root / "harness-writing/references/test-scenarios.md"
+harness_manifest = root / "harness-writing/references/evaluation-scenarios.json"
+try:
+    rubric = {}
+    for header in re.findall(r"^###\s+(★?)(T[0-9]+)\.", harness_tests.read_text(encoding="utf-8"), flags=re.M):
+        star, scenario_id = header
+        rubric[scenario_id] = bool(star)
+    manifest_data = json.loads(harness_manifest.read_text(encoding="utf-8"))
+    manifest_items = manifest_data.get("scenarios", []) if isinstance(manifest_data, dict) else []
+    manifest_mapping = {
+        item.get("id"): item.get("star")
+        for item in manifest_items
+        if isinstance(item, dict)
+    }
+    if manifest_data.get("schema_version") != 1 or manifest_mapping != rubric:
+        errors.append("harness evaluation scenario manifest 與 test-scenarios ID/★ mapping 不一致")
+except Exception as exc:
+    errors.append(f"harness evaluation scenario manifest 無法驗證：{exc}")
+if errors:
+    print("\n".join(errors))
+    raise SystemExit(1)
+PY
+  )
+  scenario_status=$?
+  if [ "$scenario_status" -eq 0 ]; then
+    ok
+  else
+    record_validator_failure "測驗集 validator" "$scenario_output"
+  fi
+else
+  ng "找不到 python3，無法驗證測驗格式與規則 manifest"
 fi
 
-## 7. 時效標註過期（查證日期超過 6 個月 → 重驗）
-now=$(( $(date +%Y) * 12 + $(date +%m | sed 's/^0//') ))
-while IFS=: read -r f rest; do
-  ym=$(echo "$rest" | grep -o '20[0-9][0-9]-[0-9][0-9]' | head -1); [ -n "$ym" ] || continue
-  then_m=$(( ${ym%-*} * 12 + $(echo ${ym#*-} | sed 's/^0//') ))
-  if [ $(( now - then_m )) -ge 6 ]; then wa "時效標註過期（${ym}）：$f — 該重驗選型"; else ok; fi
-done < <(grep -rn '查證日期' "$REPO" --include='*.md' | grep -v '.git')
+## 5. 跨任務高風險規則 manifest
+if command -v python3 >/dev/null; then
+  manifest_output=$(python3 - "$REPO" 2>&1 <<'PY'
+import json
+import pathlib
+import re
+import sys
 
-echo "────────────────────────────"
-echo "PASS=${PASS} WARN=${WARN} FAIL=${FAIL}"
-[ "$FAIL" -eq 0 ] && exit 0 || exit 1
+root = pathlib.Path(sys.argv[1])
+manifest = root / "_meta/rules-manifest.json"
+errors = []
+try:
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+except Exception as exc:
+    print(f"_meta/rules-manifest.json 無法解析：{exc}")
+    raise SystemExit(1)
+
+if data.get("schema_version") != 1:
+    errors.append("rules-manifest schema_version 必須是 1")
+rules = data.get("rules")
+if not isinstance(rules, list) or not rules:
+    errors.append("rules-manifest rules 必須是非空陣列")
+    rules = []
+
+ids = set()
+allowed_status = {"candidate", "active", "hardened", "deprecated"}
+allowed_levels = {"documentation", "offline-test", "lint", "ci", "hook", "test", "schema"}
+
+def check_location(rule_id, label, location):
+    if not isinstance(location, dict):
+        errors.append(f"{rule_id} {label} 必須是物件")
+        return
+    rel = location.get("path")
+    marker = location.get("marker")
+    if not isinstance(rel, str) or not rel:
+        errors.append(f"{rule_id} {label}.path 缺失")
+        return
+    path = root / rel
+    if not path.is_file():
+        errors.append(f"{rule_id} {label} 路徑不存在：{rel}")
+        return
+    if marker and marker not in path.read_text(encoding="utf-8"):
+        errors.append(f"{rule_id} {label} marker 不存在：{rel} → {marker}")
+
+for rule in rules:
+    rule_id = rule.get("id", "<missing-id>") if isinstance(rule, dict) else "<invalid-rule>"
+    if not re.fullmatch(r"[A-Z][A-Z0-9]+-[0-9]{3}", rule_id):
+        errors.append(f"規則 ID 格式錯誤：{rule_id}")
+    elif rule_id in ids:
+        errors.append(f"規則 ID 重複：{rule_id}")
+    ids.add(rule_id)
+    if not isinstance(rule, dict):
+        continue
+    status = rule.get("status")
+    if status not in allowed_status:
+        errors.append(f"{rule_id} status 不合法：{status}")
+    check_location(rule_id, "source", rule.get("source"))
+    tests = rule.get("tests")
+    if status in {"active", "hardened"} and (not isinstance(tests, list) or not tests):
+        errors.append(f"{rule_id} active/hardened 規則至少需要一個 test")
+    for index, test in enumerate(tests or [], 1):
+        check_location(rule_id, f"tests[{index}]", test)
+    enforcement = rule.get("enforcement")
+    if not isinstance(enforcement, dict) or enforcement.get("level") not in allowed_levels:
+        errors.append(f"{rule_id} enforcement.level 不合法")
+    else:
+        check_location(rule_id, "enforcement", enforcement)
+        if status == "hardened" and enforcement.get("level") in {"documentation", "offline-test"}:
+            errors.append(f"{rule_id} hardened 規則必須由 lint/ci/hook/test/schema 強制")
+
+if errors:
+    print("\n".join(errors))
+    raise SystemExit(1)
+PY
+  )
+  manifest_status=$?
+  if [ "$manifest_status" -eq 0 ]; then
+    ok
+  else
+    record_validator_failure "規則 manifest validator" "$manifest_output"
+  fi
+fi
+
+## 6. Harness Python tooling 語法
+if command -v python3 >/dev/null; then
+  tooling_output=$(python3 - "$REPO" 2>&1 <<'PY'
+import ast
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+paths = sorted((root / "harness-writing/scripts").glob("*.py"))
+errors = []
+if not paths:
+    errors.append("harness-writing/scripts 缺少 Python tooling")
+for path in paths:
+    try:
+        ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except (OSError, UnicodeError, SyntaxError) as exc:
+        errors.append(f"{path.relative_to(root)} 無法解析：{exc}")
+if errors:
+    print("\n".join(errors))
+    raise SystemExit(1)
+PY
+  )
+  tooling_status=$?
+  if [ "$tooling_status" -eq 0 ]; then
+    ok
+  else
+    record_validator_failure "Harness tooling validator" "$tooling_output"
+  fi
+fi
+
+## 7. 正典與英文鏡像路徑一致性
+while IFS= read -r canonical; do
+  rel="${canonical#"$REPO"/}"
+  case "$rel" in
+    README.md|README.zh-TW.md|docs/*|.claude/*) continue ;;
+  esac
+  if [ -f "$REPO/en/$rel" ]; then ok; else ng "$rel 缺英文鏡像 en/$rel"; fi
+done < <(find "$REPO" -path "$REPO/en" -prune -o -path "$REPO/.git" -prune -o -type f -name '*.md' -print | sort)
+
+## 8. 簡體字混入（跳過 en/ 英文鏡像）
+if command -v python3 >/dev/null; then
+  hits=$(python3 - "$REPO" <<'PY'
+import pathlib
+import sys
+
+simp = set("传给发应该处让说这没过还动经权无组冲订阅删设记错误语请响铁类库线点节态样构问题为对时现执见证实压专业优别开关闭连队务书门长东车马鸟习买卖读认识议论谁调众当归难备变复条张陈岁诉网络软盘头颜图乐观风飞机场馆护顾虑愿诊断续继纪师围绕远进选择泽释紧骤")
+root = pathlib.Path(sys.argv[1])
+count = 0
+for path in root.rglob("*.md"):
+    if ".git" in path.parts or "en" in path.parts:
+        continue
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        bad = [char for char in line if char in simp]
+        if bad:
+            count += 1
+            print(f"{path}:{line_no}: {''.join(bad)}")
+print(count)
+PY
+  )
+  last=$(printf '%s\n' "$hits" | tail -1)
+  if [ "$last" = "0" ]; then
+    ok
+  else
+    printf '%s\n' "$hits" | sed '$d'
+    ng "簡體字混入 ${last} 處"
+  fi
+fi
+
+## 9. 時效標註過期（查證日期超過 6 個月只警告）
+now=$(( $(date +%Y) * 12 + $(date +%m | sed 's/^0//') ))
+while IFS=: read -r file rest; do
+  ym=$(printf '%s' "$rest" | grep -o '20[0-9][0-9]-[0-9][0-9]' | head -1)
+  [ -n "$ym" ] || continue
+  then_m=$(( ${ym%-*} * 12 + $(printf '%s' "${ym#*-}" | sed 's/^0//') ))
+  if [ $(( now - then_m )) -ge 6 ]; then
+    wa "時效標註過期（${ym}）：${file#"$REPO"/} — 該重驗選型"
+  else
+    ok
+  fi
+done < <(grep -rn '查證日期' "$REPO" --include='*.md' --exclude-dir='.git' --exclude-dir='en')
+
+printf '%s\n' '────────────────────────────'
+printf 'PASS=%s WARN=%s FAIL=%s\n' "$PASS" "$WARN" "$FAIL"
+[ "$FAIL" -eq 0 ]

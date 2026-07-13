@@ -1,6 +1,6 @@
 ---
 name: go-concurrency-playbook
-description: Use when designing or debugging high-concurrency Go services — before adding a goroutine pool / worker pool, wiring backpressure or a bounded channel, choosing errgroup vs WaitGroup, adding rate limit / load shedding / circuit breaker, tuning GOMAXPROCS in containers, or sizing a connection pool; also when facing OOM under load, rising goroutine count, lock contention, p99 latency spikes, retry storms, or "fine on my machine, falls over in prod". Covers pprof, mutex/block profile, singleflight, semaphore, automaxprocs.
+description: Use when designing or debugging high-concurrency Go services, especially worker pools, backpressure, bounded channels, errgroup/WaitGroup, rate limits, load shedding, circuit breakers, GOMAXPROCS, or connection pools; also for load-time OOM, rising goroutines, lock contention, p99 spikes, retry storms, pprof, singleflight, semaphore, or production-only collapse.
 ---
 
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/go-concurrency/SKILL.md) · English mirror

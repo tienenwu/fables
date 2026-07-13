@@ -1,135 +1,144 @@
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/feature-flow/references/artifact-templates.md) · English mirror
 
-# feature-flow artifact templates (all five, full text)
+# high-risk-feature Artifact Templates
 
-Artifact location: `specs/changes/<YYYY-MM-DD>-<kebab-change-name>/`. During implementation, create them verbatim and fill in section by section; when a section does not apply, keep the heading and write "N/A + a one-line reason" — do not silently drop it.
+Canonical location: `docs/plans/<slug>/`. Keep non-applicable headings with `N/A + reason`; never create a parallel `specs/changes/` workflow.
 
-## Stage 1 — proposal.md
+## `spec.md`
 
 ```markdown
-# <Change Name>
+# <Change Name> — Spec
 
 ## Why
-- Problem: the current pain point / user story
-- Motivation: why now, and what happens if we don't
+- Problem/user story
+- Why now; cost of not doing it
 
-## What
-- In scope: the feature points this change will deliver
-- Out of scope: what is deliberately excluded (guards against scope creep)
+## Scope
+- In
+- Out/non-goals
 
 ## Acceptance Criteria
-- [ ] Observable acceptance point 1 (concrete, verifiable)
-- [ ] Observable acceptance point 2
-- [ ] ...
+- AC-1 GIVEN <precondition> WHEN <action> THEN <observable result>
+- AC-2 ...
 
-## Risks / Assumptions
-- Risks and assumed conditions
+## Assumptions and User Decisions
+- Reversible assumption: <agent choice + reason>
+- Decision requiring confirmation: <user ruling + date>
+
+## Rollback Conditions
+- Signal that requires disable/rollback
 ```
 
-## Stage 2 — design.md
+## `plan.md`
 
 ```markdown
-# Design
+# Plan
 
-## Architecture
-- Data flow / component relationships (mermaid or ascii diagram)
-- List of files touched (new / modified / deleted)
-- Which existing elements it aligns with (an existing pattern from same-nature pages beats a generic design)
+## Risk Assessment
+| Signal | Score | Evidence |
+|---|---:|---|
+| Hard to roll back/irreversible | 0/2 | ... |
+| Public contract/schema/integration | 0/2 | ... |
+| Costly ambiguity | 0/1 | ... |
+| External side effect | 0/2 | ... |
+| No reliable automated verification | 0/1 | ... |
+
+- Absolute trigger: yes/no + reason
+- Profile: high-risk-feature
+- Matching contracts: IDs
+
+## Architecture and Existing Pattern
+- Data/component flow
+- Existing `file:line` followed
 
 ## Key Decisions
-| Decision point | Candidates | Choice | Rationale |
-|----------------|-----------|--------|-----------|
-| ... | ... | ... | ... |
+| Decision | Options | Choice | Reason/rollback |
+|---|---|---|---|
 
-## Interfaces
-- New / modified public APIs, class interfaces, data model schemas
+## Interfaces and Migration
+- Public API/schema/compatibility period/flag/data handling
 
-## Migration (if any)
-- Handling of old data, feature flag, rollback plan, compatibility window
+## Phases
+1. Phase: files/behavior/acceptance/planned evidence/rollback
+2. ...
 
-## Test Strategy
-- Which parts Unit / Integration / E2E / Manual each cover
-- Test design for the key risk points
+## Planned Evidence
+| Claim | Type | Command/environment | Expected result |
+|---|---|---|---|
+| AC-1 | test | ... | ... |
+| regression | baseline | ... | no new failures |
+| scope | diff | ... | phase files only |
+
+## Deviation Log
+- Date/original decision/implementation evidence/new choice/affected claims
 ```
 
-## Stage 3 — tasks.md
+## `evidence.md`
 
 ```markdown
-# Tasks
+# Evidence Ledger
 
-## Dependency Order
-1. [ ] T1: <task> — depends on: none — acceptance: <what counts as done>
-2. [ ] T2: <task> — depends on: T1 — acceptance: ...
-3. [ ] T3: <task> — depends on: T1 — acceptance: ... (parallel with T2)
+## Baseline
+- Date/environment/command/exit code/existing failures
 
-## Parallelizable Groups
-- Group A (after T1): T2, T3
-- Group B (after T2, T3): T4
+## Claims
+
+~~~yaml
+- claim: AC-1 <testable assertion>
+  evidence:
+    type: test | command | diff | read-back | manual
+    source: <full command, file, CI run, or device>
+    result: <exit code + key output/evidence link>
+  verifier: <person/system>
+  residual_risk: none | <explicit>
+  verdict: PASS | REJECT
+~~~
+
+## Regression Comparison
+- Baseline → final; new failures: 0/list
+
+## Scope Audit
+- Changed file → phase/AC; remove or return to Plan when unmapped
 ```
 
-## Stage 5 — review.md
+## `review.md`
 
 ```markdown
 # Review
 
-## 1. Correctness
-- Logic, boundary conditions, error paths
-- Finding / Action
+## Semantic Review
+- Requirements/contracts/architecture/scope
+- Evidence gaps, not preferences
+- Verdict: PASS/REJECT
 
-## 2. Readability
-- Naming, structure, necessity of comments
+## Executable Verification
+- Commands rerun and evidence-ledger comparison
+- Verdict: PASS/REJECT
 
-## 3. Architecture
-- Does it match design.md? Are deviations justified?
-- Consistent with existing patterns?
+## Adversarial Review
+- Surface: auth/data/release/irreversible
+- Claim challenged, method, result
+- Verdict: PASS/REJECT/N/A + reason
 
-## 4. Security
-- Input validation, sensitive data, OWASP Top 10, permissions
+## Independence Disclosure
+- Reviewer/model family/evidence path/limitations
 
-## 5. Performance
-- Unnecessary recomputation / rebuild, memory, I/O, database queries
-
-## Acceptance Criteria Checklist
-- [ ] Spec AC-1 verified (evidence attached: log / screenshot / test)
-- [ ] Spec AC-2 verified
+## Residual Risks and Rollout
+- Risk/monitoring/feature flag/rollback owner
 ```
 
-## Stage 6 — shipping.md
+## `contract-candidates.md`
 
 ```markdown
-# Shipping
+# Contract Candidates
 
-## Pre-flight
-- [ ] Static checks clean
-- [ ] New tests all pass
-- [ ] Existing test suite all passes
-- [ ] i18n locales complete (if applicable)
-- [ ] Dark mode / multi-theme real-tested (if applicable)
-- [ ] Cross-platform real-tested (if applicable)
+## <Candidate Rule>
+- status: candidate
+- rule/scope
+- provenance: task, file, or user ruling
+- evidence: why it may recur
+- proposed check/hardening
+- promotion trigger: repeated observation/user ruling/incident evidence
 
-## Manual verification log
-- Date / environment / version / result (evidence links attached)
-
-## Rollout
-- [ ] Merge strategy (squash / merge / rebase)
-- [ ] Whether a version bump / release process is needed
-- [ ] Release notes draft
-- [ ] Feature flag / staged rollout / rollback plan (if applicable)
-
-## Post-ship
-- [ ] Archived to specs/changes/archive/
-- [ ] Related docs updated (README / ADR / API docs)
-- [ ] Monitoring metrics (error rate, performance, user behavior) observation window
-```
-
-## Review-fix loop diagram
-
-```
-Stage 4 Implement ──► Stage 5 Review
-     ▲                    │
-     │                    ▼
-     │              Actions empty?
-     │                    │
-     │                 No │ Yes
-     └── fix commit ◄─────┘────► Stage 6 Ship
+When empty: `No new reusable judgment was observed in this task.`
 ```

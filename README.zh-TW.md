@@ -13,7 +13,7 @@
 
 **一套會自我演化的 harness 框架，把「判斷力」——而非知識——蒸餾成可轉移、可測驗的規則，交給 coding agent 遵循。**
 
-> **Fable 5 走了，它的判斷力沒有。** 它在真實生產環境裡付過學費的每一次「該收手」「該回頭」「該先問」，現在都是你的 agent 照著走的規則——每一個岔路口，你的 agent 走的是 frontier 模型走過的那條。而且它不像 prompt 包那樣下載完就開始腐爛：踩過的坑變成規則、每條規則附帶測驗、測驗在你下次換模型時依然有效。
+> **Fable 5 走了，它的判斷力沒有。** 每一次「該收手」「該回頭」「該先問」都被寫成可測驗的判準。新踩的坑先成為 candidate；只有再次觀察、使用者裁決或事故證據才升為 active，避免把一次誤判永久寫進制度。
 
 ---
 
@@ -51,8 +51,8 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 |---|---|---|
 | **裝的是什麼** | 知識——API 食譜、樣板、「最佳實務」 | **可裁決的判斷力**——每句含糊格言都改寫到「拿一個具體情境就能判 A 或 B」為止 |
 | **驗證** | 沒有。你只能祈禱模型有讀 | **一份給模型的回歸測驗**隨每份手冊出貨——換模型、跑測驗，*量測*判斷力有沒有退化（[`android/references/test-scenarios.md`](./android/references/test-scenarios.md)） |
-| **生命週期** | 靜態文件，會腐爛 | **會自我演化**——`harness-writing` 生成專案專屬的契約流程，蒸餾→修剪→**硬化**迴圈把每條規則沿強制力階梯推進 lint／CI／hook |
-| **語言** | 通常只有一種 | **繁體中文正本＋完整 [`en/`](./en/) 英譯鏡像**——57 份鏡像檔，缺檔時優雅退回正本，永遠不缺料 |
+| **生命週期** | 靜態文件，會腐爛 | **受控演化**——candidate → active → **hardened** → deprecated；一次觀察不會直接治理未來任務 |
+| **語言** | 通常只有一種 | **繁體中文正本＋完整 [`en/`](./en/) 英譯鏡像**；缺檔時安裝器安全退回正本 |
 
 ---
 
@@ -60,11 +60,12 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 
 - 🎯 **可裁決，不是裝飾。** ❌「保持元件簡潔」→ ✅「同一結構第 3 次重複、需要獨立測試、或有自有狀態才抽」。強制這件事的契約是 [`_meta/style-contract.md`](./_meta/style-contract.md)。
 - 🚫 **紅線，每條附一句「為什麼」。** 例如*禁止只用 debug build 驗證後就宣告 release 相關改動完成*——[`android/SKILL.md`](./android/SKILL.md)。
-- 🧪 **給模型考、不是給程式碼考的測驗。** 真實陷阱配腳本化參考答案與明確失敗訊號；標 ★ 的題目零容忍——[`android/references/test-scenarios.md`](./android/references/test-scenarios.md)。這條是機器強制的：**新增一條規則，一定同時新增一題測驗**，[`healthcheck.sh`](./healthcheck.sh) 會在任何手冊少於 5 題或 2 題 ★ 時讓整個 collection 不通過。
-- 🏗️ **是產生器，不是固定流程。** [`harness-writing/`](./harness-writing/) 會*探勘你的 repo*——實跑你真正的 `build`／`test`／`lint`、記下實際耗時與基線失敗數，**絕不憑空杜撰**——再依 [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md) 產出專案專屬的 harness。
+- 🧪 **給模型考、不是給程式碼考的測驗。** 真實陷阱配參考答案與明確失敗訊號；標 ★ 的題目零容忍。`healthcheck.sh` 阻擋題數／★ 不足與三段格式缺失；規則和題目的語意對應仍由 reviewer 負責。
+- 🏗️ **是產生器，不是固定流程。** [`harness-writing/`](./harness-writing/) 探勘 repo 的真實命令、風險面與工具能力，再產出 risk router、capability adapter 與 claim→evidence 閘門；無資料就標未確認，不憑空杜撰。
+- 📏 **量結果，不只量合規。** [`evaluation-protocol.md`](./harness-writing/references/evaluation-protocol.md) 分開 baseline／treatment 行為測驗與長期成效，記錄時間、token、人工介入、抓錯、false positive、返工與 escaped defect。
 - 🪜 **強制力階梯。** 蒸餾 → 修剪 → **硬化（HARDEN）**迴圈，把每條存活的規則沿階梯往上推——**文件 → lint／CI → hook → 測試／schema**。能被機器強制的規則，就不再是一條你得記得的規則。
 - 🌱 **它會長出新手冊。** 撞進沒有手冊覆蓋的領域？[`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) 給你**七個與領域無關的推理動作**，從零生成具體判準；跨領域推導示範在 [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md)。
-- 🩺 **它會自我維護、保持誠實。** [`healthcheck.sh`](./healthcheck.sh) 強制行數上限（SKILL.md ≤150、references ≤220）、frontmatter 完整性、測驗集足額、時效標註過期偵測，以及簡體字混入。exit 0 = 全過，exit 1 = 有 FAIL 待修。
+- 🩺 **健檢邊界寫清楚。** [`healthcheck.sh`](./healthcheck.sh) 阻擋行數、frontmatter、必要章節、測驗格式／題數、manifest reference、Harness tooling 語法、英文鏡像與簡體字退化；時效過期發 WARN。它不宣稱能機械判斷自然語言規則是否正確。
 
 ---
 
@@ -86,7 +87,7 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 | `dispatching-subagents` | meta | 要派 subagent、選 model 檔位、寫派工 prompt | [`dispatching-subagents/`](./dispatching-subagents/) |
 | `agent-design` | meta | 建立或審計自訂 agent 定義 | [`agent-design/`](./agent-design/) |
 | `harness-writing` | process | 為專案生成專屬的契約驅動 harness | [`harness-writing/`](./harness-writing/) |
-| `feature-flow` | process | 跨多檔的大型功能／重構的規格驅動流程 | [`feature-flow/`](./feature-flow/) |
+| `feature-flow` | process profile | public contract、schema、migration 等 high-risk feature 的階段技巧；Harness 存在時不另建狀態機 | [`feature-flow/`](./feature-flow/) |
 
 ---
 
@@ -150,11 +151,11 @@ cd fables
 
 ## 語言
 
-**繁體中文為正典。** 手冊以繁體中文撰寫並驗證（技術術語、API 名稱、指令保持原文）。完整的英文鏡像——57 份檔案——放在 [`en/`](./en/)，由 `./install.sh --lang en` 安裝；尚未鏡像的檔案，安裝器會退回正典版本，所以不會缺料。歡迎翻譯——請對齊 [`_meta/style-contract.md`](./_meta/style-contract.md) 的結構與可裁決性標準。每份檔案頂部都有語言切換橫幅，點一下就跳到另一語言版本。
+**繁體中文為正典。** 對應英文鏡像放在 [`en/`](./en/)，healthcheck 會驗證 canonical skill／governance 文件沒有缺件；`./install.sh --lang en` 安裝英文版，必要時安全退回正典版本。
 
 ## 維護立場
 
-**As-is（照原樣提供）。** 這是某個模型在某個時間點的判斷力蒸餾，靠 [`healthcheck.sh`](./healthcheck.sh) 與「踩坑即落檔」儀式維持誠實——任務中踩到的每個坑，收工前都要變成一條規則**加**一題測驗，才准宣告完成。歡迎 fork、修剪、把它的規則硬化進你自己的 CI。帶日期的「查證日期」標註存在的用意，正是讓你判斷某個選型判斷何時該重驗——`healthcheck.sh` 會在標註超過六個月時發出 WARN。
+**As-is（照原樣提供）。** 新坑先留下 provenance 成為 candidate；重複證據或使用者裁決後才 active，能搬進 lint／CI／test／schema 再 hardened。`healthcheck.sh` 保護可機械判定的結構，語意品質仍靠測驗與 review；超過六個月的「查證日期」會發出 WARN。
 
 ---
 

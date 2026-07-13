@@ -1,74 +1,59 @@
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/feature-flow/references/lessons.md) · English mirror
 
-# feature-flow real-run lessons and skill pairing (real-run lessons learned)
+# high-risk-feature Field Lessons
 
-## When feature-flow is truly worth it, and when to use quick-fix
+## Many Files Do Not Mean High Risk
 
-| Signal | Recommended flow |
-|--------|------------------|
-| 1-3 files + pure UI / copy / config change | **quick-fix** |
-| 3+ files but **no** architectural decision, no API change, **just** multi-file coordination | **quick-fix** (plus a short verbal design) |
-| Touches a public API / shared component interface / crosses layers / data migration | **feature-flow** |
-| Estimated > half a day + you want a decision record for your future self | **feature-flow** |
+| Signal | Route |
+|---|---|
+| Mechanical multi-file sync with complete automation | quick/standard |
+| One file changing migration, auth, release, or production data | high-risk |
+| Public API/schema/shared integration/cross-layer flow | high-risk |
+| No material design tradeoff and safe rollback | return to risk router and downgrade |
 
-**Warning sign: feature-flow tends to over-engineer medium-scale UI features.** If by Stage 2 design you can't write 3 or more Key Decisions, consider downgrading to quick-fix.
+File count reflects only part of blast radius. Using it alone creates both missed risk and over-engineering.
 
-## The Design getting overturned by the fix loop is normal, not a failure
+## User Confirmation Is a Finite Resource
 
-Overturning a Stage 2 design decision during implementation / real-device testing **will happen**, and is often a good thing (paper can't deduce the truth). How to handle it:
-- **Do not** go back and rewrite the whole design.md (sunk-cost trap)
-- Append an "**Implementation deviation record**" section at the end of design.md, noting which decision was overturned at which stage, and why
-- The fix-loop section of review.md references that deviation in sync
-- Next design phase, mark the parts you can't pin down explicitly under "Risks / Assumptions" and let the fix loop feed back
+Spend confirmation on costly ambiguity, product behavior, scope, public contracts, irreversible actions, and external side effects. The agent decides low-cost reversible choices and records assumptions.
 
-## The Stage 5 independent reviewer is high value, low cost
+Asking for approval at every stage creates confirmation fatigue; users may then approve the truly dangerous choice by habit.
 
-**Do not skip it.** In practice it often catches hidden bugs you can't see yourself (e.g. two permission APIs coexisting, a state race during async).
-- Use the Agent tool to dispatch an `agent-skills:code-reviewer` or `code-review:code-reviewer` subagent
-- Give the reviewer full context (spec / design / list of changed files / commit hashes), not just the diff
-- The reviewer's 🔴 must-fix items: handle immediately; 🟡 should-fix: assess then decide fix this round or defer
+## Evidence Disproving Design Is Healthy Feedback
 
-## Stage 6 is a real fix loop, not a checkbox
+- Append a deviation record to `plan.md`; do not rewrite history.
+- Name the evidence that disproved the decision and the affected claims.
+- After one assumption fails twice, return to the prior decision point; a third exception is not progress.
+- If the AC itself is impossible, return to Spec for user scope adjudication.
 
-A UI / UX feature is **never truly done** until it runs on a real device (or hot reload). Expect Stage 6 to surface 2–5 visual/interaction bugs that trigger a fix loop back to Stage 4. Treat this as part of the process, not a failure.
+## Reviewer Independence Comes from Failure Models
 
-Real-device testing **matters more than writing widget tests**. Widget tests confirm component render and callbacks; only a real device reveals:
-- Whether colors apply the theme (easily missed)
-- Card height / crowding of adjacent components
-- Animation timing / haptic feedback
-- iOS / Android platform differences
-- The permission dialog flow on a real device
+Two reviewers using the same prompt, model, and evidence path have correlated errors. Useful separation is:
 
-## The real value of spec files is the "why", not the "what was done"
+- semantic: requirements, contracts, architecture, and scope.
+- executable: reproduction, tests, build, baseline, and AC.
+- adversarial: attempts to break auth/data/release/irreversible claims only when high-risk.
 
-Files archived to `specs/changes/archive/`, reviewed three months later:
-- The **Why** and **Acceptance Criteria** in proposal.md are still useful
-- The **Key Decisions table** in design.md (with rationale) is still useful
-- The **bugs the independent reviewer caught** in review.md still carry a lesson
-- tasks.md / implementation details → the code speaks for itself; docs drift out of accuracy easily
+Disclose when independence is unavailable; another self-review is not double review. Downgrade opinions without a failure scenario or evidence gap to suggestions.
 
-When writing docs, weight the first three categories; the last can be brief.
+## Claim→Evidence Beats Checklists
 
-## Platform conventions beat generic design
+A checklist proves only that someone checked a box. The evidence ledger records full command/environment, exit code, key output, verifier, and residual risk so another person can rerun it.
 
-Before implementing, first scan for **whether same-nature pages already have an existing pattern** (e.g. an icon-action component pattern already present on an adjacent screen). Aligning with an existing pattern beats inventing. The Architecture section of design.md must explicitly list "which existing elements it aligns with".
+Green CI supports only "these CI commands passed"; it does not automatically prove functional correctness or release safety.
 
-## The hard rule: no push, no merge, no deploy
+## Contracts Start as Candidates
 
-No matter how automated the flow, the final push / merge / deploy **must** wait for explicit user authorization. The authorization scope is limited to that one time, not extrapolated (the user saying "push this" does not mean push is auto-allowed forever after).
+A single incident may be a one-off or a misdiagnosis. Start candidate; promote after repetition, explicit user ruling, or incident evidence. Promote to hardened only after real lint/CI/test/schema enforcement.
 
-## Relationship to other skills
+Mark stale contracts deprecated with a replacement instead of silently deleting or continuing to mislead.
 
-| Stage/situation | Skill to pair with |
-|-----------------|--------------------|
-| Idea not yet formed | `openspec-explore` / `superpowers:brainstorming` |
-| Stage 1 Spec | `agent-skills:spec-driven-development` |
-| Stage 2 Design | `agent-skills:api-and-interface-design` |
-| Stage 3 Tasks | `agent-skills:planning-and-task-breakdown` / `superpowers:writing-plans` |
-| Stage 4 Implement | `agent-skills:test-driven-development` / `agent-skills:incremental-implementation` / `superpowers:subagent-driven-development` |
-| Stage 4 debugging | `agent-skills:debugging-and-error-recovery` / `superpowers:systematic-debugging` |
-| Stage 5 Review | `agent-skills:code-review-and-quality` / `code-review:code-review` / `superpowers:requesting-code-review` |
-| Stage 6 Ship | `agent-skills:shipping-and-launch` / `superpowers:finishing-a-development-branch` / `superpowers:verification-before-completion` |
-| Scope narrowed | downgrade to `quick-fix` |
+## One Source of Truth
 
-This skill effectively chains `openspec-propose` + `openspec-apply-change` + `openspec-archive-change` into a single disciplined flow, folding in agent-skills' engineering standards.
+With Harness, `feature-flow` is the high-risk-feature profile. Keep all artifacts under `docs/plans/<slug>/`; do not maintain `specs/changes/`, OpenSpec archive, and Harness verdict as parallel states.
+
+When legacy paths must remain, store links to canonical artifacts rather than copies.
+
+## Ship Boundary
+
+Device/release verification may find 2–5 issues and return to Implement; that is a normal fix loop. Never push, merge, deploy, delete, or perform irreversible actions without explicit authorization, and never generalize one authorization into permanent permission.
