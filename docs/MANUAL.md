@@ -20,24 +20,27 @@ Rule of thumb: let auto-trigger handle domain work; invoke `/harness-writing`, `
 
 ## 2. Generating a project harness with `harness-writing`
 
-`harness-writing` produces a harness *specific to one repo*. The invariant core is copied from the template; the project parameters are surveyed, never guessed. Invoke `/harness-writing` in the target repo and it runs these five stages (full spec: [`harness-writing/SKILL.md`](../harness-writing/SKILL.md)).
+`harness-writing` produces the orchestration kernel for one repository. Harness owns risk, required states, and transition evidence; profiles select states; adapters describe capabilities; domain skills supply techniques inside states.
 
 ### Stage 1 — Survey (read-only, zero fabrication)
-The agent inventories the repo: directory structure; the real `build`/`test`/`lint` commands **run once each to confirm they work**, recording their timing and current baseline failure count; CI config; existing CLAUDE.md/README conventions; git-log style and pain points; which reviewer subagents and which skills are available in the environment. Anything absent is recorded as absent — "this project has no CI" is itself a fact the agent must know. For a brand-new project it instead asks you the stack/test-framework/quality bar up front and stands up a minimal toolchain first.
+The agent inventories the repo, CI, public interfaces, schemas, production resources, and release paths. It assesses side effects before running safe build/test/lint commands and recording a baseline. It then inventories capabilities rather than product names: isolated writes, shell/tests, fresh reviewers, persistent artifacts, and another model family. Unknowns remain explicit.
 
 > The iron rule: **a mechanical-check command that hasn't been run is not allowed into the harness.** A gate wired to a command that doesn't run is a gate that does nothing.
 
-### Stage 2 — Fill the template
-The agent reads [`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md) and fills every `{{SLOT}}` from survey results. The invariant clauses (dual review, read-back confirmation, self-verification, distillation format, the three-tier sizing split) are **not** deletable — if one seems inapplicable, the agent lists it for your decision rather than silently dropping it. Output lands at `<project>/.claude/skills/harness/SKILL.md`.
+### Stage 2 — Generate Kernel / Profiles / Adapters
+The agent reads all of [`harness-core-template.md`](../harness-writing/harness-core-template.md) and fills the risk router, capability adapter, baseline, and safe commands. Primary signals are reversibility, blast radius, costly ambiguity, external side effects, and verifiability; file count is secondary. PASS requires claim→evidence, and unavailable reviewer independence is disclosed.
 
 ### Stage 3 — Initial contracts
-Contracts are the harness's persistent memory. For an existing project the agent distills **3–8** initial contract rules, each traceable to the file or symptom it was induced from, filed by domain (style/testing/domain) with a `docs/contracts/README.md` index. For a new project it creates only the index and the maintenance rules — **filling contracts with imagined best practices on day one is an anti-pattern**; let real work distill them. Every entry uses the four-part format: rule / why + date / executable check / hardening status.
+Contracts follow `candidate → active → hardened → deprecated`. Existing explicit rules may start active; inferred conventions start candidate. Repetition, user ruling, or incident evidence promotes to active; real lint/CI/hook/test/schema enforcement promotes to hardened. New projects get an index and schema, not imagined best practices.
 
 ### Stage 4 — Wire-up (unwired = never used)
-The generated `harness/SKILL.md` gets an **auto-trigger** `description` ("any feature / bugfix / behavior change must load this first", with an escape hatch for "quick fix / no process"). The project `CLAUDE.md` gets a mandatory section pointing at the contract index + harness + the closing distillation duty. Then confirm the skill actually shows up (new session, or check the `.claude/skills/` path). **Wiring is a delivery condition**, not a nicety.
+Project instructions wire only one orchestration entry: Harness. Process skills such as `feature-flow` are profiles/state strategies, not second workflows. Artifacts share `docs/plans/<slug>/`; contracts use `docs/contracts/README.md`.
 
 ### Stage 5 — Smoke test
-Dispatch two independent reviewers over the generated artifact (one for process completeness, one for parameter correctness — are the commands runnable? are the contracts grounded?), then run one trivial real task **end-to-end through the harness** to confirm the fields fit and no gate jams. Deliver a report: files created, survey findings, contract grounding, any user to-dos.
+Smoke-route one quick, standard, and high-risk scenario. When independent review exists, separate semantic and executable review and add adversarial review only for high risk. Otherwise compensate with execution/read-back, disclose the limit, and never call a second self-review independent.
+
+### Stage 6 — Behavioral and outcome evaluation
+Follow [`evaluation-protocol.md`](../harness-writing/references/evaluation-protocol.md) for fresh-session baseline/treatment runs and validate records with `scripts/evaluate_runs.py`. Recalibrate routing every 10 real tasks while measuring time, tokens, human intervention, caught issues, false positives, rework, and escaped defects. Runnable tooling does not prove that the process is effective.
 
 ---
 
@@ -56,27 +59,25 @@ The honesty clause still binds: the *feel* for weighing conflicting criteria (ta
 
 ---
 
-## 4. The contract distill / prune / harden loop, day-to-day
+## 4. The contract lifecycle, day-to-day
 
 This runs at the **end of every task** inside a generated harness (source: the "契約蒸餾與修剪" section of [`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md)):
 
-1. **Distill** — turn this task's new conventions, pitfalls hit, and user corrections into candidate contract entries. Threshold for admission: it must be something that will *recur*; one-off details don't get in.
-2. **Prune** — did this task make any existing clause obsolete? Update or delete it. No stale, misleading rules left behind.
-3. **Harden** — for each new entry, ask "can this become a machine-enforced check (lint / CI / hook / test / schema)?" If yes and cheap, implement it now and record the location in the entry. If yes but not now, mark it "to harden." If no, record a one-line reason. **Docs is the weakest enforcement layer — if it can climb the ladder, make it climb.**
-4. **Review** — one reviewer checks the new entry for duplication / over-specialization / executability, then it's written into `docs/contracts/` and committed with the change.
-5. If there's no new contract, say so explicitly.
+1. **Candidate** — record a new convention, pitfall, or correction with provenance/scope/date; one observation does not govern future work.
+2. **Active** — promote after repeated observation, explicit user ruling, or incident evidence; add an executable check/test.
+3. **Hardened** — promote only after lint/CI/hook/test/schema is actually installed and located.
+4. **Deprecated** — retain obsolete rules with reason and replacement ID instead of silently deleting history.
+5. At close, revisit candidates, hardening debt, and stale contracts; explicitly say when there is no candidate.
 
-Every entry keeps the four-part format so it stays checkable:
+Every entry retains at least:
 
 ```
-### <short rule>
-- Rule: must / must-not Y when doing X
-- Why: one line (the pitfall or design reason) + date
-- Check: an executable verification (a grep / test / command)
-- Hardening: hardened (lint/CI/hook/test location) / to-harden / can't-mechanize + reason
+- ID/status/rule/scope
+- Provenance/why/date
+- Check/test
+- Enforcement level/location
+- Last review/deprecation reason/replacement ID
 ```
-
-The "to harden" marks are debts; closing them is checked again at the next task's wrap-up.
 
 ---
 
@@ -88,15 +89,18 @@ From the repo root:
 ./healthcheck.sh
 ```
 
-It runs mechanical decay checks and prints `PASS=… WARN=… FAIL=…`. **Exit 0 = clean; exit 1 = at least one FAIL.** WARN doesn't block but should be looked at. What it checks (source: [`healthcheck.sh`](../healthcheck.sh)):
+It requires Python 3 for scenario and JSON-manifest validation, then prints `PASS=… WARN=… FAIL=…`. **Exit 0 = no FAIL; exit 1 = at least one FAIL.** WARN does not block. What it checks (source: [`healthcheck.sh`](../healthcheck.sh)):
 
 - **Line limits** — `SKILL.md` ≤150 lines, each `references/*.md` ≤220 (the hard limit from the style contract).
-- **Frontmatter** — every `SKILL.md` opens with `---` and has `name:` + `description:`.
-- **Quiz sufficiency** — each domain playbook's `test-scenarios.md` has ≥5 questions and ≥2 ★ (meta/process skills are exempt).
+- **Frontmatter/sections** — only `name` + `description`, valid kebab-case, `Use when...` trigger, and required domain sections.
+- **Scenarios** — each domain has ≥5 questions and ≥2 ★; every item has source/situation/reference-answer/failure-signal fields; insufficiency is FAIL.
+- **Rule manifest** — IDs, statuses, and source/test/enforcement references for cross-task high-risk rules resolve.
+- **Harness tooling** — bundled Python renderer/evaluation validators parse successfully.
+- **English mirrors** — collection-canonical skill/governance Markdown has a corresponding `en/` file; a target repo's generated `.claude/skills/harness/` is outside the mirror set.
 - **Simplified-character drift** — a hand-verified pure-simplified charset (deliberately excluding characters that coincide with modern Japanese shinjitai, since this ecosystem carries Japanese content); the `en/` translation tree is skipped.
 - **Staleness** — any "查證日期" (verified-on) marker older than six months gets a WARN to re-verify the selection call.
 
-Run it after editing any skill, and as a quarterly ritual.
+Run it plus `./tests/healthcheck_test.sh` after editing a skill. Healthcheck does not judge rule semantics, scenario discrimination, or real reviewer independence; model regression tests and review still own those.
 
 ---
 
@@ -109,7 +113,7 @@ When you switch or upgrade the model driving your agent, the quiz sets tell you 
 3. Grade the model's response against the reference answer and the explicit *failure signals*.
 4. **Pass bar: ≥5/7 pass, and zero fails on ★ items.** A ★ fail (e.g. accepting a debug build as evidence for a release change) means the model isn't safe to hand this domain to unsupervised.
 
-Because every new rule ships with a new quiz item, the quiz stays a faithful proxy for the current rule set — that co-evolution is enforced by `healthcheck.sh`.
+`healthcheck.sh` enforces scenario structure and manifest-reference integrity, but cannot prove semantic alignment between natural-language rules and scenarios. A reviewer must still check sources and failure signals when criteria change.
 
 ---
 
@@ -140,7 +144,7 @@ Claude Code and Codex. `./install.sh` installs both by default — `~/.claude/sk
 Yes — the skills are independent. Install everything and only the relevant one triggers, or copy a single folder (e.g. `android/`) into `~/.claude/skills/android-dev-playbook/` yourself. The domain playbooks have no cross-dependencies; `thinking-kernel` and `harness-writing` reference `_meta/style-contract.md` only when you're *authoring* new content.
 
 **How do I customize?**
-Edit the `SKILL.md` / `references/*.md` directly — they're plain Markdown. Keep within the line limits and quiz rules so `./healthcheck.sh` stays green; if you add a rule, add a quiz question (this is the whole point). To customize a *generated project harness*, edit its contracts in `docs/contracts/` — that's the intended extension surface, and the distill/prune/harden loop maintains them for you.
+Edit `SKILL.md` / `references/*.md`, then run regression tests and healthcheck. New observations start candidate; promotion to active adds an executable test, and cross-task high-risk rules update the manifest. Generated Harnesses use `docs/contracts/` for contract extension and `docs/plans/<slug>/` as the sole process artifact root.
 
 **English or Traditional Chinese?**
 Traditional Chinese is canonical. `./install.sh --lang en` installs the English mirror under [`en/`](../en/) where it exists and falls back to the canonical file otherwise. Translations are welcome; match the structure and decidability standard in [`_meta/style-contract.md`](../_meta/style-contract.md).

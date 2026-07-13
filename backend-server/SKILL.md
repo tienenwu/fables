@@ -1,6 +1,6 @@
 ---
 name: backend-server-playbook
-description: Use when designing, writing, refactoring, or debugging backend server code (REST API, Node.js/TypeScript, Go) — before adding an endpoint, designing an error/response envelope, choosing pagination, writing a DB migration or query, touching auth (session/JWT), hashing passwords, handling secrets, or preparing a deploy; also when facing N+1 queries, race conditions, IDOR/broken access control, SSRF/injection, goroutine leaks, unhandled promise rejection, event-loop blocking, or graceful-shutdown / migration-ordering failures that only surface in production.
+description: Use when designing, changing, or debugging backend server code (REST, Node.js/TypeScript, Go), especially endpoints, response envelopes, pagination, migrations, queries, auth, password hashing, secrets, or deploys; also for N+1 queries, races, IDOR, SSRF/injection, goroutine leaks, unhandled rejections, event-loop blocking, graceful shutdown, or production-only migration failures.
 ---
 
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/backend-server/SKILL.md) · 繁體中文（正本 / canonical）

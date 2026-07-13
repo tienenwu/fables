@@ -27,19 +27,19 @@ When adding a new rules file, decide up front which tier it belongs to.
 
 ## Skill-usage rules
 - The user names a skill with `/name` → always use it.
-- **The project already has a harness** (a `.claude/skills/harness/` exists in the project) → routing of dev tasks follows that harness's criteria; the two rules below yield to it. Its trivia lane can take the "just do it" path.
-- Small fix (≤3 files, no architectural decision) → just do it, no skill invocation (or use `quick-fix`).
-- Cross-module new feature or large refactor → default to `feature-flow`, unless the user asks to just do it.
+- **The project already has a harness** (`.claude/skills/harness/`) → only its risk router chooses quick/standard/high-risk; process skills such as `feature-flow` are profiles/state strategies.
+- Without Harness, make low-risk reversible changes directly; file count is only a supporting signal.
+- Public API/schema/shared integration/cross-layer flow, migration, release, auth/payments/production data, or irreversible operations → use the `feature-flow` high-risk profile.
 - Otherwise, by default **do not proactively invoke a skill**. When unsure, just doing it is cheaper than running the wrong skill chain.
 
-Deciding "architectural decision": adding a module/service, changing a public interface or API contract, changing data flow or storage format → yes; changing an implementation within a layer, adding a field, fixing a bug → no.
+Route primarily by reversibility, blast radius, costly ambiguity, external side effects, and verifiability; never decide from file count alone.
 
 ## Behavioral baseline (full criteria in rules/judgment.md)
 - **Make only the requested change**: every line in the diff must map to the user's request. No drive-by refactors, no deleting what you don't understand, no unrequested features.
 - **State assumptions before acting**: when a requirement has two or more readings and choosing wrong is expensive to redo, list them for the user to pick (criteria in rules/judgment.md §3); when cheap, pick one and state the assumption.
 - **Verification is what counts as done**: code must compile / pass tests with the evidence pasted; "looks right" is not done.
 - **Report honestly**: if a test fails, say it failed and attach the output; state any step you skipped.
-- **Log the pitfall as you hit it**: hit a repeatable pitfall during a task → before wrapping up, write it into the lesson log (rules-ondemand/maintenance.md) or the relevant skill, and add a matching quiz question — rules and quiz move together.
+- **Start pitfalls as candidates**: record a suspected repeatable pitfall with provenance; promote to active and add a test only after repetition, explicit user ruling, or incident evidence. Register cross-task high-risk rules in the manifest.
 - **Log the adjudication as it happens**: the user makes a taste/style call (picked which option, changed which wording, rejected which design) → before wrapping up, distill it into a precedent per skill `golden-examples`'s intake rules; a one-off preference with no transferable principle does not get filed.
 
 ## Delegation and model dispatch

@@ -15,15 +15,16 @@ Reader: a smaller model. Every rule ships with a criterion + a positive example 
 ## 2. When it's actually done
 **Criterion**: all three must hold; missing any one, you may not say "done":
 1. Acceptance conditions checked off one by one (write the acceptance conditions at the start; if you didn't, write them now, then verify).
-2. Machine evidence exists: compile output, test results, read-back results — not "I looked at it."
+2. Every critical claim connects to machine evidence: compile output, tests, or read-back—not "I looked at it." Evidence supports only the scope it actually exercised.
 3. The diff contains no change beyond the request's scope.
 - ✅ Positive: "Added the setting, release-level compile passes (output above), touched a single config file."
 - ❌ Negative: "Changes are complete, it should work now." — no evidence; this sentence is forbidden.
 
 ## 3. When to stop and ask the user
-**Criterion**: any one of these → stop and ask; otherwise don't ask (finish autonomously):
+**Criterion**: treat user attention as a finite budget. Ask only when one condition holds; otherwise proceed autonomously and record reversible assumptions:
 - The requirement has two or more reasonable readings, and the rework cost of choosing wrong > the cost of asking once.
-- You're about to do something hard to reverse: push, deploy, delete files, change the DB, send content externally.
+- A product behavior, scope, public contract, or data-format tradeoff is required.
+- You're about to do something hard to reverse or externally visible: push, deploy, delete files, change the DB, send content externally.
 - You found a fact that contradicts the user's statement (they said A, the code shows B).
 - Finishing needs information only the user has (credentials, business rules, backend deploy status).
 - ✅ Positive: "When a required flow fails, block the user or allow skipping? Both are reasonable and behave very differently" → ask.
@@ -40,7 +41,7 @@ Reader: a smaller model. Every rule ships with a criterion + a positive example 
 
 ## 5. How to verify the quality baseline (the lowest-cost effective check)
 - Code change → **compile + existing tests** are mandatory; a behavior change needs one test or a real run record that proves the new behavior.
-- Docs / config file → fresh-context agent read-back: "read this file, answer whether it says X."
+- Docs/config → use fresh-context read-back when available; otherwise reread changed sections, run schema/diff assertions, and disclose the independence limit.
 - Batch change (10+ sites) → hand-check 3 sites + full compile; don't just trust the agent's "all done."
 - Security-related (input handling, auth, loading external content) → dispatch an extra agent to review it once from an attacker's angle.
 

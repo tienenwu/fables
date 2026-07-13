@@ -1,74 +1,59 @@
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/feature-flow/references/lessons.md) · 繁體中文（正本 / canonical）
 
-# feature-flow 實戰教訓與 skill 搭配（real-run lessons learned）
+# high-risk-feature 實戰教訓
 
-## 何時 feature-flow 真的值得，何時用 quick-fix
+## 多檔不等於高風險
 
-| 訊號 | 建議流程 |
-|------|---------|
-| 1-3 檔案 + 純 UI / 文案 / 設定變更 | **quick-fix** |
-| 3+ 檔案但**無**架構決策、無 API 變更、**只是**多檔協同 | **quick-fix**（再加一段口頭 design） |
-| 動到 public API / 共用元件介面 / 跨層 / 資料遷移 | **feature-flow** |
-| 預估 > 半天 + 想留決策紀錄給未來自己看 | **feature-flow** |
+| 訊號 | 路由 |
+|---|---|
+| 多檔機械同步、可完整自動驗證 | quick／standard |
+| 單檔但改 migration、auth、release 或正式資料 | high-risk |
+| public API／schema／共用整合點／跨層資料流 | high-risk |
+| 無實質設計取捨且可安全 rollback | 回 risk router 降級 |
 
-**警訊：feature-flow 對中等規模 UI feature 容易 over-engineering**。如果走到 Stage 2 design 寫不出 3 個以上 Key Decisions，考慮降級成 quick-fix。
+檔案數只反映部分 blast radius。用它當唯一門檻會同時造成漏判與 over-engineering。
 
-## Design 被 fix loop 推翻是常態，不是失敗
+## 使用者確認是一種有限資源
 
-實作期 / 實機測試期推翻 Stage 2 設計決策**會發生**，且往往是好事（紙上推不出真相）。處理方式：
-- **不**回去重寫整份 design.md（沉沒成本陷阱）
-- 在 design.md 末加「**實作偏離記錄**」段落，註明哪個 decision 在哪個 stage 被推翻、為何
-- review.md 的 fix loop 段落同步引用該偏離
-- 下次 design 階段抓不准的部分，用「Risks / Assumptions」明確標出來，等 fix loop 反饋
+確認只用在昂貴歧義、產品行為、scope、public contract、不可逆與外部副作用。低成本可逆選擇由 agent 決定並留假設。
 
-## Stage 5 獨立 reviewer 是高價值低成本
+每階段都請使用者點頭會製造確認疲勞；最後使用者可能連真正危險的選擇也習慣性同意。
 
-**不要跳過**。實測常抓到自己看不到的隱蔽 bug（例如：兩套 permission API 並存、async 期間 state race）。
-- 用 Agent tool 派 `agent-skills:code-reviewer` 或 `code-review:code-reviewer` subagent
-- 給 reviewer 完整 context（spec / design / 變動檔清單 / commits hash），不要只丟 diff
-- Reviewer 的 🔴 必修項目立刻處理；🟡 應修評估後決定本輪修或 defer
+## Design 被證據推翻是正常回饋
 
-## Stage 6 是真 fix loop，不是 checkbox
+- 在 `plan.md` 追加偏離記錄，不重寫歷史。
+- 寫清楚哪個 evidence 推翻哪個 decision、影響哪些 claim。
+- 同一假設兩輪失敗就回上一決策點；新增第三個例外不是進展。
+- 若 AC 本身不可達成，回 Spec 讓使用者裁決 scope。
 
-UI / UX feature 在實機（或 hot reload）跑之前**永遠不會真的完成**。預期 Stage 6 會跑出 2~5 個視覺/互動 bug 觸發 fix loop 回 Stage 4。把這視為流程的一部分，不是失敗。
+## Reviewer 獨立性來自 failure model
 
-實機測試**比寫 widget test 重要**。widget test 確認元件渲染與 callback；實機才能看出：
-- 顏色是否套用 theme（容易漏）
-- 卡片高度 / 鄰近元件擠壓
-- 動畫節奏 / 觸感回饋
-- iOS / Android 平台差異
-- 真實裝置權限對話框流程
+兩個 reviewer 讀相同 prompt、用相同模型與相同 evidence path，錯誤高度相關。有效分工是：
 
-## Spec 檔案的真價值是「為何」，不是「做了什麼」
+- semantic：忠於需求、契約、架構與 scope。
+- executable：親跑重現、測試、build、baseline 與 AC。
+- adversarial：只在 auth／資料／release／不可逆面主動推翻。
 
-歸檔到 `specs/changes/archive/` 的檔案，三個月後再看時：
-- proposal.md 的 **Why** 與 **Acceptance Criteria** 仍有用
-- design.md 的 **Key Decisions 表**（含理由）仍有用
-- review.md 的 **獨立 reviewer 抓到的 bug** 仍有教訓價值
-- tasks.md / 實作細節 → 程式碼自己會說，文件容易失準
+找不到獨立 reviewer 時明說限制；再跑一次自審不叫雙審。review 意見若說不出 failure scenario 或 evidence gap，降為 suggestion。
 
-寫文件時把重心放在前三類；後一類可以簡略。
+## Claim→Evidence 比 checklist 更可靠
 
-## 平台慣例優先於通用設計
+Checklist 只能證明有人打勾。Evidence ledger 必須記完整 command／環境、exit code、關鍵輸出、verifier 與 residual risk，才能讓下一個人重跑。
 
-實作前先掃**同性質頁面有沒有既有 pattern**（例如鄰近畫面上已有的 icon-action 元件模式）。對齊既有 pattern 比創新好。design.md 的 Architecture 章節要明列「對齊哪些既有元素」。
+CI 綠燈只支持「CI 中那些命令通過」，不能自行擴張成「功能正確」或「release 安全」。
 
-## 不 push、不 merge、不 deploy 的死規則
+## 契約先候選，避免污染
 
-無論流程多自動，最後 push / merge / deploy 都**必須**等用戶明確授權。授權的 scope 限定當次，不要外推（用戶說「push 這個」不代表以後都可自動 push）。
+一次事故可能是偶發，也可能是誤診。先寫 candidate；再次觀察、使用者明確裁決或事故證據才 active。可低成本搬進 lint／CI／test／schema 後才 hardened。
 
-## 與其他 skill 的關係
+過時契約標 deprecated 並留 replacement，而不是靜默刪除或繼續誤導。
 
-| 階段/情境 | 可搭配 skill |
-|---------|------------|
-| 想法尚未成形 | `openspec-explore` / `superpowers:brainstorming` |
-| Stage 1 Spec | `agent-skills:spec-driven-development` |
-| Stage 2 Design | `agent-skills:api-and-interface-design` |
-| Stage 3 Tasks | `agent-skills:planning-and-task-breakdown` / `superpowers:writing-plans` |
-| Stage 4 Implement | `agent-skills:test-driven-development` / `agent-skills:incremental-implementation` / `superpowers:subagent-driven-development` |
-| Stage 4 除錯 | `agent-skills:debugging-and-error-recovery` / `superpowers:systematic-debugging` |
-| Stage 5 Review | `agent-skills:code-review-and-quality` / `code-review:code-review` / `superpowers:requesting-code-review` |
-| Stage 6 Ship | `agent-skills:shipping-and-launch` / `superpowers:finishing-a-development-branch` / `superpowers:verification-before-completion` |
-| 範圍縮小 | 降級成 `quick-fix` |
+## 單一 source of truth
 
-本 skill 相當於把 `openspec-propose` + `openspec-apply-change` + `openspec-archive-change` 三者串成單一紀律化流程，並融入 agent-skills 的工程標準。
+Harness 存在時，`feature-flow` 是 high-risk-feature profile。所有產出都在 `docs/plans/<slug>/`；不要同時維護 `specs/changes/`、OpenSpec archive 與 Harness verdict 三套狀態。
+
+既有專案若必須保留 legacy 路徑，放指向 canonical artifact 的索引，不複製內容。
+
+## Ship 邊界
+
+實機／release 驗證可能回 Implement 修 2–5 個問題，這是正常 fix loop。未經使用者明確授權，不 push、merge、deploy、刪除或執行不可逆操作；一次授權不能外推成永久授權。

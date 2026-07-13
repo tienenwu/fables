@@ -36,7 +36,7 @@ look straight back at that file. The quiz-set only verifies existing rules; it n
 
 ## Maintenance rules
 - **A new question must cite a source**: every question points to a section of an existing rules file. A question with no source is a self-invented rule — don't file it.
-- **Rules and quiz move together**: add a rule to the body → add a quiz question at the same time; delete a rule → handle the matching question with it.
+- **Active rules and quizzes move together**: when a candidate becomes a cross-task high-risk active rule, add a scenario and register it in the manifest. When a rule is deprecated/replaced, rotate or archive its scenario. Candidates stay out of the general regression set.
 - **Archive and refresh**: a question that 3 consecutive models all pass, whose corresponding rule hasn't changed in two years → it has lost discriminating power; archive it and swap in a new trap.
 - When line count bloats, follow `maintenance.md`'s bloat control (set a limit, trim when exceeded).
 

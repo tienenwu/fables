@@ -1,6 +1,6 @@
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/_meta/style-contract.md) · 繁體中文（正本 / canonical）
 
-# 風格契約（style-contract.md）— 五份 domain skill 的統一規格
+# 風格契約（style-contract.md）— domain skill 的統一規格
 
 本檔是本系列 skill 的統一規格書。任何人（模型）新增或修改 skill 前必讀。
 設計哲學：**弱模型缺的不是知識，是判斷力。** 不寫教科書（Opus 已有知識），只寫：
@@ -51,6 +51,17 @@
 
 開頭附用法說明：fresh session 逐題測，不洩題；標 ★ 的高風險題零容忍。
 
+## 跨任務高風險規則 registry
+
+`_meta/rules-manifest.json` 只追蹤會跨專案／跨任務影響 agent 行為的高風險治理規則，以及 collection 本身的機械契約。它**不是**所有自然語言判準的完整 AST；domain 判準仍由各自的 `test-scenarios.md` 覆蓋。
+
+- `candidate`：新發現，尚未生效；可沒有測驗，但必須有來源。
+- `active`：已有重複證據、使用者裁決或明確事故；至少一題測驗。
+- `hardened`：已由 lint／CI／hook／test／schema 強制，不能只靠文件或離線測驗。
+- `deprecated`：保留可追溯性但不再適用；說明替代規則或原因。
+
+每筆必須有唯一 ID、可定位的來源 marker、測驗 marker、強制層級與實際路徑。`healthcheck.sh` 驗證的是這些 reference 的完整性，不宣稱能判斷規則語意是否正確。
+
 ## 禁止事項
 
 - 禁止教科書式 API 走查（「useState 的用法是…」）——Opus 知道。
@@ -59,10 +70,17 @@
 - 禁止超行數：SKILL.md >150 行或 reference >220 行 → 砍抽象內容，留判準與範例。
 - 禁止在 description 摘要流程（見上）。
 
-## 驗收定義（每份 skill 完成的機械檢查）
+## 驗收定義
 
-1. `head -10 SKILL.md` 有合法 YAML frontmatter，description 以 Use when 開頭且無流程摘要。
-2. `wc -l` 全部檔案在行數上限內。
-3. SKILL.md 六個必含章節齊備。
-4. 每個 reference 檔至少 3 組 ❌/✅ 對照。
-5. test-scenarios.md 有 ≥5 題且每題三段齊備（情境/參考答案/不通過訊號）。
+`healthcheck.sh` 機械阻擋：
+
+1. frontmatter 不是只有 `name`／`description`、name 不是 kebab-case、description 未以 `Use when...` 開頭或超過 500 字元。
+2. 檔案超過行數上限，或 domain SKILL.md 缺必要章節。
+3. test-scenarios.md 少於 5 題或 2 題 ★，或題目缺來源／情境／參考答案／不通過訊號。
+4. 高風險規則 manifest 的 ID、狀態、來源／測驗／硬化路徑與 marker 無法定位，或 Harness evaluation scenario manifest 與測驗標題／★ mapping 漂移。
+5. Harness 內附 Python tooling 無法解析。
+6. 繁中正典 skill／governance Markdown 缺英文鏡像，或混入簡體字。
+
+專案本地生成的 `.claude/skills/harness/` 是 target artifact，不屬於 collection 正典，不要求 `en/.claude/` 鏡像；其 frontmatter、行數與文字退化仍接受其他適用檢查。
+
+仍需人工或 reviewer 檢查：description 是否偷渡流程摘要、判準是否真的可裁決、每條判準是否有合適正反例、測驗是否具有鑑別力。`PASS` 不代表這些語意品質已被證明。

@@ -21,17 +21,26 @@
 3. read-back 驗證（派 fresh agent 或至少重讀改動段落）。
 
 ## 定期健檢儀式（每季一次，或換模型/大版本時；防「安靜過時」）
-1. 跑 `<repo>/healthcheck.sh`（行數、frontmatter、失效路徑、簡體字、部署漂移、時效標註）——FAIL 清零才算過。
+1. 跑 `<repo>/healthcheck.sh`（行數、frontmatter、domain 章節、測驗格式／題數、規則 manifest reference、英文鏡像、簡體字、時效標註）——FAIL 清零才算過；它不驗規則語意。
 2. 從各 skill 的 test-scenarios 抽 3 題（至少 1 題 ★）測當前主力模型，fresh session、不洩題。
 3. `rg '查證日期' <repo>` 列出所有時效標註，過期的派 agent 重驗選型（判準層通常不動，產品名會過時）。
 4. 教訓記錄 >15 條 → 歸檔；agent >10 個 → 跑 agent-design 三問淘汰。
-5. 硬化欠帳盤點：抽近一季新增的規則/契約條目，逐條問「能否搬成機器強制（healthcheck.sh 檢查項/hook/lint/CI）」——能而未搬的列硬化待辦；有 harness 的專案順帶掃契約裡「待硬化」條目。
+5. 契約生命週期盤點：抽近一季的 candidate，只有再次觀察、使用者裁決或事故證據才升 active；active 能搬成 hook/lint/CI/test/schema 就硬化；過時規則標 deprecated 與 replacement。
 6. 結果一行記入教訓記錄（日期＋模型＋健檢結果＋抽測分數）。
 
 ## 教訓寫回哪裡
 - **專案特定事實**（API 行為、build 陷阱）→ memory 目錄，一事一檔，並更新 MEMORY.md 索引。
 - **跨專案的做事方法教訓**（派工失敗模式、驗證漏洞）→ 本檔底部「教訓記錄」。
-- 同一教訓踩到第 2 次 → 從教訓記錄升格：提議寫進 judgment.md 或 `dispatching-subagents` 正文（要問使用者）。
+- 同一教訓踩到第 2 次 → 從教訓記錄升為 candidate；提議寫進 judgment.md 或 `dispatching-subagents` 正文並請使用者裁決。跨任務高風險規則同步登記 `_meta/rules-manifest.json` 的來源、測驗與強制層級。
+
+## 規則與契約生命週期
+
+- `candidate`：一次觀察或推論，只提示、不強制；必須有 provenance、scope 與日期。
+- `active`：再次觀察、使用者明確裁決或事故證據；必須有可執行檢查／測驗。
+- `hardened`：lint／CI／hook／test／schema 已落地並記位置。
+- `deprecated`：過時或被取代，保留原因與 replacement ID，不靜默刪除。
+
+`healthcheck.sh` 只能驗 manifest reference 是否完整，不能判斷自然語言規則對不對。升格仍需未參與撰寫者 read-back；無 fresh reviewer 能力時揭露限制並交使用者裁決。
 
 ## 教訓記錄格式（一條 3 行，超過就精簡）
 ```

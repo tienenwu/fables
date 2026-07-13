@@ -1,100 +1,89 @@
 ---
 name: feature-flow
-description: Full spec-driven workflow for substantial features or refactors that span multiple files/modules. Combines OpenSpec's propose→apply→archive pipeline with agent-skills' planning, TDD, incremental implementation, and multi-axis review. Produces spec/design/tasks artifacts, drives a review-fix loop, and ends with shipping verification. Use when the change is non-trivial, touches multiple layers, or involves architectural decisions.
-metadata:
-  version: "1.1"
+description: Use when a feature or refactor changes public contracts, schemas, shared integration points, cross-layer data flow, release behavior, or other high-risk architecture decisions.
 ---
 
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/feature-flow/SKILL.md) · English mirror
 
-# feature-flow — the full spec-driven feature development workflow
+# feature-flow — Harness high-risk-feature Profile
 
-Fuses **OpenSpec's change lifecycle** with **agent-skills' engineering discipline**. For changes "worth leaving a decision record behind": new features, cross-module refactors, API design, data migrations.
+## Core Principles
 
-## When to use
+This skill supplies spec/design/implementation techniques and artifact templates for high-risk features. When Harness exists, Harness owns risk routing, state transitions, evidence, and contract lifecycle. This skill never creates a second state machine.
 
-✅ Fits: a new feature spanning 3+ files or introducing a new module / changing a public API or shared component interface / requiring architectural decisions (state management, data flow, caching strategy, auth) / data migration or schema change / a refactor that touches multiple call sites / estimated effort > half a day.
+Without Harness, use the same profile after creating a risk assessment and one artifact root: `docs/plans/<slug>/`.
 
-❌ Does not fit: a small change → `quick-fix`; an idea not yet formed → start with `openspec-explore` or `superpowers:brainstorming`.
+## When to Use
 
-Real-run routing table (including "3+ files but no architectural decision → quick-fix" and over-engineering warning signs): see `references/lessons.md`.
+Use for public APIs, schemas, shared integration points, cross-layer data flow, migrations, releases, auth/payments/production data, or features with both costly ambiguity and rollback.
 
-## The six-stage flow (strictly in order; each stage has a checkpoint)
+Do not use merely because many files change. Low-risk mechanical changes use quick/standard. If design has no material tradeoff and no absolute escalation trigger, return to the risk router and downgrade.
 
-```
-┌──────────┐ ┌──────────┐ ┌──────────┐ ┌─────────────┐ ┌──────────┐ ┌──────────┐
-│ 1. Spec  │→│ 2. Design│→│ 3. Tasks │→│4. Implement │→│ 5. Review│→│ 6. Ship  │
-│  (Why)   │ │  (How)   │ │ (Break)  │ │ (TDD loop)  │ │ (5-axis) │ │ (Verify) │
-└──────────┘ └──────────┘ └──────────┘ └─────────────┘ └──────────┘ └──────────┘
-     ▲______________________________________________________│
-                   Review-fix loop: Stage 5 fails → back to Stage 4
-```
+## Profile States
 
-Artifact location: `proposal.md` / `design.md` / `tasks.md` / `review.md` / `shipping.md` under `specs/changes/<YYYY-MM-DD>-<kebab-change-name>/` (full text of all five templates in `references/artifact-templates.md`). If the project already has OpenSpec `openspec/changes/` or a similar directory, **reuse it first**. After merge, move to `specs/changes/archive/`.
+### 1. Discovery / Risk
 
-## Stage 1 — Spec (Why & What)
+Add Risk Assessment to `plan.md`: five signals, absolute triggers, matching contracts, reusable patterns, external side effects, and verification limits.
 
-- Goal: before touching anything, put the Why and the acceptance criteria in black and white. Produces `proposal.md` (Why / What in-out scope / Acceptance Criteria / Risks & Assumptions).
-- **Checkpoint ✅**: proceed to Stage 2 only after the user confirms proposal.md. Use `AskUserQuestion` to clear up ambiguities.
-- **Prototype first**: when the requirement involves UI/UX or admits two or more reasonable readings, the proposal must attach something viewable (ASCII mockup / behavior walkthrough / annotated screenshot) so the user nods at the real thing rather than at prose — the earlier "that's not it" happens, the cheaper it is.
+File count records blast radius but never selects the profile alone.
 
-## Stage 2 — Design (How)
+### 2. Spec
 
-- Goal: decide the technical path and leave a record of the trade-offs. Produces `design.md` (Architecture / Key Decisions table / Interfaces / Migration / Test Strategy).
-- General points (adjust per project): i18n management of new strings and locale completeness / theme and dark mode / component reuse and shared directories / rate limits, error handling, and offline behavior of external dependencies / data-layer schema migration and backward compatibility / platform differences (iOS/Android/Web/Desktop).
-- If the project has a CLAUDE.md / AGENTS.md, cross-check against it for the rules (naming, forbidden APIs, release process, etc.).
-- **Checkpoint ✅**: the user reviews the design trade-offs, especially the Key Decisions table.
+Create `spec.md`: Why, in/out scope, GIVEN-WHEN-THEN AC, assumptions, non-goals, and rollback conditions.
 
-## Stage 3 — Tasks (breakdown and ordering)
+Ask the user only for costly ambiguity, product/scope tradeoffs, public contracts, irreversible actions, or external side effects. Decide reversible internals and record assumptions.
 
-- Goal: break the Design into small tasks that are **independently verifiable and independently committable**. Produces `tasks.md` (dependency order + parallelizable groups).
-- Breakdown principles: each task < 2h / each task has explicit acceptance (a test or observable behavior) / mark dependencies, mark parallel where possible / scaffolding foundation layer first, then feature layer, polish last.
-- **Checkpoint ✅**: the user confirms granularity and ordering.
+UI/UX ambiguity requires a mockup, walkthrough, or annotated screenshot before implementation.
 
-## Stage 4 — Implement (incremental TDD)
+### 3. Design / Plan
 
-Run the full TDD micro-loop for each task:
+Create `plan.md`: architecture/data flow, Key Decisions, interfaces, migration/rollback, phases, phase acceptance, and planned evidence for every AC.
 
-```
-1. Create or switch to the feature branch
-2. Write a failing test → run it, see red
-3. Write the minimal implementation → run it, see green
-4. Refactor (if needed) → tests still green
-5. Static checks (linter / type check) clean
-6. Check off the checkbox in tasks.md
-7. Commit (message including the why) → move to the next task
-```
+Every phase must be independently verifiable. Split phases that span unrelated risk surfaces. Prefer established adjacent patterns over generic design.
 
-- General rules: new strings go into the i18n resource files (all locales complete); UI-only changes that cannot be tested automatically → note "manual verification" in tasks.md and actually test in Stage 6; conform to the project's existing style and tooling.
-- **Forbidden**: changing every task in one go before committing / skipping a test with "I'll add it later" / touching files outside tasks.md (found something missing → go back to Stage 3 and add a task, never sneak it in).
-- Parallelization: within the same Parallelizable Group, use `superpowers:dispatching-parallel-agents` or `superpowers:subagent-driven-development`.
+### 4. Implement
 
-## Stage 5 — Review (5-axis review + fix loop)
+Before each phase, create a test/schema check/simulation/diff assertion that fails because the behavior is missing; then implement minimally. Red mechanical checks cannot transition.
 
-- Produces `review.md`: five axes — Correctness / Readability / Architecture (does it match design.md; are deviations justified) / Security (OWASP Top 10) / Performance — plus an Acceptance Criteria checklist (each item with evidence attached).
-- **Review-fix loop**: handle each Action back in Stage 4 as an independent commit; after handling, run Stage 5 again, until **Actions are empty** and **all AC are checked off**; stuck 3+ rounds with major issues still open → fall back to Stage 2 and re-examine the Design.
-- **Do not skip the independent review** (measured: high value, low cost): dispatch a `code-reviewer` subagent, give it full context (spec / design / list of changed files / commit hashes), not just the diff. 🔴 must-fix: handle immediately; 🟡: assess whether to fix this round or defer.
-- **Checkpoint ✅**: all Actions closed, all AC checked off.
+When implementation disproves design, add a deviation record and revised evidence plan to `plan.md`. Never hide scope change or preserve a wrong design for document consistency.
 
-## Stage 6 — Ship (verification and delivery)
+### 5. Verify / Review
 
-- Goal: evidence before assertion — do not say "it should work". Produces `shipping.md` (Pre-flight / Manual verification log / Rollout / Post-ship archiving and monitoring).
-- Stage 6 is a real fix loop, not a checkbox: a UI/UX feature is expected to surface 2–5 visual/interaction bugs on a real device that go back to Stage 4 — this is part of the process, not a failure. Real-device testing matters more than widget tests (theme application, component crowding, animation timing, platform differences, permission dialogs — tests catch none of these).
-- **Forbidden**: pushing / merging / deploying without explicit user authorization (the authorization scope is limited to that one time, not extrapolated) / declaring done without human-eye real testing / substituting "CI green" for functional correctness.
-- **Checkpoint ✅**: merge / push only after explicit user authorization. After merge, archive to `archive/`.
+Record claim→evidence in `evidence.md`. Executable verification runs AC/build/test/baseline; semantic review checks requirements/contracts/architecture/scope; auth/data/release/irreversible surfaces add adversarial challenge.
 
-## Red flags and emergency stops
+The same model, prompt, and evidence path are not independent redundancy. Without a fresh reviewer, record "limited independence" and compensate with execution plus fresh read-back.
 
-In the following situations, **stop immediately** and report to the user:
-- A Design assumption is contradicted during Implement → back to Stage 2
-- Task granularity is clearly wrong (one task opens 10+ files) → back to Stage 3
-- Review finds an AC cannot be met → back to Stage 1 to adjust scope
-- An existing bug outside scope is encountered → record it but **do not fix**; open a separate `quick-fix`
-- An external dependency / API does not match the assumption → back to Stage 2 to redesign
+### 6. Close
 
-## References index
+Complete only when every required claim has evidence, no new baseline failure exists, and scope audit passes. `review.md` records residual risks, rollout/rollback, and omissions.
 
-| File | When to read |
-|------|--------------|
-| `references/artifact-templates.md` | When producing each stage's file — full text of all five templates: proposal / design / tasks / review / shipping |
-| `references/lessons.md` | When unsure how to route at kickoff, when the design gets overturned by the fix loop, when writing spec docs and grabbing the essentials, when combining with other skills — real-run lessons learned |
+Put observations in `contract-candidates.md`; one observation remains candidate until repetition, explicit user ruling, or incident evidence promotes it.
+
+## Minimum Evidence
+
+- Every AC: at least one test/command/read-back/manual item with source and result.
+- Regression: compare to the opening baseline; do not merely say "green."
+- Scope: map changed files to tasks; record unrelated existing bugs without fixing them.
+- Release/device-only behavior: real-environment evidence; debug/simulator results are insufficient.
+
+## Failure Signals
+
+- One design assumption fails twice → return to Design; stop adding exceptions.
+- AC cannot be verified or achieved → return to Spec and ask for scope adjudication.
+- One phase opens unrelated risk surfaces → return to Plan and split it.
+- A reviewer offers opinion without an evidence gap or failure scenario → downgrade to suggestion.
+- Both `specs/changes/` and `docs/plans/` receive process artifacts → stop; keep `docs/plans/<slug>/` canonical.
+
+## Red Lines
+
+- Push, merge, deploy, delete, or perform irreversible operations without explicit authorization.
+- Substitute reviewer PASS, green CI, or checked boxes for functional evidence.
+- Select this profile solely because 3+ files change.
+- Promote a one-off preference directly to active contract.
+
+## References Index
+
+| File | Read when |
+|---|---|
+| `references/artifact-templates.md` | Creating `spec.md`, `plan.md`, `evidence.md`, `review.md`, or `contract-candidates.md` |
+| `references/lessons.md` | Routing is unclear, review independence is weak, design is disproved, or ceremony costs too much |

@@ -13,7 +13,7 @@
 
 **A self-evolving harness framework that distills judgment — not knowledge — into transferable, testable rules for coding agents.**
 
-> **Fable 5 is gone. Its judgment isn't.** Every "stop here", "back up", "ask first" it paid tuition for in real production work is now a rule your agent can follow — so at every fork in the road, your agent takes the turn a frontier model would have taken. And unlike a prompt pack, it doesn't rot: every pitfall becomes a rule, every rule ships with a quiz, and the quiz survives your next model swap.
+> **Fable 5 is gone. Its judgment isn't.** Every "stop here", "back up", and "ask first" lesson is distilled into testable criteria. New pitfalls begin as candidates; only repeated evidence, an explicit user ruling, or incident evidence promotes them to active, so one misdiagnosis does not become permanent policy.
 
 ---
 
@@ -51,8 +51,8 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 |---|---|---|
 | **What it carries** | Knowledge — API recipes, boilerplate, "best practices" | **Decidable judgment** — every vague maxim rewritten until a concrete case judges A or B |
 | **Verification** | None. You hope the model read it | **A regression quiz for the model** ships with every playbook — swap the model, run the quiz, *measure* whether judgment degraded ([`android/references/test-scenarios.md`](./android/references/test-scenarios.md)) |
-| **Lifecycle** | Static docs that rot | **Self-evolving** — `harness-writing` generates a project-specific contract flow, and a distill→prune→**harden** loop pushes each rule up the enforcement ladder into lint/CI/hooks |
-| **Language** | Usually one | **Traditional-Chinese canon + a full [`en/`](./en/) mirror** — 57 mirrored docs, with graceful fallback so nothing is ever missing |
+| **Lifecycle** | Static docs that rot | **Controlled evolution** — candidate → active → **hardened** → deprecated; one observation cannot silently govern future work |
+| **Language** | Usually one | **Traditional-Chinese canon + a complete [`en/`](./en/) mirror**, with safe installer fallback |
 
 ---
 
@@ -60,11 +60,12 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 
 - 🎯 **Decidable, not decorative.** ❌ "keep components clean" → ✅ "extract only on the 3rd repetition of the same structure, when it needs its own test, or when it has its own state." The contract that enforces this is [`_meta/style-contract.md`](./_meta/style-contract.md).
 - 🚫 **Red lines with a one-line *why*.** e.g. *never declare a release change done after verifying only a debug build* — [`android/SKILL.md`](./android/SKILL.md).
-- 🧪 **A quiz for the model, not for the code.** Real traps with scripted answers and explicit failure signals; ★ items are zero-tolerance — [`android/references/test-scenarios.md`](./android/references/test-scenarios.md). The rule is mechanical: **a new rule always ships with a new quiz question**, and [`healthcheck.sh`](./healthcheck.sh) fails the whole collection if any playbook drops below 5 questions or 2 ★ items.
-- 🏗️ **A generator, not a fixed workflow.** [`harness-writing/`](./harness-writing/) *surveys your repo* — running your real `build`/`test`/`lint` and recording their actual timing and baseline failures, **never inventing them** — then emits a project-specific harness from [`harness-writing/harness-core-template.md`](./harness-writing/harness-core-template.md).
+- 🧪 **A quiz for the model, not for the code.** Real traps carry reference answers and explicit failure signals; ★ items are zero-tolerance. `healthcheck.sh` blocks insufficient counts/stars and malformed scenarios; reviewers still own semantic rule-to-scenario coverage.
+- 🏗️ **A generator, not a fixed workflow.** [`harness-writing/`](./harness-writing/) discovers real commands, risks, and capabilities, then generates a risk router, capability adapter, and claim→evidence gates. Unknowns stay explicitly unverified.
+- 📏 **Measure outcomes, not only compliance.** [`evaluation-protocol.md`](./harness-writing/references/evaluation-protocol.md) separates baseline/treatment behavior from longitudinal outcomes: time, tokens, human intervention, caught issues, false positives, rework, and escaped defects.
 - 🪜 **The enforcement ladder.** The distill → prune → **HARDEN** loop pushes every surviving rule up the rungs — **docs → lint/CI → hook → test/schema**. A rule a machine can enforce stops being a rule you have to remember.
 - 🌱 **It grows new playbooks.** Hit a domain nothing covers? [`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) gives you **7 domain-agnostic reasoning moves** that generate concrete criteria from scratch; worked derivations in [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md).
-- 🩺 **It keeps itself honest.** [`healthcheck.sh`](./healthcheck.sh) enforces line limits (SKILL.md ≤150, references ≤220), frontmatter completeness, quiz sufficiency, staleness markers on dated "verified-on" claims, and simplified-character drift. Exit 0 = clean, exit 1 = a FAIL to fix.
+- 🩺 **Its boundary is explicit.** [`healthcheck.sh`](./healthcheck.sh) blocks line/frontmatter/section/scenario/manifest-reference failures, Harness tooling syntax errors, mirror drift, and Simplified Chinese leakage; stale dates warn. It does not claim to judge natural-language correctness.
 
 ---
 
@@ -86,7 +87,7 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 | `dispatching-subagents` | meta | Delegating to a subagent, choosing a model tier, writing the prompt | [`dispatching-subagents/`](./dispatching-subagents/) |
 | `agent-design` | meta | Creating or auditing a custom agent definition | [`agent-design/`](./agent-design/) |
 | `harness-writing` | process | Generate a project-specific contract-driven harness | [`harness-writing/`](./harness-writing/) |
-| `feature-flow` | process | Spec-driven flow for substantial multi-file features/refactors | [`feature-flow/`](./feature-flow/) |
+| `feature-flow` | process profile | State techniques for high-risk public contracts, schemas, migrations, and integrations; not a second state machine under Harness | [`feature-flow/`](./feature-flow/) |
 
 ---
 
@@ -150,11 +151,11 @@ Every skill installs for both agents under the same installed names. For Claude 
 
 ## Language
 
-**Traditional Chinese is canonical.** The playbooks were written and verified in Traditional Chinese (technical terms, API names, and commands stay in their original form). A full English mirror — 57 files — lives under [`en/`](./en/) and is installed by `./install.sh --lang en`; where a file isn't mirrored yet, the installer falls back to the canonical version so nothing is missing. Translations are welcome — match the structure and the decidability standard in [`_meta/style-contract.md`](./_meta/style-contract.md). Every doc carries a language-switch banner at the top, so one click takes you to its counterpart in the other language.
+**Traditional Chinese is canonical.** Matching English mirrors live under [`en/`](./en/); healthcheck verifies that canonical skill/governance Markdown has a counterpart. `./install.sh --lang en` installs English and safely falls back to canonical content where needed.
 
 ## Maintenance stance
 
-Provided **as-is**. This is a distillation of one model's judgment at one point in time, kept honest by [`healthcheck.sh`](./healthcheck.sh) and the lesson-on-stumble ritual — every pitfall you hit during a task becomes a rule *and* a quiz question before the task is done. Fork it, prune it, harden its rules into your own CI. Dated "verified-on" markers exist precisely so you can tell when a selection call needs re-checking — `healthcheck.sh` warns when one is older than six months.
+Provided **as-is**. New pitfalls retain provenance as candidates; repeated evidence or a user ruling promotes them to active, and real lint/CI/test/schema enforcement promotes them to hardened. `healthcheck.sh` protects mechanically decidable structure while tests and review own semantics; dated claims warn after six months.
 
 ---
 

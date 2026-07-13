@@ -1,0 +1,17 @@
+{
+  "safe_checks": "./tests/harness_tooling_test.sh && ./tests/healthcheck_test.sh && ./healthcheck.sh",
+  "baseline": "2026-07-13: tooling PASS=29 FAIL=0; healthcheck regression PASS=10 FAIL=0; repository PASS=335 WARN=0 FAIL=0",
+  "project_high_risk_paths": "install.sh, healthcheck.sh, _meta/rules-manifest.json, harness-writing/harness-core-template.md, governance/rules/",
+  "isolation": "temporary repository copy; git worktree availability not exercised",
+  "isolation_fallback": "preserve the dirty worktree, render only when all three destination files are absent, and stop on any collision",
+  "shell_tool": "local bash/zsh command execution",
+  "side_effect_limits": "no push, deploy, install, external message, or write outside the target copy without explicit authorization",
+  "semantic_reviewer": "fresh collaboration subagent when explicitly authorized; otherwise main-agent read-back",
+  "semantic_fallback": "record independence as limited and use executable evidence plus fresh read-back when available",
+  "executable_verifier": "main agent running local regression suites; CI is not present in this repository",
+  "required_commands": "./tests/harness_tooling_test.sh; ./tests/healthcheck_test.sh; ./healthcheck.sh",
+  "adversarial_reviewer": "fresh same-family subagent when explicitly authorized; another model family is unavailable",
+  "adversarial_fallback": "disclose correlated-review residual risk and require reproducible commands",
+  "artifact_persistence": "filesystem writes under docs/plans/<slug>/",
+  "initial_contract_rows": "| FAB-001 | `_meta/style-contract.md` | active | skill authoring and collection maintenance | semantic review + `healthcheck.sh` |\n| FAB-002 | Repository healthcheck baseline | hardened | every repository modification | `tests/healthcheck_test.sh` + `healthcheck.sh` |"
+}

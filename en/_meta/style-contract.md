@@ -1,6 +1,6 @@
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/_meta/style-contract.md) · English mirror
 
-# Style Contract (style-contract.md) — Unified Spec for the Five Domain Skills
+# Style Contract (style-contract.md) — Unified Spec for Domain Skills
 
 This file is the unified specification for this skill series. Anyone (any model) must read it before adding or modifying a skill.
 Design philosophy: **what weak models lack is not knowledge, but judgment.** Do not write a textbook (Opus already has the knowledge); write only:
@@ -51,6 +51,17 @@ decision trees, criteria, positive/negative examples, red lines, failure signals
 
 Prepend usage notes at the top: test question by question in a fresh session, don't leak the questions; ★-marked high-risk questions are zero-tolerance.
 
+## Cross-Task High-Risk Rule Registry
+
+`_meta/rules-manifest.json` tracks only high-risk governance rules that affect agent behavior across projects/tasks and the collection's own mechanical contracts. It is **not** a complete AST of every natural-language criterion; domain judgments remain covered by each skill's `test-scenarios.md`.
+
+- `candidate`: newly observed and not yet in force; may lack a test but must have provenance.
+- `active`: supported by repeated evidence, an explicit user ruling, or a concrete incident; requires at least one test.
+- `hardened`: enforced by lint, CI, hook, test, or schema; documentation and offline tests alone are insufficient.
+- `deprecated`: retained for traceability but no longer applies; records the replacement or reason.
+
+Every entry needs a unique ID, locatable source marker, test marker, enforcement level, and real path. `healthcheck.sh` verifies reference integrity; it does not claim to judge whether a rule's semantics are correct.
+
 ## Prohibitions
 
 - No textbook-style API walkthroughs ("the way to use useState is…") — Opus knows this.
@@ -59,10 +70,17 @@ Prepend usage notes at the top: test question by question in a fresh session, do
 - No exceeding line limits: SKILL.md >150 lines or a reference >220 lines → cut the abstract content, keep the criteria and examples.
 - No summarizing the workflow in description (see above).
 
-## Definition of Done (mechanical checks for each completed skill)
+## Definition of Done
 
-1. `head -10 SKILL.md` has valid YAML frontmatter, and description begins with "Use when" with no workflow summary.
-2. `wc -l` on all files is within the line limits.
-3. SKILL.md has all six required sections.
-4. Every reference file has at least 3 sets of ❌/✅ contrasts.
-5. test-scenarios.md has ≥5 questions and each has all three parts (situation / reference answer / fail signal).
+`healthcheck.sh` mechanically blocks:
+
+1. Frontmatter other than `name`/`description`, non-kebab names, descriptions not starting with `Use when...`, or descriptions over 500 characters.
+2. Files over line limits and domain SKILL.md files missing required sections.
+3. test-scenarios.md files with fewer than 5 scenarios or 2 starred scenarios, or scenarios missing source/scenario/reference-answer/failure-signal fields.
+4. High-risk manifest entries with invalid IDs/statuses or unresolvable source/test/enforcement paths and markers, or drift between the Harness evaluation scenario manifest and scenario headings/star mapping.
+5. Bundled Harness Python tooling that cannot be parsed.
+6. Canonical skill/governance Markdown without an English mirror, and Simplified Chinese leakage.
+
+A project-local generated `.claude/skills/harness/` is a target artifact, not collection canon, so it does not require an `en/.claude/` mirror. Other applicable frontmatter, line, and text-drift checks still run.
+
+Human or reviewer checks still cover whether a description smuggles in a workflow summary, criteria are genuinely decidable, examples fit the judgments, and scenarios remain discriminating. A `PASS` does not prove those semantic qualities.

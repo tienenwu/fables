@@ -21,17 +21,26 @@
 3. Read-back verification (dispatch a fresh agent, or at least re-read the changed section).
 
 ## Periodic health-check ritual (once a quarter, or on a model swap / major version; guards against "silent staleness")
-1. Run `<repo>/healthcheck.sh` (line counts, frontmatter, dead paths, simplified characters, deploy drift, staleness markers) — not passed until FAIL is zero.
+1. Run `<repo>/healthcheck.sh` (line limits, frontmatter, domain sections, scenario shape/count, rule-manifest references, English mirrors, Simplified Chinese, staleness markers) — not passed until FAIL is zero; it does not validate rule semantics.
 2. Draw 3 questions from the skills' test-scenarios (at least 1 ★) and test the current primary model, fresh session, no leaking.
 3. `rg '查證日期' <repo>` lists every staleness marker; dispatch an agent to re-verify the expired selection calls (the criteria layer usually holds; product names go stale).
 4. Lesson log >15 entries → archive; agents >10 → run the agent-design three-question cull.
-5. Hardening-debt audit: sample the rule/contract entries added over the last quarter and ask each "can this become a machine-enforced check (a healthcheck.sh item / hook / lint / CI)?" — list the ones that could-but-haven't as hardening to-dos; for a project with a harness, also sweep the contracts for "to-harden" entries.
+5. Contract-lifecycle audit: sample recent candidates; promote only after repetition, user ruling, or incident evidence. Harden active rules that can move to hook/lint/CI/test/schema; mark stale rules deprecated with a replacement.
 6. Record the result as one line in the lesson log (date + model + health-check result + sampled score).
 
 ## Where lessons get written back
 - **Project-specific facts** (API behavior, build traps) → the memory directory, one file per thing, and update the MEMORY.md index.
 - **Cross-project method lessons** (delegation failure patterns, verification holes) → the "Lesson log" at the bottom of this file.
-- Hitting the same lesson a 2nd time → promote it out of the lesson log: propose writing it into the body of judgment.md or `dispatching-subagents` (ask the user).
+- Hitting the same lesson a 2nd time → promote it to candidate; propose writing it into judgment.md or `dispatching-subagents` and ask the user. Cross-task high-risk rules also register source, tests, and enforcement in `_meta/rules-manifest.json`.
+
+## Rule and Contract Lifecycle
+
+- `candidate`: one observation or inference; informative, not binding. Requires provenance, scope, and date.
+- `active`: repeated observation, explicit user ruling, or incident evidence. Requires an executable check/test.
+- `hardened`: lint/CI/hook/test/schema exists and its location is recorded.
+- `deprecated`: obsolete or replaced; retains reason and replacement ID instead of silent deletion.
+
+`healthcheck.sh` validates manifest-reference integrity, not natural-language correctness. Promotion still needs non-author read-back; without fresh-review capability, disclose the limitation and ask the user.
 
 ## Lesson-log format (3 lines per entry; trim if longer)
 ```
