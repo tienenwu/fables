@@ -1,13 +1,13 @@
 ---
 name: dispatching-subagents
-description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus/fable) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
+description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus/fable) for a task, writing a delegation prompt, deciding whether something should be delegated at all, deciding whether to dispatch multiple subagents in parallel, verifying a delegated result, or after a delegated task failed twice and needs escalation.
 ---
 
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/dispatching-subagents/SKILL.md) · 繁體中文（正本 / canonical）
 
 # 模型調度守則（dispatching-subagents）
 
-目標：主對話 context 只裝結論與決策，執行細節外包。派工 prompt 模板見 `references/templates.md`。
+目標：主對話 context 只裝結論與決策，執行細節外包。派工 prompt 模板見 `references/templates.md`；判斷測驗見 `references/test-scenarios.md`。
 
 ## 0. 什麼時候「不要」派工（先看這條，避免過度委派）
 - 已知確切檔案與位置的單點查證（例：看某設定檔第 N 行的值）→ 自己 Read，比派 agent 便宜。
@@ -21,6 +21,12 @@ description: Use when about to spawn or delegate work to a subagent (Agent/Task 
 - 批次改檔（同一模式套用到多處）→ `general-purpose` agent
 - 設計實作方案 → `Plan` agent
 - 程式碼審查 → `code-reviewer` agent（另有 `system-architect` 做設計層第二輪）
+
+## 1.5 平行派工（可平行就平行，序列是例外）
+- **預設平行**：2 個以上子任務彼此獨立（無共享狀態、無順序依賴），且唯讀或寫入範圍互不相交 → 同一則訊息一次派出，不要一個等一個。典型：多目錄搜尋、多維度審查（正確性／安全各派一個）、研究查證、read-back 驗收。
+- **禁止平行**：會寫同一批檔案（衝突），或後者輸入依賴前者結論（平行只是白跑）。寫入類要平行，先切出互斥的檔案範圍；切不開就序列。
+- **規模上限**：一批 ≤ 6 個。更大規模 fan-out（幾十個）屬重型多代理編排（`Workflow` 等，見 §3），維持「使用者明確要求才用」。
+- **失敗隔離**：批次中單一 agent 失敗不阻塞其他結果回收；失敗者單獨照 §5 升降級，不整批重派。
 
 ## 2. 派工三件套（每個派工 prompt 必含，模板見 references/templates.md）
 1. **目標與動機**：要做什麼、為什麼（讓 agent 遇到岔路能自己判斷）。

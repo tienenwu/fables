@@ -1,13 +1,13 @@
 ---
 name: dispatching-subagents
-description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus/fable) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
+description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus/fable) for a task, writing a delegation prompt, deciding whether something should be delegated at all, deciding whether to dispatch multiple subagents in parallel, verifying a delegated result, or after a delegated task failed twice and needs escalation.
 ---
 
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/dispatching-subagents/SKILL.md) · English mirror
 
 # Subagent Dispatch Rules (dispatching-subagents)
 
-Goal: the main conversation's context holds only conclusions and decisions; the execution details are outsourced. Delegation prompt templates are in `references/templates.md`.
+Goal: the main conversation's context holds only conclusions and decisions; the execution details are outsourced. Delegation prompt templates are in `references/templates.md`; judgment scenarios are in `references/test-scenarios.md`.
 
 ## 0. When NOT to delegate (read this first, to avoid over-delegation)
 - A single-point lookup where you already know the exact file and location (e.g. read the value on line N of some config file) → Read it yourself; it's cheaper than dispatching an agent.
@@ -21,6 +21,12 @@ The following work is always dispatched to a subagent; the main conversation onl
 - Batch file edits (the same pattern applied in many places) → `general-purpose` agent.
 - Designing an implementation approach → `Plan` agent.
 - Code review → `code-reviewer` agent (with `system-architect` for a second, design-level round).
+
+## 1.5 Parallel dispatch (parallelize when you can; serial is the exception)
+- **Parallel by default**: 2+ subtasks that are independent of each other (no shared state, no ordering dependency), and are read-only or have non-overlapping write scopes → dispatch them all in one message; don't run one and wait. Typical: multi-directory searches, multi-dimension reviews (one agent for correctness, one for security), research/verification, read-back acceptance.
+- **Never parallelize**: tasks that write the same files (conflicts), or where one task's input depends on another's conclusion (parallelism just wastes the run). To parallelize write-tasks, carve out mutually exclusive file scopes first; if you can't, go serial.
+- **Batch cap**: ≤ 6 agents per batch. Larger fan-out (dozens) is heavyweight multi-agent orchestration (`Workflow` etc., see §3) and keeps its "only on explicit user request" gate.
+- **Failure isolation**: one failed agent in a batch does not block collecting the others' results; handle the failure individually per §5 — don't re-dispatch the whole batch.
 
 ## 2. The delegation trio (every delegation prompt must contain these; templates in references/templates.md)
 1. **Goal and motivation**: what to do and why (so the agent can judge for itself when it hits a fork).
