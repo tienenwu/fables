@@ -1,6 +1,6 @@
 ---
 name: dispatching-subagents
-description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
+description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus/fable) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
 ---
 
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/dispatching-subagents/SKILL.md) · English mirror
@@ -27,15 +27,18 @@ The following work is always dispatched to a subagent; the main conversation onl
 2. **Acceptance criteria**: a mechanically checkable definition of done (e.g. "compiles and paste the last 5 lines of the gradle output", not "ensure quality").
 3. **Report format**: return only conclusions + `file:line`; write long artifacts to a specified path and return the path.
 
-## 3. The actually-available values for model and effort (verified 2026-07-03)
-- The `Agent` tool's `model` parameter: `haiku` / `sonnet` / `opus`. **Omitting it = inherit the main conversation's model, which is the correct default.**
+## 3. The actually-available values for model and effort (updated 2026-07-24)
+- The `Agent` tool's `model` parameter: `haiku` / `sonnet` / `opus` / `fable`. **Omitting it = inherit the main conversation's model, which is the correct default.**
+- **The main loop runs on Opus by default** (the daily driver); `fable` (Fable5) is the most expensive, fastest-burning tier — reserve it for the two `fable`-tagged uses below and nothing else.
 - The `Agent` tool **has no effort parameter**; effort is decided by the agent definition's frontmatter or the session's effortLevel.
 - The `Workflow` tool (multi-agent orchestration) is not present in every harness; use it only when the user explicitly asks for multi-agent orchestration and the tool actually exists.
-- Selection basis:
+- Selection basis (cheapest to most expensive):
   - `haiku`: mechanical batch application (pattern already verified), format conversion, simple grep aggregation.
-  - Omit (= same tier as main conversation): general search, implementation, review.
-  - `opus`: architecture trade-offs, root-causing hard bugs, judging a multi-option review.
-  - Note: the top of the escalation ladder is the strongest tier you have available (in this table, `opus`); do not assume there is a higher tier to dispatch to. For taste/ambiguity questions that even the strongest tier can't solve: get a second opinion from a different model family → give the user options and honestly flag low confidence.
+  - Omit (= same tier as main conversation, Opus by default): general search, implementation, review.
+  - `opus`: root-causing hard bugs, judging a non-taste high-difficulty review (the terminus of the stuck-escalation ladder, see §5).
+  - `fable`: **two uses only** — (1) taste "judgment calls" (adjudicating UI aesthetics, copy tone); (2) adjudicating an architecture trade-off / decision. Hand it enough context, take one verdict back and execute it; don't leave it in the loop doing hands-on work for long.
+- **Hands-on taste polishing** (iterating a UI across many rounds while watching the rendered result) is something a subagent can't do — for that, **manually `/model`-switch the main loop to Fable5**, then switch back to Opus when done. Rule of thumb: **"needs Fable5 watching the rendered result and revising round by round" → switch the main loop; "just need one verdict / pick-one-option" → dispatch a `fable` subagent.**
+- For taste/ambiguity questions that still can't be solved: get a second opinion from a different model family (`codex:rescue` etc.) → give the user options and honestly flag low confidence.
 
 ## 4. The reporting contract (write this into every delegation prompt)
 - Return only: conclusions, key evidence (`file:line`, the tail of test output), and blockers hit.
@@ -47,6 +50,7 @@ The following work is always dispatched to a subagent; the main conversation onl
 - **A same-tier agent fails the same subtask twice in a row** → escalate to `opus`, and put the **complete failure trace** (what it did, what it output, why that counts as failure) into the new prompt — an escalation without the trace is just swapping the model and guessing again.
 - **After the pattern is solved**: write the solution up as explicit steps and de-escalate back to `haiku` to batch-apply it to the remaining locations.
 - **Retry ceiling: at most 3 attempts within one model tier; the counter resets to zero when escalating to a new tier.** If the top tier also burns through its 3 → stop, and handle it per judgment.md §3's "when to ask the user".
+- **Taste/architecture adjudication does not go through this stuck-escalation ladder**: it's decided by the nature of the task — dispatch a `fable` subagent from the start (see §3), not "escalate only when stuck." This ladder handles hard bugs / execution dead-ends, and its terminus is `opus` + an outside second opinion.
 
 ## 5.5 The side-effect boundary of read-only / research tasks (field lesson 2026-07-06)
 When dispatching a "research / audit / read-only" task, the prompt must define which verification commands are permitted to run — **"read-only" does not automatically stop the agent from running commands with side effects.**

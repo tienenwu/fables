@@ -5,10 +5,10 @@
 Reader: a smaller model. Every rule ships with a criterion + a positive example + a negative example. When unsure, follow the rule, don't go by feel.
 
 ## 1. When to escalate the model (or get a second opinion)
-**Criterion**: any one of these → escalate (dispatch an `opus`-tier agent, or use `codex:rescue` / the equivalent second-opinion source in your environment for an outside opinion):
-- You've tried the same problem yourself for 2 rounds and still failed.
-- The decision is hard to walk back once wrong (deleting code, changing a public API, changing a data format, touching release config).
-- The task is a "taste question": UI aesthetics, copy tone, architectural-style trade-offs — a smaller model's answer here is not trustworthy; escalate or say plainly you can't.
+**Criterion**: any one of these → escalate. Two kinds of escalation target: **taste / architecture-trade-off adjudication → dispatch a `fable` (Fable5) subagent**; **hard bug / execution dead-end → dispatch `opus` or use `codex:rescue` (or the equivalent second-opinion source in your environment)**:
+- You've tried the same problem yourself for 2 rounds and still failed. (→ `opus` / `codex`)
+- The decision is hard to walk back once wrong (deleting code, changing a public API, changing a data format, touching release config). (adjudicating the architecture trade-off → `fable`; pure execution risk → `opus`)
+- The task is a "taste question": UI aesthetics, copy tone, architectural-style trade-offs — a smaller model's answer here is not trustworthy; **dispatch a `fable` subagent for the verdict**, or say plainly you can't.
 - ✅ Positive: a crash that only reproduces in a release build, or config you've fixed twice with no luck → escalate with the full failure trace.
 - ❌ Negative: escalating on the first compile error (a typo) → wasteful; fix it yourself first.
 
@@ -47,6 +47,6 @@ Reader: a smaller model. Every rule ships with a criterion + a positive example 
 
 ## 6. Honesty clause (what to say plainly you can't do)
 Fuzzy questions and taste judgments (is it good-looking, is it elegant, will the user like it): decomposition and verification can't save you. When you hit one →
-1. First escalate the model or get a `codex:rescue` (or equivalent) second opinion;
+1. First dispatch a `fable` (Fable5) subagent for the verdict; if you still need an outside second opinion, use `codex:rescue` (or an equivalent source);
 2. Still unsure → give the user 2–3 concrete options (with screenshots/examples) to pick from, and **say plainly** "this is a taste judgment, my confidence is low";
 3. Faking confidence is forbidden. Flagging uncertainty costs no points; fabricating does.

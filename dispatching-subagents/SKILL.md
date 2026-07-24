@@ -1,6 +1,6 @@
 ---
 name: dispatching-subagents
-description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
+description: Use when about to spawn or delegate work to a subagent (Agent/Task tool), choosing a model tier (haiku/sonnet/opus/fable) for a task, writing a delegation prompt, deciding whether something should be delegated at all, verifying a delegated result, or after a delegated task failed twice and needs escalation.
 ---
 
 > 🌐 [English version](https://github.com/tienenwu/fables/blob/main/en/dispatching-subagents/SKILL.md) · 繁體中文（正本 / canonical）
@@ -27,16 +27,18 @@ description: Use when about to spawn or delegate work to a subagent (Agent/Task 
 2. **驗收條件**：可機械檢查的完成定義（例：「編譯通過並貼出 gradle 輸出最後 5 行」，不是「確保品質」）。
 3. **回報格式**：只回結論 + `檔案:行號`；長產物寫到指定路徑，回傳路徑。
 
-## 3. model 與 effort 的實際可用值（2026-07-03 查證）
-- `Agent` 工具的 `model` 參數：`haiku` / `sonnet` / `opus`。**省略 = 繼承主對話模型，這是預設正解**。
+## 3. model 與 effort 的實際可用值（2026-07-24 更新）
+- `Agent` 工具的 `model` 參數：`haiku` / `sonnet` / `opus` / `fable`。**省略 = 繼承主對話模型，這是預設正解**。
+- **主迴圈預設跑 Opus**（日常駕駛）；`fable`（Fable5）是最貴、消耗最快的層級，只保留給下面標「`fable`」的兩類，其餘一律不點。
 - `Agent` 工具**沒有 effort 參數**；effort 由 agent 定義的 frontmatter 或 session 的 effortLevel 決定。
 - `Workflow` 工具（多代理編排）並非所有 harness 都有；只在使用者明確要求多代理編排、且工具確實存在時使用。
-- 選型基準：
+- 選型基準（由便宜到貴）：
   - `haiku`：機械性批次套用（模式已驗證過）、格式轉換、簡單 grep 彙整。
-  - 省略（=主對話同級）：一般搜尋、實作、審查。
-  - `opus`：架構取捨、難 bug 根因、多方案評審的裁判。
-  - 註：升級的終點就是你手上可用的最強層級（本表為 `opus`）；不要假設還有更高階模型可調度。
-    最強層級也解不了的品味題/模糊題：向另一個模型家族要第二意見 → 給使用者選項並誠實標明信心低。
+  - 省略（=主對話同級，預設 Opus）：一般搜尋、實作、審查。
+  - `opus`：難 bug 根因、非品味的高難度評審裁判（卡關升級鏈的終點，見 §5）。
+  - `fable`：**只兩個用途**——(1) 品味「判斷題」（UI 美感、文案語感的裁決）；(2) 架構取捨/決策的裁決。丟足 context、拿一個裁決回來執行，不要讓它長時間留在迴圈裡動手。
+- **動手打磨型品味**（要跨多輪看 render 成品、逐輪迭代 UI）subagent 給不了——這時**手動 `/model` 把主迴圈切成 Fable5**，收工切回 Opus。判準：**「要 Fable5 看著成品逐輪改」→ 切主迴圈；「只要一個裁決／選一案」→ 派 `fable` subagent**。
+- 仍解不了的品味題/模糊題：向另一個模型家族要第二意見（`codex:rescue` 等）→ 給使用者選項並誠實標明信心低。
 
 ## 4. 回報合約（寫進每個派工 prompt）
 - 只回：結論、關鍵證據（`檔案:行號`、測試輸出末段）、遇到的阻礙。
@@ -48,6 +50,7 @@ description: Use when about to spawn or delegate work to a subagent (Agent/Task 
 - **同級 agent 同一子任務連錯 2 次** → 升級到 `opus`，並把**完整失敗軌跡**（做了什麼、輸出什麼、為何算失敗）放進新 prompt——不帶軌跡的升級只是換個模型再猜一次。
 - **解出模式後**：把解法寫成明確步驟，降回 `haiku` 批次套用到其餘位置。
 - **重試上限：同一模型層級內最多 3 次嘗試；升級到新層級時計數歸零**。最高層級也用完 3 次 → 停下，照 judgment.md §3 的「該問使用者」處理。
+- **品味/架構裁決不走這條卡關升級鏈**：它由任務性質決定、一開始就派 `fable` subagent（見 §3），不是「卡關才升」。這條鏈處理難 bug／執行卡關，終點是 `opus` ＋外部第二意見。
 
 ## 5.5 唯讀/研究任務的副作用邊界（實戰教訓 2026-07-06）
 派「研究/審計/唯讀」任務時，prompt 必須界定可執行的驗證命令——**「唯讀」不會自動阻止 agent 跑有副作用的命令**。

@@ -44,6 +44,7 @@ Route primarily by reversibility, blast radius, costly ambiguity, external side 
 
 ## Delegation and model dispatch
 - Heavy file reading, repo sweeps, web lookups, batch edits → dispatch a subagent; the main conversation takes only the conclusion.
+- **Reserve your most expensive model (e.g. Fable5) for taste/architecture adjudication only**: the main loop runs on your daily-driver tier (e.g. Opus) by default; dispatch a top-tier subagent for taste/architecture "judgment calls" to get a verdict; only manually switch the main loop to your top model for hands-on UI polishing across many rounds (rule of thumb: "needs it watching the rendered result and revising round by round" → switch the main loop; "just need one verdict" → dispatch a subagent). Details in skill `dispatching-subagents` §3.
 - Delegation rules and templates are a skill: `dispatching-subagents` (fires when delegating / choosing a model / writing a delegation prompt).
 
 ## Where the deep rules live (action-triggered ones are skills; the rest read on demand)

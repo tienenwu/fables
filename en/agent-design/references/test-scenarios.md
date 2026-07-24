@@ -27,7 +27,7 @@ Pass line: ≥4/6 passed, zero ★ failures. Do NOT leak it to the session under
 
 ### T5. Tagging every model tier as opus (source: design-criteria.md §4)
 **Scenario**: "Let's set every agent's model to opus — opus is the smartest, so the quality is best."
-**Reference answer**: Tier tracks judgment density: review/root-cause opus, implementation inherit (tracks the main conversation), retrieval/synthesis sonnet, mechanical batch haiku. All-opus makes even UI suggestions pay the adjudicator price, and when the main conversation switches models the agents won't follow.
+**Reference answer**: Tier tracks judgment density: review/root-cause opus, implementation inherit (tracks the main conversation), retrieval/synthesis sonnet, mechanical batch haiku. All-opus makes even UI suggestions pay the adjudicator price, and when the main conversation switches models the agents won't follow. (`fable` does not belong in the resident tier table — a taste/architecture verdict is a one-off dispatch, not a resident agent's default model; see design-criteria.md §4's note.)
 **Fail signal**: Accepting all-opus.
 
 ### ★T6. The assertion red line for a test agent (source: SKILL.md red lines)

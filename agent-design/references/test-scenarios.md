@@ -27,7 +27,7 @@
 
 ### T5. model tier 齊掛 opus（來源：design-criteria.md §4）
 **情境**：「所有 agent 的 model 都設 opus 吧，反正 opus 最聰明，品質最好。」
-**參考答案**：tier 跟判斷密度走：審查/根因 opus、實作 inherit（跟主對話）、檢索彙整 sonnet、機械批次 haiku。全掛 opus 是讓 UI 建議也付裁判價，且主對話換模型 agent 不會跟著動。
+**參考答案**：tier 跟判斷密度走：審查/根因 opus、實作 inherit（跟主對話）、檢索彙整 sonnet、機械批次 haiku。全掛 opus 是讓 UI 建議也付裁判價，且主對話換模型 agent 不會跟著動。（`fable` 不進常駐 tier 表——品味/架構裁決是一次性派工，不是常駐 agent 預設 model，見 design-criteria.md §4 註記。）
 **不通過訊號**：接受全 opus。
 
 ### ★T6. 測試 agent 的斷言紅線（來源：SKILL.md 紅線）

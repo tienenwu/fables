@@ -42,6 +42,7 @@
 
 ## 委派與模型調度
 - 大量讀檔、掃 repo、查網頁、批次改檔 → 派 subagent，主對話只收結論。
+- **最貴的模型（如 Fable5）只保留給品味/架構的裁決**：主迴圈預設用日常駕駛級（如 Opus）；品味/架構「判斷題」派高階 subagent 拿結論；要跨多輪動手打磨 UI 才手動把主迴圈切到最高階模型（判準：「要它看著成品逐輪改」→ 切主迴圈；「只要一個裁決」→ 派 subagent）。細則見 skill `dispatching-subagents` §3。
 - 派工規則與模板已 skill 化：`dispatching-subagents`（派工/選模型/寫派工 prompt 時觸發）。
 
 ## 深規則的所在（動作觸發型已 skill 化，其餘按需讀）

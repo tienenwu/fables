@@ -40,13 +40,14 @@ Applies to: writing a new agent definition, auditing an existing one, choosing t
 
 | Value | For | Criterion |
 |-----|------|------|
-| `opus` | Review adjudication, root-cause diagnosis, architecture trade-offs | High judgment density, high cost of being wrong |
+| `opus` | Review adjudication, root-cause diagnosis, architecture review | High judgment density, high cost of being wrong |
 | `inherit` | Implementation, test writing, UI output | Tracks the main conversation's tier — upgrades when the main conversation does |
 | `sonnet` | Retrieval/synthesis, verification, formatting output | Clear procedure, low judgment density |
 | `haiku` | Mechanical batch work on a verified pattern | Almost no judgment needed |
 
 - ❌ 10 of 11 agents tagged `opus` — even UI suggestions pay the opus price, and when the main conversation switches models the agents don't follow.
 - ✅ Reviewer opus, implementer inherit, verifier sonnet — tier tracks judgment density, not "sounds important."
+- `fable` (the most expensive) **does not belong in this resident tier table**: a taste/architecture "adjudication" is a one-off dynamic dispatch, and each call is the most expensive — setting it as a resident agent's default model means paying the adjudicator price on every call. For a taste/architecture verdict → dispatch a `fable` subagent or temporarily switch the main loop (see skill `dispatching-subagents` §3); resident agents still pick a tier from the table above.
 
 ## 5. Paired Examples (from real definition files)
 
