@@ -18,7 +18,7 @@ record_validator_failure() {
     ng "$label 執行失敗且沒有診斷輸出"
     return
   fi
-  while IFS= read -r line; do [ -n "$line" ] && ng "$label：$line"; done <<< "$output"
+  while IFS= read -r line; do [ -n "$line" ] && ng "${label}：$line"; done <<< "$output"
 }
 
 ## 1. 行數上限
