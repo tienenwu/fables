@@ -34,6 +34,7 @@ A state machine proves only that transitions were legal, not that conclusions ar
 6. **Regression and scope**: {{baseline and comparison method}}; prove no new failures and no out-of-scope diff.
 7. **User attention budget**: ask synchronously only for costly ambiguity, irreversible choices, external side effects, factual contradictions, or missing business knowledge.
 8. **One process truth**: keep spec, plan, evidence, and review under `docs/plans/<slug>/`; other process docs must not create a parallel state machine.
+9. **Review convergence**: only blocking findings trigger re-review; the fix-up round continues with the prior reviewer scoped to affected claims; a PASSed claim with unchanged evidence cannot be reopened; the review loop caps at two rounds, then escalates to the user.
 
 ## Capability Adapter
 
@@ -89,7 +90,11 @@ Write every transition to `docs/plans/<slug>/evidence.md`:
   verdict: PASS | REJECT
 ~~~
 
-Reject when a required claim lacks evidence, evidence is not rerunnable without explanation, or residual risk exceeds the profile. After a fix, rerun affected claims plus regression. If one assumption fails twice, return to the prior decision point instead of paraphrasing the same attempt.
+Reject when a required claim lacks evidence, evidence is not rerunnable without explanation, or residual risk exceeds the profile. After a fix, rerun affected claims plus regression; when the affected scope is unclear, default to the regression set rather than re-verifying every claim. If one assumption fails twice, return to the prior decision point instead of paraphrasing the same attempt.
+
+Finding severity: **blocking** = names the specific AC, active/hardened contract, safety property, or regression it violates — only these trigger REJECT and a fix round; **advisory** = style, speculative edge cases, better-way suggestions — recorded in `review.md` alongside the PASS, may distill into contract candidates, never triggers re-review. Criterion: a finding that cannot name the specific clause it violates is advisory.
+
+The review loop caps at two rounds (initial review plus one re-review); blocking findings remaining after round two → stop looping and escalate to the user with the full verdict ledger (high-risk may first let the adversarial reviewer adjudicate the single disputed point). A PASSed claim with unchanged evidence cannot be reopened; reopening requires new evidence or a related change.
 
 ## Reviewer Capabilities
 
@@ -98,6 +103,8 @@ Reject when a required claim lacks evidence, evidence is not rerunnable without 
 - **Adversarial**: attempts to break auth/data/release/irreversible conclusions; mandatory only for high risk.
 
 Reviewers count as independent only with different failure models and evidence paths. PASS may include suggestions; do not manufacture findings. Without a fresh reviewer, use orchestrator execution plus fresh read-back and record "limited independence."
+
+Convergence rules: a fresh reviewer is used only for the first round (independence pays off on the first look) and the final gate before a high-risk close; after a fix, the re-review returns to the same reviewer's continued session with only the delta (fix diff plus new evidence for affected claims). Any fresh reviewer starts with the prior rounds' verdict ledger. Reviewer input is a fixed bundle (diff, AC, evidence.md, matched contracts), not free repo exploration.
 
 ## Contract Lifecycle
 

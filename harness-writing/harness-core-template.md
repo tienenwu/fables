@@ -34,6 +34,7 @@ Harness 只決定：任務風險、必要狀態、轉移證據、停止／升級
 6. **回歸與範圍**：{{基線位置與比對方式}}；必須證明無新增失敗且 diff 無 scope 外改動。
 7. **使用者注意力預算**：只在高成本歧義、不可逆選擇、外部副作用、事實矛盾或必要業務資訊缺失時同步確認。
 8. **單一流程真相**：spec、plan、evidence、review 統一落在 `docs/plans/<slug>/`；其他流程文件不得另建平行狀態機。
+9. **審查收斂**：只有 blocking finding 觸發重審；複審由前輪 reviewer 延續、只裁受影響 claim；已 PASS 且 evidence 未變的 claim 不得重開；review 迴圈上限兩輪，未收斂升級使用者。
 
 ## Capability Adapter
 
@@ -89,7 +90,11 @@ Adapter 只填環境確實存在的能力。無法啟動獨立 reviewer 時，�
   verdict: PASS | REJECT
 ~~~
 
-規則：任一必要 claim 無 evidence、evidence 不可重跑且未說明、或 residual risk 超過 profile 容許範圍 → REJECT。修正後只重跑受影響 claim 與回歸集合；同一假設兩輪仍失敗就退回上一決策點，不以換句話重試。
+規則：任一必要 claim 無 evidence、evidence 不可重跑且未說明、或 residual risk 超過 profile 容許範圍 → REJECT。修正後只重跑受影響 claim 與回歸集合；拿不準影響範圍時預設跑回歸集合，不逐一重驗全部 claim。同一假設兩輪仍失敗就退回上一決策點，不以換句話重試。
+
+Finding 分級：**blocking**＝能指出違反哪條 AC、active／hardened 契約、安全性質或回歸——才能觸發 REJECT 與修正輪；**advisory**＝風格、推測性邊角、更好的做法——記入 `review.md` 隨 PASS 帶出、可蒸餾為 contract candidate，不得觸發重審。判準：說不出違反哪條具體條款的 finding 就是 advisory。
+
+Review 迴圈上限兩輪（初審＋一次複審）；第二輪後仍有 blocking → 不再轉圈，帶完整 verdict ledger 升級使用者裁決（high-risk 可先由 adversarial reviewer 裁該單一爭點）。已 PASS 且 evidence 未變的 claim 不得重開；重開必須指出新證據或相關變更。
 
 ## Reviewer 能力分工
 
@@ -98,6 +103,8 @@ Adapter 只填環境確實存在的能力。無法啟動獨立 reviewer 時，�
 - **Adversarial**：主動推翻 auth／資料／release／不可逆結論；只在 high-risk 必須。
 
 reviewer 使用不同 failure model 與 evidence path 才算獨立。PASS 可附建議；禁止為了證明價值硬找問題。無 fresh reviewer 時由 orchestrator 實跑＋fresh read-back，並在 evidence 記「獨立性受限」。
+
+收斂規則：fresh reviewer 只用於第一輪（獨立性的價值在第一眼）與 high-risk 收尾前的最終 gate；修正後的複審回到同一 reviewer 延續 session，輸入只有 delta（修正 diff＋受影響 claim 的新 evidence）。任何 fresh reviewer 開場必附前輪 verdict ledger。reviewer 輸入是固定 bundle（diff、AC、evidence.md、命中契約），不是自由探索 repo。
 
 ## 契約生命週期
 

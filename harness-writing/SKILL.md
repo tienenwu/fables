@@ -41,6 +41,7 @@ Harness 是唯一的 orchestration kernel：狀態轉移靠風險路由與 claim
 5. 回歸基線與範圍檢查。
 6. 契約 `candidate → active → hardened → deprecated` 生命週期。
 7. 無法取得獨立 reviewer 時誠實降級，不假裝雙審。
+8. 審查收斂：blocking 才觸發重審；複審延續前輪 reviewer 只裁 delta；已 PASS 且 evidence 未變的 claim 不得重開；迴圈上限兩輪後升級使用者。
 
 覺得某項不適用時，在生成報告列出理由交給使用者裁決。
 

@@ -70,3 +70,13 @@ Check each of the following acceptance criteria; for each, answer pass/fail + ev
 2. [criterion two, e.g. the project build command passes — actually run it and paste the last 5 lines of output]
 Report format: pass/fail + evidence, item by item, with an overall verdict on the last line. If you find obvious problems outside the acceptance criteria, just note them; they don't count as a fail.
 ```
+
+## G. Re-verification (continued session — SendMessage back to the same acceptance agent from F) — pairs with SKILL.md §6
+```
+The items you failed last round have been fixed; this round, re-verify only those items:
+- Fix diff: [paste it, or give the path]
+- Affected acceptance criteria: [list only the ones that failed last round]
+Answer pass/fail + evidence for each. Items that passed last round with unchanged evidence are not re-verified and not reopened; reopening requires new evidence or a related change.
+This is the only re-verification round: if anything still fails, report it honestly — the main conversation escalates to the user instead of looping.
+Report format: pass/fail + evidence, item by item, with an overall verdict on the last line.
+```

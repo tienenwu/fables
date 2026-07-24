@@ -41,6 +41,7 @@ Read all of `harness-core-template.md` and fill every `{{SLOT}}`. Do not silentl
 5. Preserve regression baselines and scope checks.
 6. Use the `candidate → active → hardened → deprecated` contract lifecycle.
 7. Degrade honestly when independent reviewers are unavailable; never pretend two reviews occurred.
+8. Review convergence: only blocking findings trigger re-review; re-reviews continue the prior reviewer scoped to the delta; a PASSed claim with unchanged evidence cannot be reopened; the loop caps at two rounds, then escalates to the user.
 
 List any proposed exception and its reason for user adjudication.
 

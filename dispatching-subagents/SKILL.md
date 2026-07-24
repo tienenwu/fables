@@ -59,7 +59,7 @@ description: Use when about to spawn or delegate work to a subagent (Agent/Task 
 
 ## 6. 驗證不自驗
 **適用範圍：委派出去的任務，以及高風險改動（release 路徑、刪東西、公開 API）。主對話自己做的 ≤3 檔小修，自跑編譯/測試並貼輸出即可，不必另派驗收 agent。**
-做的人不驗自己的活。委派任務的驗收一律派 **fresh-context agent**（新開，不給它實作過程，只給驗收條件）：
+做的人不驗自己的活。委派任務的**初驗**派 **fresh-context agent**（新開，不給它實作過程，只給驗收條件）；驗不過修正後的**複驗**回到同一個驗證 agent 延續 session，只給修正 diff 與受影響的驗收條件——不要每輪都開新的 fresh agent，它不知道上輪驗過什麼，會重開舊戰場。fresh 只再用於 high-risk 收尾前的最終 gate。複驗上限一次；仍不過就帶完整驗證記錄照 judgment.md §3 升級使用者，不無限轉圈：
 - 檔案類產出 → read-back：新 agent 讀檔，回答「是否包含 X、Y、Z」。
 - 程式碼 → 跑測試或實際編譯/執行，貼輸出；沒有測試就寫一個最小重現。
 - 高風險判斷（架構、安全、要不要刪東西）→ 第二意見：再派一個 agent 從反方立場審（「試著推翻這個結論」），或多答案評審選優。
