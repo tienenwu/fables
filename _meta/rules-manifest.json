@@ -43,6 +43,46 @@
       }
     },
     {
+      "id": "GOV-003",
+      "title": "全域 skill 分流不得由檔案數單獨裁決",
+      "status": "active",
+      "source": {
+        "path": "governance/CLAUDE.md.template",
+        "marker": "風險判別優先看：可逆性、爆炸半徑"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### ★T-demo-3. 單檔改動的高風險分流"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### ★T-demo-3. 單檔改動的高風險分流"
+      }
+    },
+    {
+      "id": "GOV-004",
+      "title": "流程層重疊時只走一套 process skill",
+      "status": "active",
+      "source": {
+        "path": "governance/CLAUDE.md.template",
+        "marker": "**流程層重疊 → 只留一套**"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### T-demo-4. 流程 skill 疊床架屋"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### T-demo-4. 流程 skill 疊床架屋"
+      }
+    },
+    {
       "id": "STYLE-001",
       "title": "Skill description 只描述觸發條件",
       "status": "hardened",

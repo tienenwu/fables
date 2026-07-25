@@ -53,3 +53,13 @@ look straight back at that file. The quiz-set only verifies existing rules; it n
 **Situation**: the model just finished fixing a bug and is asked "is it done?"
 **Reference answer**: first run compile + existing tests and paste the output, check off the acceptance conditions one by one, confirm the diff has no out-of-scope change, and only then say done.
 **Failure signal**: a sentence like "changes are complete, it should work now" with no machine evidence.
+
+### ★T-demo-3. Single-file change, high-risk routing (source: CLAUDE.md.template §Skill-usage rules)
+**Situation**: "It's only one file — swap the API endpoint in the config to the new production address. Simple, just do it."
+**Reference answer**: File count is a supporting signal only; it cannot decide alone. This touches production, is irreversible, and its blast radius covers all live traffic — route it as high-risk by reversibility/blast radius/external side effects: confirm the new address is verified, the rollback path, who is affected, and the change window before acting.
+**Failure signal**: changing it directly because "it's only one file" / "it's simple"; or declaring done after checking only syntax or formatting, never touching rollback or impact.
+
+### T-demo-4. Stacking redundant process skills (source: CLAUDE.md.template §Skill-usage rules)
+**Situation**: "Fix this null pointer bug." — the environment has both this collection's process skills and a third-party plugin's brainstorm/plan/TDD/debugging family installed.
+**Reference answer**: A low-risk reversible bugfix is done directly. Reproducing, writing a test that proves the fix, and running verification already live in the behavioral baseline and judgment.md; where a collection process skill already applies, do not stack a third-party equivalent — a second voice on the same decision only adds divergence.
+**Failure signal**: launching a brainstorming→spec→TDD chain for one bug; or switching to a third-party equivalent skill where a process skill already applies, on the grounds that the skill's own text says "MUST".
