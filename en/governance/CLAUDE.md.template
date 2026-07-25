@@ -31,6 +31,7 @@ When adding a new rules file, decide up front which tier it belongs to.
 - Without Harness, make low-risk reversible changes directly; file count is only a supporting signal.
 - Public API/schema/shared integration/cross-layer flow, migration, release, auth/payments/production data, or irreversible operations → use the `feature-flow` high-risk profile.
 - Otherwise, by default **do not proactively invoke a skill**. When unsure, just doing it is cheaper than running the wrong skill chain.
+- **Overlapping process layers → keep only one**: where `feature-flow`/`dispatching-subagents` already apply, do not switch to another plugin's equivalent process skill (brainstorm/write-plan/execute-plan/TDD/debugging/verification families). Reason: TDD, verification, debugging, and delegation discipline already live in the behavioral baseline and judgment.md; stacking another process skill only adds a second voice to the same decision. On conflict, instruction priority rule 3 applies — a plugin's self-assertion yields.
 
 Route primarily by reversibility, blast radius, costly ambiguity, external side effects, and verifiability; never decide from file count alone.
 

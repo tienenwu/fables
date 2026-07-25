@@ -29,6 +29,7 @@
 - 無 Harness 時，低風險且可逆的改動直接做；檔案數只當輔助訊號。
 - public API／schema／共用整合點／跨層資料流、migration、release、auth／付款／正式資料或不可逆操作 → 用 `feature-flow` high-risk profile。
 - 其餘情況預設**不主動 invoke skill**。不確定時，直接做比跑錯 skill 鏈便宜。
+- **流程層重疊 → 只留一套**：`feature-flow`／`dispatching-subagents` 覆蓋的情境，不再改用其他 plugin 的同功能 process skill（brainstorm／write-plan／execute-plan／TDD／debugging／verification 類）。理由：TDD、驗證、除錯、派工紀律已寫在「行為底線」與 judgment.md，再疊一層流程 skill 只是讓同一個決策多一個聲音；衝突時依指令優先序第 3 條，plugin 的自我宣稱讓位。
 
 風險判別優先看：可逆性、爆炸半徑、昂貴歧義、外部副作用、可驗證性；不能用「改了幾個檔案」單獨裁決。
 
