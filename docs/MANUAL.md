@@ -86,7 +86,8 @@ Every entry retains at least:
 From the repo root:
 
 ```sh
-./healthcheck.sh
+./healthcheck.sh                    # structural health check
+./healthcheck.sh --check-deployed   # additionally: verify live-copy sync (last item below)
 ```
 
 It requires Python 3 for scenario and JSON-manifest validation, then prints `PASS=… WARN=… FAIL=…`. **Exit 0 = no FAIL; exit 1 = at least one FAIL.** WARN does not block. What it checks (source: [`healthcheck.sh`](../healthcheck.sh)):
@@ -99,6 +100,7 @@ It requires Python 3 for scenario and JSON-manifest validation, then prints `PAS
 - **English mirrors** — collection-canonical skill/governance Markdown has a corresponding `en/` file; a target repo's generated `.claude/skills/harness/` is outside the mirror set.
 - **Simplified-character drift** — a hand-verified pure-simplified charset (deliberately excluding characters that coincide with modern Japanese shinjitai, since this ecosystem carries Japanese content); the `en/` translation tree is skipped.
 - **Staleness** — any "查證日期" (verified-on) marker older than six months gets a WARN to re-verify the selection call.
+- **Deployment sync (`--check-deployed`, optional)** — compares **section-level presence** between the repo templates (`governance/`) and your live `~/.claude/` copies: a section the template has and the live copy lacks → WARN; a missing template agent file → WARN. A live copy is expected to carry extra personal content (your own lesson log, personal agents, more specific section names), which is not drift — so the comparison strips section numbering and tolerates more specific names. It does **not** validate section bodies. Override the live directory with `FABLES_DEPLOY_ROOT`.
 
 Run it plus `./tests/healthcheck_test.sh` after editing a skill. Healthcheck does not judge rule semantics, scenario discrimination, or real reviewer independence; model regression tests and review still own those.
 

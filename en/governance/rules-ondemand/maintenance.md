@@ -21,7 +21,7 @@
 3. Read-back verification (dispatch a fresh agent, or at least re-read the changed section).
 
 ## Periodic health-check ritual (once a quarter, or on a model swap / major version; guards against "silent staleness")
-1. Run `<repo>/healthcheck.sh` (line limits, frontmatter, domain sections, scenario shape/count, rule-manifest references, English mirrors, Simplified Chinese, staleness markers) — not passed until FAIL is zero; it does not validate rule semantics.
+1. Run `<repo>/healthcheck.sh` (line limits, frontmatter, domain sections, scenario shape/count, rule-manifest references, English mirrors, Simplified Chinese, staleness markers) — not passed until FAIL is zero; it does not validate rule semantics. Also run `./healthcheck.sh --check-deployed` to verify section-level sync from the repo templates to your live `~/.claude/` copies (WARN only; a live copy is expected to carry extra personal content, which is not drift).
 2. Draw 3 questions from the skills' test-scenarios (at least 1 ★) and test the current primary model, fresh session, no leaking.
 3. `rg '查證日期' <repo>` lists every staleness marker; dispatch an agent to re-verify the expired selection calls (the criteria layer usually holds; product names go stale).
 4. Lesson log >15 entries → archive; agents >10 → run the agent-design three-question cull.

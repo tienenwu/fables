@@ -170,6 +170,74 @@ replace_once "$bad_evaluation_scenarios/harness-writing/references/evaluation-sc
   '"id": "T1", "star": true' '"id": "T1", "star": false'
 expect_reject 'evaluation scenario manifest 與 Markdown ★ mapping 漂移時阻擋' "$bad_evaluation_scenarios"
 
+## --check-deployed：repo 樣板 → 生效副本的章節級同步（只出 WARN，不影響退出碼）
+make_deploy_root() {
+  local name="$1"
+  local repo="$2"
+  local root="$TMP/deploy-$name"
+  mkdir -p "$root/rules" "$root/rules-ondemand" "$root/agents" "$root/skills/golden-examples"
+  cp "$repo/governance/rules/judgment.md" "$root/rules/"
+  cp "$repo/governance/rules-ondemand/maintenance.md" "$root/rules-ondemand/"
+  cp "$repo/governance/skills/golden-examples/SKILL.md" "$root/skills/golden-examples/"
+  cp "$repo/governance/CLAUDE.md.template" "$root/CLAUDE.md"
+  cp "$repo"/governance/agents/*.md "$root/agents/"
+  printf '%s\n' "$root"
+}
+
+deploy_output() {
+  (cd "$1" && FABLES_DEPLOY_ROOT="$2" ./healthcheck.sh --check-deployed 2>&1)
+}
+
+expect_deploy_clean() {
+  local name="$1"
+  local output
+  output=$(deploy_output "$2" "$3")
+  if printf '%s' "$output" | grep -q '部署同步'; then
+    not_ok "${name}（不該有部署 WARN，實際：$(printf '%s' "$output" | grep '部署同步')）"
+  else
+    ok "$name"
+  fi
+}
+
+expect_deploy_warn() {
+  local name="$1"
+  local pattern="$4"
+  local output
+  output=$(deploy_output "$2" "$3")
+  if printf '%s' "$output" | grep -q "$pattern"; then
+    ok "$name"
+  else
+    not_ok "${name}（應出現 WARN「${pattern}」，實際：${output}）"
+  fi
+}
+
+deploy_repo=$(make_fixture deploy)
+
+clean_root=$(make_deploy_root clean "$deploy_repo")
+expect_deploy_clean '生效副本與樣板章節一致時不警告' "$deploy_repo" "$clean_root"
+
+# 生效副本合法地插入自己的章節（編號因此位移）並把節名寫得更具體——這不是漂移。
+# 這兩種形狀曾造成誤報，是本檢查的回歸測試。
+superset_root=$(make_deploy_root superset "$deploy_repo")
+replace_once "$superset_root/skills/golden-examples/SKILL.md" \
+  '^## 2\. UI 文案[^\n]*$' '## 2. 日文 UI 文案'
+replace_once "$superset_root/skills/golden-examples/SKILL.md" \
+  '^## 5\. 收錄規則' $'## 5. UI 視覺方向\n\n本機新增的一節。\n\n## 6. 收錄規則'
+expect_deploy_clean '生效副本插入自有章節並改寫節名時不誤報' "$deploy_repo" "$superset_root"
+
+missing_section_root=$(make_deploy_root missing-section "$deploy_repo")
+replace_once "$missing_section_root/rules/judgment.md" '\n## 6\. 誠實條款.*\Z' $'\n'
+expect_deploy_warn '生效副本缺樣板章節時警告' "$deploy_repo" "$missing_section_root" \
+  'rules/judgment.md 缺樣板章節'
+
+missing_agent_root=$(make_deploy_root missing-agent "$deploy_repo")
+rm "$missing_agent_root/agents/system-architect.md"
+expect_deploy_warn '生效副本缺樣板 agent 時警告' "$deploy_repo" "$missing_agent_root" \
+  'agents/ 缺樣板 agent：system-architect.md'
+
+expect_deploy_warn '生效目錄不存在時跳過並警告' "$deploy_repo" "$TMP/no-such-root" \
+  '找不到生效目錄'
+
 printf '%s\n' '────────────────────────────'
 printf 'PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

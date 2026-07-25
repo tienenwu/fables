@@ -65,7 +65,7 @@ fable（寓言）是一則承載寓意的故事。本 repo 裡的每個檔案，
 - 📏 **量結果，不只量合規。** [`evaluation-protocol.md`](./harness-writing/references/evaluation-protocol.md) 分開 baseline／treatment 行為測驗與長期成效，記錄時間、token、人工介入、抓錯、false positive、返工與 escaped defect。
 - 🪜 **強制力階梯。** 蒸餾 → 修剪 → **硬化（HARDEN）**迴圈，把每條存活的規則沿階梯往上推——**文件 → lint／CI → hook → 測試／schema**。能被機器強制的規則，就不再是一條你得記得的規則。
 - 🌱 **它會長出新手冊。** 撞進沒有手冊覆蓋的領域？[`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) 給你**七個與領域無關的推理動作**，從零生成具體判準；跨領域推導示範在 [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md)。
-- 🩺 **健檢邊界寫清楚。** [`healthcheck.sh`](./healthcheck.sh) 阻擋行數、frontmatter、必要章節、測驗格式／題數、manifest reference、Harness tooling 語法、英文鏡像與簡體字退化；時效過期發 WARN。它不宣稱能機械判斷自然語言規則是否正確。
+- 🩺 **健檢邊界寫清楚。** [`healthcheck.sh`](./healthcheck.sh) 阻擋行數、frontmatter、必要章節、測驗格式／題數、manifest reference、Harness tooling 語法、英文鏡像與簡體字退化；時效過期發 WARN。`--check-deployed` 另以 WARN 比對「repo 樣板 → 你 `~/.claude/` 生效副本」的章節級同步，抓「規則改了但沒部署」。它不宣稱能機械判斷自然語言規則是否正確。
 
 ---
 

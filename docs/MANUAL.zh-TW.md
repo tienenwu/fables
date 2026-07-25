@@ -86,7 +86,8 @@ agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-tem
 在 repo 根目錄：
 
 ```sh
-./healthcheck.sh
+./healthcheck.sh                    # 結構健檢
+./healthcheck.sh --check-deployed   # 追加：驗生效副本同步（見清單末項）
 ```
 
 它需要 Python 3 來驗證測驗與 JSON manifest，並印出 `PASS=… WARN=… FAIL=…`。**exit 0 = 無 FAIL；exit 1 = 至少有一個 FAIL。** WARN 不擋但要看。檢查項目（來源：[`healthcheck.sh`](../healthcheck.sh)）：
@@ -99,6 +100,7 @@ agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-tem
 - **英文鏡像** — collection canonical skill／governance Markdown 有對應 `en/` 檔；target repo 本地生成的 `.claude/skills/harness/` 不屬於鏡像集合。
 - **簡體字混入** — 逐字核對過的純簡體字集（刻意排除與日文新字體同形的字，因本生態系含日文內容）；`en/` 翻譯目錄跳過。
 - **時效** — 任何超過六個月的「查證日期」標註發出 WARN，提示該重驗選型。
+- **部署同步（`--check-deployed`，選用）** — 比對 repo 樣板（`governance/`）與你 `~/.claude/` 生效副本的**章節級存在性**：樣板有而生效缺 → WARN；缺樣板 agent 檔 → WARN。生效副本本來就會多出個人內容（自己的教訓記錄、個人 agent、把節名寫得更具體），那不是漂移，所以比對會剝掉章節編號並容許節名更具體；它**不驗章節內文**。生效目錄可用 `FABLES_DEPLOY_ROOT` 覆寫。
 
 任何 skill 改動後跑一次，並執行 `./tests/healthcheck_test.sh`。healthcheck 不會判斷規則語意、測驗鑑別力或 reviewer 是否真的獨立；這些仍需模型回歸測驗與 review。
 

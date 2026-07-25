@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# skill collection 健檢 — 只宣稱檢查下列可機械判定的退化。用法：./healthcheck.sh
+# skill collection 健檢 — 只宣稱檢查下列可機械判定的退化。用法：./healthcheck.sh [--check-deployed]
+# --check-deployed：額外驗 repo 樣板 → ${FABLES_DEPLOY_ROOT:-~/.claude} 生效副本的章節級同步（只出 WARN）。
 # 退出碼：0=無 FAIL；1=至少一個 FAIL。WARN 不阻擋。
 set -uo pipefail
 
@@ -7,6 +8,16 @@ REPO="$(cd "$(dirname "$0")" && pwd)"
 PASS=0
 WARN=0
 FAIL=0
+
+CHECK_DEPLOYED=0
+DEPLOY_ROOT="${FABLES_DEPLOY_ROOT:-${HOME}/.claude}"
+for arg in "$@"; do
+  case "$arg" in
+    --check-deployed) CHECK_DEPLOYED=1 ;;
+    -h|--help) printf '用法：%s [--check-deployed]\n' "$0"; exit 0 ;;
+    *) printf '未知參數：%s\n' "$arg"; exit 2 ;;
+  esac
+done
 
 ok() { PASS=$((PASS + 1)); }
 wa() { WARN=$((WARN + 1)); printf '⚠️  WARN: %s\n' "$1"; }
@@ -19,6 +30,15 @@ record_validator_failure() {
     return
   fi
   while IFS= read -r line; do [ -n "$line" ] && ng "${label}：$line"; done <<< "$output"
+}
+record_validator_warning() {
+  local label="$1"
+  local output="$2"
+  if [ -z "$output" ]; then
+    wa "${label} 執行失敗且沒有診斷輸出"
+    return
+  fi
+  while IFS= read -r line; do [ -n "$line" ] && wa "${label}：$line"; done <<< "$output"
 }
 
 ## 1. 行數上限
@@ -301,6 +321,87 @@ while IFS=: read -r file rest; do
     ok
   fi
 done < <(grep -rn '查證日期' "$REPO" --include='*.md' --exclude-dir='.git' --exclude-dir='en')
+
+## 10. 部署漂移（opt-in --check-deployed；repo 樣板 → 生效副本的章節級同步，只出 WARN）
+# 只驗「樣板有、生效缺」的章節與 agent 檔；生效副本本來就會多出個人內容
+# （教訓記錄實例、個人 agent、環境特定措辭），那不是漂移，逐檔 diff 會永遠告警。
+if [ "$CHECK_DEPLOYED" -eq 1 ]; then
+  if [ ! -d "$DEPLOY_ROOT" ]; then
+    wa "找不到生效目錄 ${DEPLOY_ROOT} — 跳過部署檢查"
+  elif ! command -v python3 >/dev/null; then
+    wa "找不到 python3 — 跳過部署檢查"
+  else
+    deployed_output=$(python3 - "$REPO" "$DEPLOY_ROOT" 2>&1 <<'PY'
+import pathlib
+import re
+import sys
+
+repo = pathlib.Path(sys.argv[1])
+home = pathlib.Path(sys.argv[2])
+warnings = []
+
+def stems(path):
+    """回傳 ## 章節標題主幹：去括號補述、剝前導編號。檔案不存在回 None。
+
+    剝編號是因為生效副本可以合法插入自己的章節（例：golden-examples 多一節
+    「UI 視覺方向」），那會讓後面每一節的編號位移，逐字比對會全部誤報。
+    """
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    out = []
+    for match in re.finditer(r"^##\s+(.+)$", text, flags=re.M):
+        title = re.split(r"[（(]", match.group(1))[0].strip()
+        title = re.sub(r"^[0-9]+\s*[.、]\s*", "", title).strip()
+        if title:
+            out.append(title)
+    return out
+
+PAIRS = [
+    ("governance/rules/judgment.md", "rules/judgment.md"),
+    ("governance/rules-ondemand/maintenance.md", "rules-ondemand/maintenance.md"),
+    ("governance/skills/golden-examples/SKILL.md", "skills/golden-examples/SKILL.md"),
+    ("governance/CLAUDE.md.template", "CLAUDE.md"),
+]
+for src_rel, dst_rel in PAIRS:
+    src = stems(repo / src_rel)
+    if src is None:
+        warnings.append(f"樣板不存在：{src_rel}")
+        continue
+    dst = stems(home / dst_rel)
+    if dst is None:
+        warnings.append(f"生效副本缺檔：{dst_rel}（樣板 {src_rel}）")
+        continue
+    # 雙向子字串比對：容忍生效端把節名寫得更具體（「UI 文案」→「日文 UI 文案」）。
+    # 代價是措辭大改的同名節仍算「有」——本檢查只宣稱章節級存在性，不驗內文同步。
+    missing = [s for s in src if not any(s in d or d in s for d in dst)]
+    if missing:
+        warnings.append(f"{dst_rel} 缺樣板章節「{'」「'.join(missing)}」（樣板 {src_rel} 已更新，未同步）")
+
+src_agents = {p.name for p in sorted((repo / "governance/agents").glob("*.md"))}
+dst_dir = home / "agents"
+if not src_agents:
+    warnings.append("樣板 governance/agents/ 沒有任何 agent 定義")
+elif not dst_dir.is_dir():
+    warnings.append("生效副本缺目錄：agents/")
+else:
+    missing_agents = sorted(src_agents - {p.name for p in dst_dir.glob("*.md")})
+    if missing_agents:
+        warnings.append(f"agents/ 缺樣板 agent：{', '.join(missing_agents)}")
+
+if warnings:
+    print("\n".join(warnings))
+    raise SystemExit(1)
+PY
+    )
+    deployed_status=$?
+    if [ "$deployed_status" -eq 0 ]; then
+      ok
+    else
+      record_validator_warning "部署同步" "$deployed_output"
+    fi
+  fi
+fi
 
 printf '%s\n' '────────────────────────────'
 printf 'PASS=%s WARN=%s FAIL=%s\n' "$PASS" "$WARN" "$FAIL"

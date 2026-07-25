@@ -65,7 +65,7 @@ Most "awesome-prompts" collections hand your agent more things to *know*. fables
 - 📏 **Measure outcomes, not only compliance.** [`evaluation-protocol.md`](./harness-writing/references/evaluation-protocol.md) separates baseline/treatment behavior from longitudinal outcomes: time, tokens, human intervention, caught issues, false positives, rework, and escaped defects.
 - 🪜 **The enforcement ladder.** The distill → prune → **HARDEN** loop pushes every surviving rule up the rungs — **docs → lint/CI → hook → test/schema**. A rule a machine can enforce stops being a rule you have to remember.
 - 🌱 **It grows new playbooks.** Hit a domain nothing covers? [`thinking-kernel/SKILL.md`](./thinking-kernel/SKILL.md) gives you **7 domain-agnostic reasoning moves** that generate concrete criteria from scratch; worked derivations in [`thinking-kernel/references/derivations.md`](./thinking-kernel/references/derivations.md).
-- 🩺 **Its boundary is explicit.** [`healthcheck.sh`](./healthcheck.sh) blocks line/frontmatter/section/scenario/manifest-reference failures, Harness tooling syntax errors, mirror drift, and Simplified Chinese leakage; stale dates warn. It does not claim to judge natural-language correctness.
+- 🩺 **Its boundary is explicit.** [`healthcheck.sh`](./healthcheck.sh) blocks line/frontmatter/section/scenario/manifest-reference failures, Harness tooling syntax errors, mirror drift, and Simplified Chinese leakage; stale dates warn. `--check-deployed` additionally warns on section-level drift from the repo templates to your live `~/.claude/` copies, catching "rule edited but never deployed". It does not claim to judge natural-language correctness.
 
 ---
 

@@ -21,7 +21,7 @@
 3. read-back 驗證（派 fresh agent 或至少重讀改動段落）。
 
 ## 定期健檢儀式（每季一次，或換模型/大版本時；防「安靜過時」）
-1. 跑 `<repo>/healthcheck.sh`（行數、frontmatter、domain 章節、測驗格式／題數、規則 manifest reference、英文鏡像、簡體字、時效標註）——FAIL 清零才算過；它不驗規則語意。
+1. 跑 `<repo>/healthcheck.sh`（行數、frontmatter、domain 章節、測驗格式／題數、規則 manifest reference、英文鏡像、簡體字、時效標註）——FAIL 清零才算過；它不驗規則語意。另跑 `./healthcheck.sh --check-deployed` 驗 repo 樣板 → `~/.claude/` 生效副本的章節級同步（只出 WARN；生效副本本來就會多出個人內容，那不算漂移）。
 2. 從各 skill 的 test-scenarios 抽 3 題（至少 1 題 ★）測當前主力模型，fresh session、不洩題。
 3. `rg '查證日期' <repo>` 列出所有時效標註，過期的派 agent 重驗選型（判準層通常不動，產品名會過時）。
 4. 教訓記錄 >15 條 → 歸檔；agent >10 個 → 跑 agent-design 三問淘汰。
