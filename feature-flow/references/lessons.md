@@ -34,7 +34,7 @@
 - executable：親跑重現、測試、build、baseline 與 AC。
 - adversarial：只在 auth／資料／release／不可逆面主動推翻。
 
-找不到獨立 reviewer 時明說限制；再跑一次自審不叫雙審。review 意見若說不出 failure scenario 或 evidence gap，降為 suggestion。
+找不到獨立 reviewer 時明說限制；再跑一次自審不叫雙審。review 意見若說不出 failure scenario 或 evidence gap，降為 suggestion。reviewer 從固定 evidence bundle 起步，但若能提出明確風險理由，可擴張唯讀探索並記錄額外範圍；限制裁決範圍，不限制找證據的方法。
 
 ## Claim→Evidence 比 checklist 更可靠
 
@@ -44,9 +44,9 @@ CI 綠燈只支持「CI 中那些命令通過」，不能自行擴張成「功�
 
 ## 契約先候選，避免污染
 
-一次事故可能是偶發，也可能是誤診。先寫 candidate；再次觀察、使用者明確裁決或事故證據才 active。可低成本搬進 lint／CI／test／schema 後才 hardened。
+一次事故可能是偶發，也可能是誤診。只有使用者糾正、再次觀察、incident／escaped defect、未文件化的重複限制或推翻既有契約的證據才建立 candidate；沒有事件就不建立空檔。再次觀察、使用者明確裁決或事故證據才 active。可低成本搬進 lint／CI／test／schema 後才 hardened。
 
-過時契約標 deprecated 並留 replacement，而不是靜默刪除或繼續誤導。
+每 10 個真實任務或一個正常交付週期集中複查 candidate、硬化欠帳與過時契約。過時契約標 deprecated 並留 replacement，而不是靜默刪除或繼續誤導。
 
 ## 單一 source of truth
 

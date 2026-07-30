@@ -23,7 +23,7 @@ description: Use when a feature or refactor changes public contracts, schemas, s
 
 ### 1. Discovery / Risk
 
-產出 `plan.md` 的 Risk Assessment：五個風險訊號、絕對升級條件、命中契約、既有可複製模式、外部副作用與驗證限制。
+產出 `plan.md` 的 Risk Assessment：命中的 high-risk 絕對條件、quick 條件為何不成立、命中契約、既有可複製模式、外部副作用與驗證限制；不做數字加總。
 
 檔案數只記錄爆炸半徑，不直接決定 profile。
 
@@ -43,7 +43,7 @@ UI/UX 歧義必附 mockup／行為走查／截圖標註，讓錯誤理解在實�
 
 ### 4. Implement
 
-每 phase 先建立會因缺少新行為而失敗的 test／schema check／模擬執行／diff assertion，再做最小實作。機械檢查紅燈不得轉移。
+可行時，每 phase 先取得會因缺少新行為而失敗的 test／schema check／模擬執行／diff assertion，再做最小實作；不可行時記錄原因與替代的 before／after evidence。機械檢查紅燈不得轉移。
 
 實作推翻設計假設時，在 `plan.md` 加「偏離記錄」與新 evidence plan；不要偷偷改 scope，也不要為了文件一致性維持錯誤設計。
 
@@ -51,13 +51,13 @@ UI/UX 歧義必附 mockup／行為走查／截圖標註，讓錯誤理解在實�
 
 `evidence.md` 逐條記 claim→evidence。Executable verifier 親跑 AC、build、test 與 baseline；semantic reviewer 審需求、契約、架構與 scope；auth／資料／release／不可逆面再加 adversarial challenge。
 
-相同模型、相同 prompt、相同 evidence path 不算獨立冗餘。無 fresh reviewer 時記錄「獨立性受限」，用實跑與 fresh read-back 補足。
+相同模型、相同 prompt、相同 evidence path 不算獨立冗餘。reviewer 從 diff、AC、evidence 與命中契約開始；若能指出明確風險理由，可以擴張唯讀探索並記錄範圍。無 fresh reviewer 時記錄「獨立性受限」，用實跑與 fresh read-back 補足。
 
 ### 6. Close
 
 只有所有必要 claim 有證據、無新增 baseline failure、diff scope audit 通過，才能完成。`review.md` 記 residual risks、rollout／rollback 與未做項目。
 
-本次觀察寫進 `contract-candidates.md`；一次觀察只能是 candidate，需再次發生、使用者裁決或事故證據才升 active。
+只有使用者糾正、同類問題再次發生、incident／escaped defect、未文件化的重複限制，或新證據推翻既有契約時才建立 `contract-candidates.md`；沒有觸發事件就不建立空檔。一次觀察只能是 candidate，需再次發生、使用者裁決或事故證據才升 active。
 
 ## Evidence 最低要求
 
@@ -85,5 +85,5 @@ UI/UX 歧義必附 mockup／行為走查／截圖標註，讓錯誤理解在實�
 
 | 檔案 | 何時讀 |
 |---|---|
-| `references/artifact-templates.md` | 建立 `spec.md`／`plan.md`／`evidence.md`／`review.md`／`contract-candidates.md` |
+| `references/artifact-templates.md` | 建立實際適用的 `spec.md`／`plan.md`／`evidence.md`／`review.md`／`contract-candidates.md` |
 | `references/lessons.md` | 路由拿不準、review 獨立性、設計被推翻或流程成本過高時 |

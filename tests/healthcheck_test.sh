@@ -70,6 +70,20 @@ expect_reject() {
   fi
 }
 
+expect_reject_contains() {
+  local name="$1"
+  local repo="$2"
+  local pattern="$3"
+  local output
+  if output=$(cd "$repo" && ./healthcheck.sh 2>&1); then
+    not_ok "${name}（應阻擋，實際 exit 0：${output}）"
+  elif printf '%s\n' "$output" | rg -q "$pattern"; then
+    ok "$name"
+  else
+    not_ok "${name}（失敗輸出未命中 ${pattern}：${output}）"
+  fi
+}
+
 baseline=$(make_fixture baseline)
 expect_accept '完整 repository 通過' "$baseline"
 
@@ -169,6 +183,20 @@ bad_evaluation_scenarios=$(make_fixture bad-evaluation-scenarios)
 replace_once "$bad_evaluation_scenarios/harness-writing/references/evaluation-scenarios.json" \
   '"id": "T1", "star": true' '"id": "T1", "star": false'
 expect_reject 'evaluation scenario manifest 與 Markdown ★ mapping 漂移時阻擋' "$bad_evaluation_scenarios"
+
+duplicate_evaluation_scenario=$(make_fixture duplicate-evaluation-scenario)
+replace_once "$duplicate_evaluation_scenario/harness-writing/references/evaluation-scenarios.json" \
+  '    \{"id": "T8", "star": false\}' \
+  $'    {"id": "T8", "star": false},\n    {"id": "T8", "star": false}'
+expect_reject 'evaluation scenario manifest 重複 ID 時阻擋' "$duplicate_evaluation_scenario"
+
+missing_evaluation_policy=$(make_fixture missing-evaluation-policy)
+replace_once "$missing_evaluation_policy/harness-writing/references/evaluation-scenarios.json" \
+  '^  "minimum_pass": [0-9]+,\n' ''
+expect_reject_contains \
+  'evaluation scenario manifest 缺少 pass policy 時阻擋' \
+  "$missing_evaluation_policy" \
+  'minimum_pass'
 
 ## --check-deployed：repo 樣板 → 生效副本的章節級同步（只出 WARN，不影響退出碼）
 make_deploy_root() {

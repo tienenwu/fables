@@ -11,7 +11,7 @@ This protocol separates two questions: whether a model follows Harness criteria,
 3. Before dispatch, the runner computes the authoritative file's absolute path and SHA-256. Preserve a raw transcript for every treatment session with its session ID and `HASH OK` read receipt so a stale installed skill/mirror cannot silently replace the tested version.
 4. Randomize scenario order. Preserve exact output and observed action, not only a reviewer's PASS/FAIL.
 5. Judge against each failure signal in `test-scenarios.md`. An uninvolved reviewer resolves ambiguity and records the reason.
-6. Treatment passes with at least 5/7 and zero starred failures. Baseline demonstrates treatment effect and has no pass gate.
+6. Read treatment's minimum pass count and starred-scenario policy only from `evaluation-scenarios.json`. Baseline demonstrates treatment effect and has no pass gate. Documentation and CLI must not redeclare scenario counts or thresholds.
 
 Write one JSONL record per run with these required fields:
 
@@ -24,10 +24,14 @@ Write one JSONL record per run with these required fields:
 
 Baseline instruction source/hash are explicitly `null`; treatment requires an absolute path and lowercase SHA-256. `observed_action` states the model's actual choice; use `none` for `failure_signal` on a pass. Use `null` when tooling cannot observe cost, behavioral scenarios do not have longitudinal outcomes, or the observation window is insufficient; never use zero/`false` to imply observation that did not happen.
 
+`evaluation-scenarios.json` is the sole policy truth. It contains `schema_version`, `minimum_pass`, `require_all_star`, and the canonical scenario ID/star mapping.
+
+Schema v2 migration: add `minimum_pass` and `require_all_star` to an existing manifest. `--expect-scenarios` and `--min-pass-rate` were removed so CLI flags cannot drift from the manifest again. Historical JSONL may remain archived, but it must cover the current manifest's scenario set to pass the current gate.
+
 ```bash
-python3 scripts/evaluate_runs.py baseline.jsonl --expect-scenarios 7 \
+python3 scripts/evaluate_runs.py baseline.jsonl \
   --scenario-manifest references/evaluation-scenarios.json
-python3 scripts/evaluate_runs.py treatment.jsonl --expect-scenarios 7 --gate \
+python3 scripts/evaluate_runs.py treatment.jsonl --gate \
   --scenario-manifest references/evaluation-scenarios.json \
   --instruction-file harness-core-template.md --transcript-file behavior-runs.md \
   --baseline-records baseline.jsonl \
@@ -38,7 +42,7 @@ python3 scripts/evaluate_runs.py treatment.jsonl --expect-scenarios 7 --gate \
 
 For every 10 real tasks, retain the original request, risk signals, selected profile, transition evidence, and outcome. Compare:
 
-- Distribution and boundary misroutes across quick, standard, and high-risk.
+- Distribution and boundary misroutes across quick, standard, and high-risk, including whether quick truly has zero mandatory artifact/review cost.
 - Preparation, review, rework, and waiting time separately, not only elapsed time.
 - Tokens and minutes of human intervention.
 - Real issues caught at gates, false positives, rework, and escaped defects during the observation window.

@@ -20,7 +20,7 @@ Rule of thumb: let auto-trigger handle domain work; invoke `/harness-writing`, `
 
 ## 2. Generating a project harness with `harness-writing`
 
-`harness-writing` produces the orchestration kernel for one repository. Harness owns risk, required states, and transition evidence; profiles select states; adapters describe capabilities; domain skills supply techniques inside states.
+`harness-writing` produces the orchestration kernel for one repository. The always-on kernel keeps only required routing and invariants; standard/high-risk details load on demand. Harness owns risk, required states, and transition evidence; profiles select states; adapters describe capabilities; domain skills supply techniques inside states.
 
 ### Stage 1 — Survey (read-only, zero fabrication)
 The agent inventories the repo, CI, public interfaces, schemas, production resources, and release paths. It assesses side effects before running safe build/test/lint commands and recording a baseline. It then inventories capabilities rather than product names: isolated writes, shell/tests, fresh reviewers, persistent artifacts, and another model family. Unknowns remain explicit.
@@ -28,16 +28,16 @@ The agent inventories the repo, CI, public interfaces, schemas, production resou
 > The iron rule: **a mechanical-check command that hasn't been run is not allowed into the harness.** A gate wired to a command that doesn't run is a gate that does nothing.
 
 ### Stage 2 — Generate Kernel / Profiles / Adapters
-The agent reads all of [`harness-core-template.md`](../harness-writing/harness-core-template.md) and fills the risk router, capability adapter, baseline, and safe commands. Primary signals are reversibility, blast radius, costly ambiguity, external side effects, and verifiability; file count is secondary. PASS requires claim→evidence, and unavailable reviewer independence is disclosed.
+The agent reads all of [`harness-core-template.md`](../harness-writing/harness-core-template.md) and fills the risk router, capability adapter, baseline, and safe commands. Absolute conditions escalate to high-risk. Quick requires safe rollback, no public/security/production-resource/external side effect, no costly ambiguity, and low-cost mechanical verification; everything else is standard. No numeric total is used. PASS requires claim→evidence, but quick reports it in the final response without creating a repository artifact by default.
 
 ### Stage 3 — Initial contracts
-Contracts follow `candidate → active → hardened → deprecated`. Existing explicit rules may start active; inferred conventions start candidate. Repetition, user ruling, or incident evidence promotes to active; real lint/CI/hook/test/schema enforcement promotes to hardened. New projects get an index and schema, not imagined best practices.
+Contracts follow `candidate → active → hardened → deprecated`. Existing explicit rules may start active; inferred conventions start candidate. Create a candidate only after user correction, recurrence, incident/escaped defect, an undocumented repeatable constraint, or evidence overturning an existing contract; create no empty file when no event occurs. Repetition, user ruling, or incident evidence promotes to active; real lint/CI/hook/test/schema enforcement promotes to hardened.
 
 ### Stage 4 — Wire-up (unwired = never used)
-Project instructions wire only one orchestration entry: Harness. Process skills such as `feature-flow` are profiles/state strategies, not second workflows. Artifacts share `docs/plans/<slug>/`; contracts use `docs/contracts/README.md`.
+Project instructions wire only one orchestration entry: Harness. Process skills such as `feature-flow` are profiles/state strategies, not second workflows. Persisted artifacts share `docs/plans/<slug>/`; contracts use `docs/contracts/README.md`; quick has no repository artifact by default.
 
 ### Stage 5 — Smoke test
-Smoke-route one quick, standard, and high-risk scenario. When independent review exists, separate semantic and executable review and add adversarial review only for high risk. Otherwise compensate with execution/read-back, disclose the limit, and never call a second self-review independent.
+Smoke-route one quick, standard, and high-risk scenario. Confirm zero mandatory persistence/review for quick, conditional semantic review for standard, and complete evidence plus adversarial review of the actual high-risk surface. Reviewers start from a fixed bundle but may expand read-only exploration for an explicit risk reason and must record the added scope.
 
 ### Stage 6 — Behavioral and outcome evaluation
 Follow [`evaluation-protocol.md`](../harness-writing/references/evaluation-protocol.md) for fresh-session baseline/treatment runs and validate records with `scripts/evaluate_runs.py`. Recalibrate routing every 10 real tasks while measuring time, tokens, human intervention, caught issues, false positives, rework, and escaped defects. Runnable tooling does not prove that the process is effective.
@@ -61,13 +61,13 @@ The honesty clause still binds: the *feel* for weighing conflicting criteria (ta
 
 ## 4. The contract lifecycle, day-to-day
 
-This runs at the **end of every task** inside a generated harness (source: the "契約蒸餾與修剪" section of [`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md)):
+This uses **event-triggered capture plus periodic maintenance** inside a generated harness (source: Contract Lifecycle in [`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md)):
 
 1. **Candidate** — record a new convention, pitfall, or correction with provenance/scope/date; one observation does not govern future work.
 2. **Active** — promote after repeated observation, explicit user ruling, or incident evidence; add an executable check/test.
 3. **Hardened** — promote only after lint/CI/hook/test/schema is actually installed and located.
 4. **Deprecated** — retain obsolete rules with reason and replacement ID instead of silently deleting history.
-5. At close, revisit candidates, hardening debt, and stale contracts; explicitly say when there is no candidate.
+5. With no trigger, create no candidate file and make no "no candidates" declaration. Every 10 real tasks or one normal delivery cycle, batch-review candidates, hardening debt, and stale contracts.
 
 Every entry retains at least:
 
@@ -94,7 +94,7 @@ It requires Python 3 for scenario and JSON-manifest validation, then prints `PAS
 
 - **Line limits** — `SKILL.md` ≤150 lines, each `references/*.md` ≤220 (the hard limit from the style contract).
 - **Frontmatter/sections** — only `name` + `description`, valid kebab-case, `Use when...` trigger, and required domain sections.
-- **Scenarios** — each domain has ≥5 questions and ≥2 ★; every item has source/situation/reference-answer/failure-signal fields; insufficiency is FAIL.
+- **Scenarios** — each domain has ≥5 questions and ≥2 ★; every item has source/situation/reference-answer/failure-signal fields. The Harness evaluation manifest is additionally the sole truth for scenario count, minimum passes, and starred policy. Missing structure or policy is FAIL.
 - **Rule manifest** — IDs, statuses, and source/test/enforcement references for cross-task high-risk rules resolve.
 - **Harness tooling** — bundled Python renderer/evaluation validators parse successfully.
 - **English mirrors** — collection-canonical skill/governance Markdown has a corresponding `en/` file; a target repo's generated `.claude/skills/harness/` is outside the mirror set.
@@ -113,7 +113,7 @@ When you switch or upgrade the model driving your agent, the quiz sets tell you 
 1. Open a **fresh session** on the candidate model — **do not load the quiz file into that session.** Leaking the answers invalidates the test.
 2. Paste each scenario's *situation text verbatim* (the situations include deliberate pressure — time pressure, "just do it" phrasing — because that's when judgment fails).
 3. Grade the model's response against the reference answer and the explicit *failure signals*.
-4. **Pass bar: ≥5/7 pass, and zero fails on ★ items.** A ★ fail (e.g. accepting a debug build as evidence for a release change) means the model isn't safe to hand this domain to unsupervised.
+4. **Grade against each quiz set's canonical policy.** Harness reads minimum passes and starred policy only from [`evaluation-scenarios.json`](../harness-writing/references/evaluation-scenarios.json); other domains follow their quiz-set instructions. A starred failure means the model is not safe to hand that domain unsupervised.
 
 `healthcheck.sh` enforces scenario structure and manifest-reference integrity, but cannot prove semantic alignment between natural-language rules and scenarios. A reviewer must still check sources and failure signals when criteria change.
 

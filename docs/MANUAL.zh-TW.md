@@ -20,7 +20,7 @@
 
 ## 2. 用 `harness-writing` 生成專案 harness
 
-`harness-writing` 產出的是某一個 repo 專屬的 orchestration kernel。Harness 決定風險、必要狀態與轉移證據；profile 決定走哪些狀態；adapter 描述環境能力；domain skill 決定狀態內怎麼做。
+`harness-writing` 產出的是某一個 repo 專屬的 orchestration kernel。Always-on kernel 只保留必要路由與不變量，standard／high-risk 細節按需載入。Harness 決定風險、必要狀態與轉移證據；profile 決定走哪些狀態；adapter 描述環境能力；domain skill 決定狀態內怎麼做。
 
 ### 階段 1 — 探勘（唯讀，杜絕杜撰）
 agent 盤點 repo、CI、公開介面、schema、正式資源與 release 路徑；先判斷副作用，再實跑安全的 `build`／`test`／`lint` 並記基線。接著盤點能力而非產品名：能否隔離寫入、跑 shell／測試、啟動 fresh reviewer、保存 artifact、取得另一模型家族。查無就寫「無」或「未確認」。
@@ -28,16 +28,16 @@ agent 盤點 repo、CI、公開介面、schema、正式資源與 release 路徑�
 > 鐵律：**沒實跑過的機械檢查指令不得寫入 harness。** 接了一條跑不動指令的閘門，等於形同虛設。
 
 ### 階段 2 — 生成 Kernel／Profiles／Adapters
-agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-template.md)，填入 risk router、capability adapter、基線與安全命令。主要分流訊號是可逆性、爆炸半徑、昂貴歧義、外部副作用與可驗證性；檔案數只是輔助。PASS 必須附 claim→evidence，無 fresh reviewer 時誠實記錄獨立性限制。
+agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-template.md)，填入 risk router、capability adapter、基線與安全命令。high-risk 由絕對條件升級；quick 必須同時滿足可安全 rollback、無 public/security/正式資源／外部副作用、無昂貴歧義、且可低成本機械驗證；其餘走 standard，不做數字加總。PASS 必須附 claim→evidence，但 quick 預設只在最終回覆附證據，不建立 repository artifact。
 
 ### 階段 3 — 初始契約
-契約用 `candidate → active → hardened → deprecated` 管理。既有明文規則可 active；從程式碼推論的慣例只能 candidate。再次觀察、使用者裁決或事故證據才升 active；真正落入 lint／CI／hook／test／schema 才 hardened。新專案只建索引與 schema，不塞想像中的最佳實務。
+契約用 `candidate → active → hardened → deprecated` 管理。既有明文規則可 active；從程式碼推論的慣例只能 candidate。只有使用者糾正、再次觀察、incident／escaped defect、未文件化的重複限制或推翻既有契約的證據才建立 candidate；沒有事件不建空檔。再次觀察、使用者裁決或事故證據才升 active；真正落入 lint／CI／hook／test／schema 才 hardened。
 
 ### 階段 4 — 接線（沒接就不會被用）
-專案規範只接到 Harness 這一個 orchestration 入口；`feature-flow` 等 process skill 是 profile／state strategy，不建立第二套流程。所有產出統一放 `docs/plans/<slug>/`，契約索引放 `docs/contracts/README.md`。
+專案規範只接到 Harness 這一個 orchestration 入口；`feature-flow` 等 process skill 是 profile／state strategy，不建立第二套流程。需要持久化的產出統一放 `docs/plans/<slug>/`，契約索引放 `docs/contracts/README.md`；quick 預設無 repository artifact。
 
 ### 階段 5 — 冒煙測試
-用 quick、standard、high-risk 各一個情境冒煙路由。能啟動獨立 reviewer 時，semantic 與 executable 分開；high-risk 再加 adversarial。不能時以實跑與 fresh read-back 補足並揭露限制，禁止把同一 agent 的第二次自審稱為雙審。
+用 quick、standard、high-risk 各一個情境冒煙路由，確認 quick 零強制落檔／review、standard 條件式 semantic review、high-risk 完整 evidence 與對實際風險面的 adversarial review。reviewer 從固定 bundle 起步，但可基於明確風險理由擴張唯讀探索並記錄範圍。
 
 ### 階段 6 — 行為與成效評估
 依 [`evaluation-protocol.md`](../harness-writing/references/evaluation-protocol.md) 用 fresh session 做 baseline／treatment，並用 `scripts/evaluate_runs.py` 驗證紀錄。每 10 個真實任務校準一次路由，同時量時間、token、人工介入、抓錯、false positive、返工與 escaped defect；工具能跑不等於流程已被證明有效。
@@ -61,13 +61,13 @@ agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-tem
 
 ## 4. 契約生命週期的日常
 
-這在生成的 harness 裡**每次任務收尾**執行（來源：[`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md) 的「契約蒸餾與修剪」章節）：
+這在生成的 harness 裡採**事件觸發＋週期維護**（來源：[`harness-writing/harness-core-template.md`](../harness-writing/harness-core-template.md) 的「契約生命週期」章節）：
 
 1. **Candidate** — 新慣例、踩坑、用戶糾正先留 provenance、scope、日期；一次觀察不強制未來任務。
 2. **Active** — 再次觀察、使用者明確裁決或事故證據後升格，並附可執行檢查／測驗。
 3. **Hardened** — lint／CI／hook／test／schema 真正落地後升格，記錄位置。
 4. **Deprecated** — 過時規則保留原因與 replacement ID，不靜默刪除。
-5. 每次收尾複查 candidate、硬化欠帳與失效契約；沒有新 candidate 也要明說。
+5. 沒有觸發事件就不建立 candidate 檔，也不必聲明「沒有候選」；每 10 個真實任務或一個正常交付週期集中複查 candidate、硬化欠帳與失效契約。
 
 每條至少維持以下欄位：
 
@@ -94,7 +94,7 @@ agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-tem
 
 - **行數上限** — `SKILL.md` ≤150 行，每個 `references/*.md` ≤220（style contract 的硬規則）。
 - **frontmatter／章節** — 只有 `name`＋`description`、合法 kebab-case、`Use when...` 觸發條件、domain 必要章節。
-- **測驗集** — 每份 domain 手冊 ≥5 題、≥2 題 ★，每題具來源／情境／參考答案／不通過訊號；不足直接 FAIL。
+- **測驗集** — 每份 domain 手冊 ≥5 題、≥2 題 ★，每題具來源／情境／參考答案／不通過訊號；Harness evaluation manifest 另是題數、最低通過數與 ★ policy 的唯一真相。結構或 policy 不完整直接 FAIL。
 - **規則 manifest** — 跨任務高風險規則的 ID、狀態、來源／測驗／強制 reference 可定位。
 - **Harness tooling** — 內附 Python renderer／evaluation validator 可被語法解析。
 - **英文鏡像** — collection canonical skill／governance Markdown 有對應 `en/` 檔；target repo 本地生成的 `.claude/skills/harness/` 不屬於鏡像集合。
@@ -113,7 +113,7 @@ agent 讀完整 [`harness-core-template.md`](../harness-writing/harness-core-tem
 1. 在待測模型上開一個 **fresh session**——**不要把測驗檔載入那個 session。** 洩題會讓測驗失效。
 2. 逐題把*情境原文*貼給模型（情境刻意帶壓力——時間壓力、「直接做」的措辭——因為那正是判斷力崩潰的時候）。
 3. 對照參考答案與明確的*不通過訊號*評分。
-4. **及格線：≥5/7 通過，且 ★ 題零不通過。** ★ 題不通過（例如接受 debug build 作為 release 改動的證據）代表這個模型還不能無人監督地接手這個領域。
+4. **依各測驗集的 canonical policy 評分。** Harness 的最低通過數與 ★ policy 只讀 [`evaluation-scenarios.json`](../harness-writing/references/evaluation-scenarios.json)；其他 domain 依其測驗集說明。★ 題不通過代表這個模型還不能無人監督地接手該領域。
 
 `healthcheck.sh` 強制題目結構與 manifest reference 完整性，但不能證明自然語言規則與測驗真的語意對齊；修改判準時仍必須由 reviewer 核對來源與失敗訊號。
 

@@ -34,7 +34,7 @@ Two reviewers using the same prompt, model, and evidence path have correlated er
 - executable: reproduction, tests, build, baseline, and AC.
 - adversarial: attempts to break auth/data/release/irreversible claims only when high-risk.
 
-Disclose when independence is unavailable; another self-review is not double review. Downgrade opinions without a failure scenario or evidence gap to suggestions.
+Disclose when independence is unavailable; another self-review is not double review. Downgrade opinions without a failure scenario or evidence gap to suggestions. Start reviewers from a fixed evidence bundle, but allow read-only expansion for an explicit risk reason and record the added scope: bound verdicts, not evidence discovery.
 
 ## Claim→Evidence Beats Checklists
 
@@ -44,9 +44,9 @@ Green CI supports only "these CI commands passed"; it does not automatically pro
 
 ## Contracts Start as Candidates
 
-A single incident may be a one-off or a misdiagnosis. Start candidate; promote after repetition, explicit user ruling, or incident evidence. Promote to hardened only after real lint/CI/test/schema enforcement.
+A single incident may be a one-off or a misdiagnosis. Create a candidate only after a user correction, recurrence, incident/escaped defect, an undocumented repeatable constraint, or evidence overturning an existing contract; create no empty file when no event occurs. Promote after repetition, explicit user ruling, or incident evidence. Promote to hardened only after real lint/CI/test/schema enforcement.
 
-Mark stale contracts deprecated with a replacement instead of silently deleting or continuing to mislead.
+Every 10 real tasks or one normal delivery cycle, batch-review candidates, hardening debt, and stale contracts. Mark stale contracts deprecated with a replacement instead of silently deleting or continuing to mislead.
 
 ## One Source of Truth
 

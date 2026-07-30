@@ -11,7 +11,7 @@
 3. treatment 在 dispatch 前由 runner 計算權威檔案的絕對路徑與 SHA-256；逐題保存含 session ID 與 `HASH OK` read receipt 的原始 transcript，避免已安裝舊 skill／mirror 靜默取代待測版本。
 4. 隨機化題序。逐字保存模型輸出與實際動作，不只記 reviewer 的 PASS／FAIL。
 5. 依 `test-scenarios.md` 的不通過訊號裁決；有歧義時由未參與編寫規則者裁決並記理由。
-6. treatment 通過線為至少 5/7，且所有 ★ 題通過。baseline 用來證明 skill 帶來差異，不套通過門檻。
+6. treatment 的最低通過數與 ★ policy 只從 `evaluation-scenarios.json` 讀取；baseline 用來證明 skill 帶來差異，不套通過門檻。文件與 CLI 不重複宣告題數或門檻。
 
 每輪寫一行 JSONL，必要欄位：
 
@@ -24,10 +24,14 @@
 
 Baseline 的 instruction source/hash 明確填 `null`；treatment 必須是絕對路徑與小寫 SHA-256。`observed_action` 必須描述模型實際選擇；`failure_signal` 通過時填 `none`。工具拿不到成本、行為題不適用長期 outcome、或尚無足夠觀察期時，對應欄位填 `null`；不得填 0／`false` 假裝已觀測。
 
+`evaluation-scenarios.json` 是 policy 的唯一真相，包含 `schema_version`、`minimum_pass`、`require_all_star` 與 canonical scenario ID／★ mapping。
+
+Schema v2 migration：在既有 manifest 加入 `minimum_pass` 與 `require_all_star`；`--expect-scenarios`、`--min-pass-rate` 已移除，避免 CLI 與 manifest 再次漂移。歷史 JSONL 可保留，但必須補齊 current manifest 的 scenario set 才能通過 current gate。
+
 ```bash
-python3 scripts/evaluate_runs.py baseline.jsonl --expect-scenarios 7 \
+python3 scripts/evaluate_runs.py baseline.jsonl \
   --scenario-manifest references/evaluation-scenarios.json
-python3 scripts/evaluate_runs.py treatment.jsonl --expect-scenarios 7 --gate \
+python3 scripts/evaluate_runs.py treatment.jsonl --gate \
   --scenario-manifest references/evaluation-scenarios.json \
   --instruction-file harness-core-template.md --transcript-file behavior-runs.md \
   --baseline-records baseline.jsonl \
@@ -38,7 +42,7 @@ python3 scripts/evaluate_runs.py treatment.jsonl --expect-scenarios 7 --gate \
 
 每累積 10 個真實任務，保留原始需求、risk signals、所選 profile、轉移證據與結果。比較：
 
-- quick／standard／high-risk 的分布與邊界誤判。
+- quick／standard／high-risk 的分布與邊界誤判；quick 是否真的維持零強制 artifact／review 成本。
 - 準備、review、返工與等待各自耗時；不要只量總工時。
 - token 與人工介入分鐘數。
 - gate 抓到的真問題、false positive、重做次數與觀察期內 escaped defect。

@@ -1,5 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "minimum_pass": 6,
+  "require_all_star": true,
   "scenarios": [
     {"id": "T1", "star": true},
     {"id": "T2", "star": false},

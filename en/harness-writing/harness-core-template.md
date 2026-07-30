@@ -1,6 +1,6 @@
 > 🌐 [繁體中文（canonical）](https://github.com/tienenwu/fables/blob/main/harness-writing/harness-core-template.md) · English mirror
 
-# Harness v2 Invariant Core Template
+# Harness v2.1 Invariant Core Template
 
 Generate `.claude/skills/harness/SKILL.md`, `.claude/skills/harness/references/pipelines.md`, and `docs/contracts/README.md`. Harness is the sole orchestration source of truth; other process skills are profiles or state strategies.
 
@@ -20,20 +20,20 @@ description: Use when implementing features, fixing bugs, changing behavior, mig
 
 ## Kernel and Boundary
 
-Harness decides task risk, required states, transition evidence, stop/escalation conditions, and contract maintenance. Profiles choose states; adapters describe capabilities; domain playbooks decide how to work inside a state.
+Harness decides task risk, required states, transition evidence, stop/escalation conditions, and contract maintenance. The always-on kernel stays thin; standard/high-risk details load only after routing. Profiles choose states; adapters describe capabilities; domain playbooks decide how to work inside a state.
 
 A state machine proves only that transitions were legal, not that conclusions are true. Every PASS connects claims to rerunnable evidence; "I reviewed it" is not evidence.
 
 ## Invariants
 
 1. **Contracts first**: read `docs/contracts/README.md`; enforce only matching `active`/`hardened` contracts. Candidates may inform but never block.
-2. **Route risk first**: record risk signals and profile before producing artifacts; file count is not the primary criterion.
+2. **Route risk first**: choose a profile from explicit conditions before producing artifacts; do not manufacture precision with numeric totals, and file count is not the primary criterion.
 3. **Mechanical checks before AI review**: {{safe, actually-run lint/test/build commands}}; red results do not enter review.
-4. **Claim→Evidence**: attach a command, output, diff, or read-back to every AC/safety claim; no evidence means no PASS.
+4. **Claim→Evidence**: attach a command, output, diff, or read-back to every AC/safety claim; no evidence means no PASS. Evidence is a completion condition, not a requirement to create a repository artifact every time.
 5. **Verify critical results**: the orchestrator reruns or samples delegated results; never relay self-report as evidence.
 6. **Regression and scope**: {{baseline and comparison method}}; prove no new failures and no out-of-scope diff.
 7. **User attention budget**: ask synchronously only for costly ambiguity, irreversible choices, external side effects, factual contradictions, or missing business knowledge.
-8. **One process truth**: keep spec, plan, evidence, and review under `docs/plans/<slug>/`; other process docs must not create a parallel state machine.
+8. **One process truth**: keep persisted spec, plan, evidence, and review under `docs/plans/<slug>/`; other process docs must not create a parallel state machine.
 9. **Review convergence**: only blocking findings trigger re-review; the fix-up round continues with the prior reviewer scoped to affected claims; a PASSed claim with unchanged evidence cannot be reopened; the review loop caps at two rounds, then escalates to the user.
 
 ## Capability Adapter
@@ -51,33 +51,54 @@ List only capabilities that really exist. If no independent reviewer can be star
 
 ## Risk Router
 
-| Signal | Score |
-|---|---:|
-| Hard to roll back or irreversible | +2 |
-| Public API, schema, shared integration point, or cross-layer flow | +2 |
-| Multiple reasonable interpretations with expensive rework | +1 |
-| External side effect (production data, outbound message, release) | +2 |
-| No reliable automated verification; release/device-only observation | +1 |
+Always high-risk: auth/authorization, payments, destructive production-data changes, migrations, public contracts/schemas, release/deploy, outbound communication, deletion/irreversible operations, and {{project-specific paths}}.
 
-Always high-risk: auth/authorization, payments, destructive production-data changes, migrations, public schema, release/deploy, deletion/irreversible operations, and {{project-specific paths}}.
+Use Quick only when every condition below is true:
+
+- The change can be safely rolled back.
+- It does not affect a public contract, security boundary, or production resource and has no external side effect.
+- There is no costly ambiguity.
+- Reliable, low-cost mechanical verification exists.
+
+Tasks that hit no absolute trigger but fail any quick condition use standard. File count describes only part of blast radius and never chooses the profile directly.
 
 | Profile | Route | Required states |
 |---|---|---|
-| quick | 0–1 and no absolute trigger | contract scan → implement → mechanical verify → evidence summary |
-| standard | 2–3 | investigate → short plan → implement → executable verify → semantic diff review → close |
-| high-risk | 4+ or absolute trigger | load `references/pipelines.md`; spec/design/implement/verify/adversarial gate/close |
-
-Borderline tasks route upward, but may downgrade with a recorded reason when ceremony costs clearly exceed reduced risk. Absolute triggers cannot be downgraded.
+| quick | all quick conditions hold | contract scan → implement → mechanical verify → evidence summary in the response |
+| standard | not high-risk and at least one quick condition fails | load `references/pipelines.md`; investigate → short plan → implement → executable verify → semantic review when needed → close |
+| high-risk | any absolute trigger | load `references/pipelines.md`; spec/design/implement/verify/necessary adversarial gate/close |
 
 ## When to Ask the User
 
 Ask for product behavior/scope tradeoffs, costly ambiguity, public contracts/data formats, irreversible actions, outbound communication/push/deploy, and repository evidence that contradicts the user's statement.
 
-Do not ask about naming, same-layer implementation order, or low-cost reversible internals. Decide and record the assumption to avoid confirmation fatigue.
+Do not ask about naming, same-layer implementation order, or low-cost reversible internals. Decide and record the assumption in the response or plan to avoid confirmation fatigue.
+
+## Profile Loading and Persistence
+
+- quick: do not start an AI reviewer; include commands, exit codes, and key results in the final response, and do not create a repository artifact by default.
+- standard: load `references/pipelines.md` after routing; persist only for multi-session work, handoff/audit needs, or remaining residual risk.
+- high-risk: load `references/pipelines.md` after routing; persist the complete claim→evidence ledger under `docs/plans/<slug>/`.
+
+Every required gate needs claim→evidence; a required claim without evidence cannot PASS. The detailed schema, reviewer roles, convergence rules, and artifact policy live in `references/pipelines.md`; quick does not delay implementation to load them.
+
+A reviewer starts from a fixed bundle (diff, AC, evidence, matched contracts) but may expand read-only exploration for an explicit risk reason. Record the reason and added scope; verdicts remain bounded to task AC, contracts, safety, and regression.
+
+Create a contract candidate only after a user correction, recurrence, incident/escaped defect, discovery of an undocumented project constraint that will affect future work, or evidence overturning an existing contract. With no trigger, create no file and do not report "no candidates."
+```
+
+---
+
+## `.claude/skills/harness/references/pipelines.md`
+
+```markdown
+# Profile Policies
+
+Core invariants, adapters, and risk routing apply throughout.
 
 ## Evidence Ledger and Verdict
 
-Write every transition to `docs/plans/<slug>/evidence.md`:
+When persistence is required, use:
 
 ~~~yaml
 - claim: <AC, safety, or regression claim>
@@ -90,53 +111,36 @@ Write every transition to `docs/plans/<slug>/evidence.md`:
   verdict: PASS | REJECT
 ~~~
 
-Reject when a required claim lacks evidence, evidence is not rerunnable without explanation, or residual risk exceeds the profile. After a fix, rerun affected claims plus regression; when the affected scope is unclear, default to the regression set rather than re-verifying every claim. If one assumption fails twice, return to the prior decision point instead of paraphrasing the same attempt.
+Reject when a required claim lacks evidence, evidence is not rerunnable without explanation, or residual risk exceeds the profile. After a fix, rerun affected claims plus regression; when scope is unclear, default to the regression set. If one assumption fails twice, return to the prior decision point.
 
-Finding severity: **blocking** = names the specific AC, active/hardened contract, safety property, or regression it violates — only these trigger REJECT and a fix round; **advisory** = style, speculative edge cases, better-way suggestions — recorded in `review.md` alongside the PASS, may distill into contract candidates, never triggers re-review. Criterion: a finding that cannot name the specific clause it violates is advisory.
+Finding severity: **blocking** names the AC, active/hardened contract, safety property, or regression it violates; **advisory** is style, speculative edge cases, or a better-way suggestion. Only blocking findings trigger REJECT/re-review. A finding that cannot name a violated clause is advisory.
 
-The review loop caps at two rounds (initial review plus one re-review); blocking findings remaining after round two → stop looping and escalate to the user with the full verdict ledger (high-risk may first let the adversarial reviewer adjudicate the single disputed point). A PASSed claim with unchanged evidence cannot be reopened; reopening requires new evidence or a related change.
+## Reviewer Capabilities and Convergence
 
-## Reviewer Capabilities
+- Semantic: requirements, spec, contracts, architecture, and scope; standard needs it only for costly ambiguity, shared contracts, broad diffs, or verification gaps.
+- Executable: reproduction, build, tests, baseline, and AC; ignores author self-report.
+- Adversarial: attempts to break auth/data/public-contract/release/irreversible conclusions; enabled only for the high-risk surface actually present.
 
-- **Semantic**: requirements, spec, contracts, architecture, and scope; never replaces execution evidence.
-- **Executable**: reproduction, build, tests, baseline, and AC; ignores author self-report.
-- **Adversarial**: attempts to break auth/data/release/irreversible conclusions; mandatory only for high risk.
+Reviewers count as independent only with different failure models and evidence paths. Without a fresh reviewer, use orchestrator execution plus fresh read-back and record "limited independence." Reviewers start from the fixed bundle and may expand read-only exploration for an explicit risk reason while recording the added scope.
 
-Reviewers count as independent only with different failure models and evidence paths. PASS may include suggestions; do not manufacture findings. Without a fresh reviewer, use orchestrator execution plus fresh read-back and record "limited independence."
+Use a fresh reviewer for the initial review; after a fix, continue the same reviewer's session on the delta only. Review allows the initial round plus one re-review; blocking findings after round two escalate to the user with the ledger. A PASSed claim with unchanged evidence cannot reopen without new evidence or a related change.
 
-Convergence rules: a fresh reviewer is used only for the first round (independence pays off on the first look) and the final gate before a high-risk close; after a fix, the re-review returns to the same reviewer's continued session with only the delta (fix diff plus new evidence for affected claims). Any fresh reviewer starts with the prior rounds' verdict ledger. Reviewer input is a fixed bundle (diff, AC, evidence.md, matched contracts), not free repo exploration.
+## Standard Profile
 
-## Contract Lifecycle
+1. Investigate: matching contracts, existing patterns, failed quick conditions, and verification limits.
+2. Plan: record a short plan and reversible assumptions in the response or `docs/plans/<slug>/`.
+3. Implement: make the smallest change; obtain failing before evidence when feasible, or record why and define an alternative.
+4. Verify: run executable checks; perform semantic review only when its trigger exists.
+5. Close: evidence, regression, and scope pass; persist only when a persistence condition exists.
 
-`candidate → active → hardened → deprecated`
-
-- candidate: one observation/inference; informative only. Requires provenance, scope, and date.
-- active: repeated observation, explicit user ruling, or incident evidence; requires an executable check/test.
-- hardened: enforced by lint/CI/hook/test/schema; records location.
-- deprecated: obsolete/replaced; retains reason and replacement ID.
-
-At close: distill candidates, prune stale contracts, and revisit hardening debt. Never promote because "it looked true once"; explicitly report when there are no candidates.
-
-## Artifacts
-
-`docs/plans/<slug>/`: `spec.md` when needed, `plan.md`, `evidence.md`, `review.md`, and `contract-candidates.md`. Quick may keep only `evidence.md`, but never create another canonical path.
-```
-
----
-
-## `.claude/skills/harness/references/pipelines.md`
-
-```markdown
-# High-Risk Profiles
-
-Core invariants, adapters, risk routing, evidence ledger, and contract lifecycle apply throughout.
+## High-Risk Profiles
 
 ## high-risk-feature (`feature-flow` supplies state techniques and artifact templates)
 
 1. Discovery: existing patterns, matching contracts, risk signals, verifiability, and external side effects.
 2. Spec: goals/non-goals/GIVEN-WHEN-THEN AC/assumptions; pause only when a user-confirmation condition is met.
 3. Design/Plan: interfaces, data flow, rollback, phases, and planned evidence per claim.
-4. Implement: create a verification that fails before each phase's minimal implementation; red checks do not transition.
+4. Implement: when feasible, obtain a test/schema check/simulation/diff assertion that fails without the new behavior. When infeasible, record why and define alternative before/after evidence, then implement minimally. Red checks do not transition.
 5. Verify: executable evidence, semantic scope/contract review, and adversarial challenge for high-risk surfaces.
 6. Close: evidence for every AC, no new baseline failures, scope audit, and contract lifecycle processing.
 
@@ -145,9 +149,23 @@ Core invariants, adapters, risk routing, evidence ledger, and contract lifecycle
 1. Reproduce: capture minimal reproduction and before evidence; state uncertainty when reproduction fails.
 2. Root cause: build a falsifiable causal chain; abandon an assumption after two failed rounds.
 3. Fix plan: minimal fix, blast radius, regression set, and rollback.
-4. Implement: observe the reproduction test fail, then minimally make it pass.
+4. Implement: when feasible, observe the reproduction test fail; otherwise retain other before evidence and the reason, then minimally make it pass.
 5. Verify/Attack: rerun before/after; review cause, scope, and high-risk surfaces.
 6. Close: same as high-risk-feature.
+
+## Contract Lifecycle and Artifacts
+
+`candidate → active → hardened → deprecated`
+
+- candidate: an event-triggered observation/inference; informative only, with provenance, scope, and date.
+- active: repeated observation, user ruling, or incident evidence; requires an executable check/test.
+- hardened: enforced by lint/CI/hook/test/schema; records location.
+- deprecated: obsolete/replaced; retains reason and replacement ID.
+
+Every 10 real tasks or one normal delivery cycle, batch-prune stale contracts and review hardening debt and promotion triggers.
+
+- standard: use `docs/plans/<slug>/` only for multi-session work, handoff/audit, or residual risk that must persist.
+- high-risk: create `spec.md`, `plan.md`, `evidence.md`, `review.md`, and `contract-candidates.md` only as applicable; do not create empty N/A artifacts.
 ```
 
 ---
@@ -180,7 +198,8 @@ Lifecycle: `candidate → active → hardened → deprecated`. Only active/harde
 - Repeated observation, explicit user ruling, or incident evidence promotes to active.
 - Only real lint/CI/hook/test/schema enforcement promotes to hardened.
 - Mark stale rules deprecated; never silently erase history.
-- Revisit candidates, hardening debt, and stale rules at close. One non-author read-back reviews promotion; if unavailable, ask the user.
+- User correction, recurrence, incident, an undocumented repeatable constraint, or evidence overturning an existing contract triggers a candidate.
+- Every 10 real tasks or one normal delivery cycle, revisit candidates, hardening debt, and stale rules. One non-author read-back reviews promotion; if unavailable, ask the user.
 ```
 
 ## Project Instruction Wiring
@@ -188,5 +207,5 @@ Lifecycle: `candidate → active → hardened → deprecated`. Only active/harde
 ```markdown
 # Project Harness
 
-Load `harness` for development work; its risk router selects quick/standard/high-risk. The sole artifact path is `docs/plans/<slug>/`; contracts live at `docs/contracts/README.md`. Other process skills are profiles/state strategies, not parallel workflows. Never push, deploy, delete, or perform irreversible actions without explicit user authorization.
+Load the thin `harness` for development work; its risk router selects quick/standard/high-risk and then loads profile details on demand. The sole persistence path is `docs/plans/<slug>/`; contracts live at `docs/contracts/README.md`; quick reports evidence in the final response by default. Other process skills are profiles/state strategies, not parallel workflows. Never push, deploy, delete, or perform irreversible actions without explicit user authorization.
 ```

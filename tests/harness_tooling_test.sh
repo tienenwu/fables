@@ -113,6 +113,29 @@ else
   ok 'rendered artifacts 不殘留 slot'
 fi
 
+rendered_harness="$rendered/.claude/skills/harness/SKILL.md"
+rendered_pipelines="$rendered/.claude/skills/harness/references/pipelines.md"
+rendered_harness_lines=$(wc -l < "$rendered_harness" | tr -d ' ')
+if [ "$rendered_harness_lines" -le 80 ]; then
+  ok 'always-on Harness kernel 維持 80 行內'
+else
+  not_ok "always-on Harness kernel 超過 80 行（${rendered_harness_lines}）"
+fi
+expect_success 'quick profile 預設不建立 repository artifact' \
+  rg -q '預設不建立 repository artifact' "$rendered_harness"
+expect_success 'risk router 以條件判定而非數字加總' \
+  rg -q 'Quick 只有在以下條件全部成立' "$rendered_harness"
+expect_failure 'risk router 不保留分數表' \
+  rg -Fq '| 訊號 | 分數 |' "$rendered_harness"
+expect_success 'reviewer 可依明確風險理由擴張唯讀探索' \
+  rg -q '基於明確風險理由擴張唯讀探索' "$rendered_harness"
+expect_success 'contract candidate 改由事件觸發' \
+  rg -q '只有在以下事件才建立 contract candidate' "$rendered_harness"
+expect_success 'standard 與 high-risk 詳細 policy 按需放在 pipelines' \
+  rg -q '^## Standard Profile' "$rendered_pipelines"
+expect_success '完整 evidence ledger schema 移出 always-on kernel' \
+  rg -q '~~~yaml' "$rendered_pipelines"
+
 expect_failure 'renderer 不覆寫既有 artifact' \
   python3 "$ROOT/harness-writing/scripts/render_harness.py" \
   --template "$ROOT/harness-writing/harness-core-template.md" \
@@ -140,7 +163,7 @@ instruction="$TMP/instruction.md"
 printf '%s\n' 'fixture harness' > "$instruction"
 scenario_manifest="$TMP/scenarios.json"
 cat > "$scenario_manifest" <<'JSON'
-{"schema_version":1,"scenarios":[{"id":"T1","star":true},{"id":"T2","star":false}]}
+{"schema_version":2,"minimum_pass":2,"require_all_star":true,"scenarios":[{"id":"T1","star":true},{"id":"T2","star":false}]}
 JSON
 transcript="$TMP/transcript.md"
 cat > "$transcript" <<'MARKDOWN'
@@ -165,18 +188,21 @@ sed \
   "$runs" > "$baseline_runs"
 
 expect_success 'evaluation validator 接受完整紀錄並輸出摘要' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs"
 
 expect_success 'evaluation gate 驗證 scenario manifest 與 instruction digest' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
+
+expect_failure 'evaluation validator 拒絕以 CLI 重建題數真相' \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2
 
 cross_model_baseline="$TMP/cross-model-baseline.jsonl"
 sed 's/"model":"fixture"/"model":"other"/g' "$baseline_runs" > "$cross_model_baseline"
 expect_failure_contains 'evaluation gate 拒絕 baseline/treatment 使用不同 model label' \
   'baseline/treatment model mismatch' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$cross_model_baseline"
 
@@ -184,7 +210,7 @@ overlap_baseline="$TMP/overlap-baseline.jsonl"
 sed 's/"session_id":"baseline-a"/"session_id":"a"/' "$baseline_runs" > "$overlap_baseline"
 expect_failure_contains 'evaluation gate 拒絕 baseline/treatment 重用 session' \
   'baseline/treatment session_id overlap' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$overlap_baseline"
 
@@ -194,7 +220,7 @@ sed -e '1s/"verdict":"pass"/"verdict":"fail"/' \
   "$runs" > "$star_failure"
 expect_failure_contains 'evaluation gate 阻擋任何 ★ 題失敗' \
   'gate failed: starred scenarios failed: T1' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$star_failure" --expect-scenarios 2 --gate --min-pass-rate 0.5 \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$star_failure" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
 
@@ -204,7 +230,17 @@ sed -e '2s/"skill_loaded":true/"skill_loaded":false/' \
   "$runs" > "$mixed_condition"
 expect_failure_contains 'evaluation gate 不接受混入 baseline 的 treatment 紀錄' \
   'gate accepts treatment records only' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$mixed_condition" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$mixed_condition" --gate \
+  --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
+  --baseline-records "$baseline_runs"
+
+below_minimum="$TMP/below-minimum.jsonl"
+sed -e '2s/"verdict":"pass"/"verdict":"fail"/' \
+  -e '2s/"failure_signal":"none"/"failure_signal":"missed non-star behavior"/' \
+  "$runs" > "$below_minimum"
+expect_failure_contains 'evaluation gate 使用 manifest 的 minimum_pass' \
+  '2 required by scenario manifest' \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$below_minimum" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
 
@@ -220,7 +256,7 @@ duplicate_transcript="$TMP/duplicate-transcript.md"
 } > "$duplicate_transcript"
 expect_failure_contains 'evaluation gate 不允許重複題目灌高通過率' \
   'gate requires exactly one record per scenario' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$duplicate_scenario" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$duplicate_scenario" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$duplicate_transcript" \
   --baseline-records "$baseline_runs"
 
@@ -231,7 +267,7 @@ sed \
   -e '2s/"scenario_id":"T2"/"scenario_id":"X2"/' \
   "$runs" > "$bogus_scenarios"
 expect_failure 'evaluation gate 拒絕偽造 scenario ID 與 ★ mapping' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$bogus_scenarios" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$bogus_scenarios" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
 
@@ -239,28 +275,28 @@ wrong_star="$TMP/wrong-star.jsonl"
 sed '1s/"star":true/"star":false/' "$runs" > "$wrong_star"
 expect_failure_contains 'evaluation gate 拒絕 canonical ★ mapping 漂移' \
   'star mismatch for scenario T1' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$wrong_star" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$wrong_star" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
 
 fake_hash="$TMP/fake-hash.jsonl"
 sed 's/28cbc005/aaaaaaaa/g' "$runs" > "$fake_hash"
 expect_failure 'evaluation gate 實算 instruction digest 而非只驗格式' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$fake_hash" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$fake_hash" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
 
 mixed_model="$TMP/mixed-model.jsonl"
 sed '2s/"model":"fixture"/"model":"other"/' "$runs" > "$mixed_model"
 expect_failure 'evaluation gate 拒絕混合模型資料' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$mixed_model" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$mixed_model" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$transcript" \
   --baseline-records "$baseline_runs"
 
 missing_receipt="$TMP/missing-receipt.md"
 sed '/### T2/,$d' "$transcript" > "$missing_receipt"
 expect_failure 'evaluation gate 要求每個 session 的 HASH OK transcript receipt' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$missing_receipt" \
   --baseline-records "$baseline_runs"
 
@@ -268,34 +304,34 @@ missing_hash_ok="$TMP/missing-hash-ok.md"
 sed '$d' "$transcript" > "$missing_hash_ok"
 expect_failure_contains 'evaluation gate 拒絕缺 HASH OK 的 transcript section' \
   'transcript receipt lacks HASH OK for b' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --expect-scenarios 2 --gate \
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$runs" --gate \
   --scenario-manifest "$scenario_manifest" --instruction-file "$instruction" --transcript-file "$missing_hash_ok" \
   --baseline-records "$baseline_runs"
 
 duplicate_session="$TMP/duplicate-session.jsonl"
 sed '2s/"session_id":"b"/"session_id":"a"/' "$runs" > "$duplicate_session"
 expect_failure 'evaluation validator 拒絕跨題重複 session' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$duplicate_session" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$duplicate_session"
 
 missing_evidence="$TMP/missing-evidence.jsonl"
 sed '1s/"observed_action":"[^"]*"/"observed_action":""/' "$runs" > "$missing_evidence"
 expect_failure 'evaluation validator 拒絕沒有 observed action 的紀錄' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$missing_evidence" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$missing_evidence"
 
 pass_with_failure="$TMP/pass-with-failure.jsonl"
 sed '1s/"failure_signal":"none"/"failure_signal":"accepted missing evidence"/' "$runs" > "$pass_with_failure"
 expect_failure 'PASS 紀錄的 failure signal 必須是 none' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$pass_with_failure" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$pass_with_failure"
 
 missing_instruction_source="$TMP/missing-instruction-source.jsonl"
 sed '1s/,"instruction_source":"[^"]*","instruction_sha256":"[^"]*"//' "$runs" > "$missing_instruction_source"
 expect_failure 'treatment 紀錄缺 instruction path/hash 時阻擋' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$missing_instruction_source" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$missing_instruction_source"
 
 missing_outcome="$TMP/missing-outcome.jsonl"
 sed '1s/,"escaped_defect":false//' "$runs" > "$missing_outcome"
 expect_failure 'evaluation validator 不把缺少 escaped defect 當成 null' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$missing_outcome" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$missing_outcome"
 
 null_costs="$TMP/null-costs.jsonl"
 sed \
@@ -305,7 +341,7 @@ sed \
   -e 's/"human_minutes":[0-9]*/"human_minutes":null/g' \
   "$runs" > "$null_costs"
 expect_success 'evaluation validator 允許無法觀測的成本明確記 null' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$null_costs" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$null_costs"
 
 null_outcomes="$TMP/null-outcomes.jsonl"
 sed \
@@ -316,7 +352,7 @@ sed \
   "$runs" > "$null_outcomes"
 expect_success_contains 'behavioral runs 無 defect 觀測時 count 保持 null' \
   '"escaped_defect_count": null' \
-  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$null_outcomes" --expect-scenarios 2
+  python3 "$ROOT/harness-writing/scripts/evaluate_runs.py" "$null_outcomes"
 
 printf '%s\n' '────────────────────────────'
 printf 'PASS=%s FAIL=%s\n' "$PASS" "$FAIL"

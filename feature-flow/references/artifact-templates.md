@@ -2,7 +2,7 @@
 
 # high-risk-feature 產出模板
 
-唯一 canonical 位置：`docs/plans/<slug>/`。不適用段落保留標題並寫 `N/A＋理由`；不要另建 `specs/changes/` 平行流程。
+唯一 canonical 位置：`docs/plans/<slug>/`。只建立實際適用的 artifact 與段落；不為了湊齊清單建立空白 `N/A` 文件，也不要另建 `specs/changes/` 平行流程。
 
 ## `spec.md`
 
@@ -35,15 +35,15 @@
 # Plan
 
 ## Risk Assessment
-| 訊號 | 分數 | 證據 |
-|---|---:|---|
-| 難 rollback／不可逆 | 0/2 | ... |
-| public contract／schema／整合點 | 0/2 | ... |
-| 昂貴歧義 | 0/1 | ... |
-| 外部副作用 | 0/2 | ... |
-| 缺乏可靠自動驗證 | 0/1 | ... |
+| 條件 | 結果 | 證據 |
+|---|---|---|
+| high-risk 絕對升級條件 | 命中／未命中 | ... |
+| 可安全 rollback | 是／否 | ... |
+| 無 public contract／security／正式資源／外部副作用 | 是／否 | ... |
+| 無昂貴歧義 | 是／否 | ... |
+| 有可靠、低成本的機械驗證 | 是／否 | ... |
 
-- 絕對升級條件：有／無＋理由
+- 命中的絕對升級條件／不成立的 quick 條件：理由
 - Profile：high-risk-feature
 - 命中契約：ID 清單
 
@@ -116,7 +116,7 @@
 - verdict：PASS／REJECT
 
 ## Adversarial Review
-- 攻擊面：auth／資料／release／不可逆
+- 攻擊面：auth／資料／public contract／release／不可逆
 - 嘗試推翻的 claim、方法、結果
 - verdict：PASS／REJECT／N/A＋理由
 
@@ -127,7 +127,7 @@
 - 風險／監控／feature flag／rollback owner
 ```
 
-## `contract-candidates.md`
+## `contract-candidates.md`（只有觸發事件時建立）
 
 ```markdown
 # Contract Candidates
@@ -139,6 +139,4 @@
 - evidence: 為何可能重複
 - proposed check／hardening
 - promotion trigger: 再次觀察／使用者裁決／事故證據
-
-沒有候選時寫：`本次無可重複的新判準。`
 ```

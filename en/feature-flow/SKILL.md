@@ -23,7 +23,7 @@ Do not use merely because many files change. Low-risk mechanical changes use qui
 
 ### 1. Discovery / Risk
 
-Add Risk Assessment to `plan.md`: five signals, absolute triggers, matching contracts, reusable patterns, external side effects, and verification limits.
+Add Risk Assessment to `plan.md`: matched absolute high-risk triggers, why quick conditions do not all hold, matching contracts, reusable patterns, external side effects, and verification limits. Do not total numeric scores.
 
 File count records blast radius but never selects the profile alone.
 
@@ -43,7 +43,7 @@ Every phase must be independently verifiable. Split phases that span unrelated r
 
 ### 4. Implement
 
-Before each phase, create a test/schema check/simulation/diff assertion that fails because the behavior is missing; then implement minimally. Red mechanical checks cannot transition.
+When feasible, obtain a test/schema check/simulation/diff assertion that fails because the behavior is missing before each phase's minimal implementation. When infeasible, record why and define alternative before/after evidence. Red mechanical checks cannot transition.
 
 When implementation disproves design, add a deviation record and revised evidence plan to `plan.md`. Never hide scope change or preserve a wrong design for document consistency.
 
@@ -51,13 +51,13 @@ When implementation disproves design, add a deviation record and revised evidenc
 
 Record claim→evidence in `evidence.md`. Executable verification runs AC/build/test/baseline; semantic review checks requirements/contracts/architecture/scope; auth/data/release/irreversible surfaces add adversarial challenge.
 
-The same model, prompt, and evidence path are not independent redundancy. Without a fresh reviewer, record "limited independence" and compensate with execution plus fresh read-back.
+The same model, prompt, and evidence path are not independent redundancy. Reviewers start from the diff, AC, evidence, and matched contracts; they may expand read-only exploration for an explicit risk reason and must record the added scope. Without a fresh reviewer, record "limited independence" and compensate with execution plus fresh read-back.
 
 ### 6. Close
 
 Complete only when every required claim has evidence, no new baseline failure exists, and scope audit passes. `review.md` records residual risks, rollout/rollback, and omissions.
 
-Put observations in `contract-candidates.md`; one observation remains candidate until repetition, explicit user ruling, or incident evidence promotes it.
+Create `contract-candidates.md` only after a user correction, recurrence, incident/escaped defect, an undocumented repeatable constraint, or evidence overturning an existing contract. Create no empty file when no trigger occurs. One observation remains candidate until repetition, explicit user ruling, or incident evidence promotes it.
 
 ## Minimum Evidence
 
@@ -85,5 +85,5 @@ Put observations in `contract-candidates.md`; one observation remains candidate 
 
 | File | Read when |
 |---|---|
-| `references/artifact-templates.md` | Creating `spec.md`, `plan.md`, `evidence.md`, `review.md`, or `contract-candidates.md` |
+| `references/artifact-templates.md` | Creating the applicable `spec.md`, `plan.md`, `evidence.md`, `review.md`, or `contract-candidates.md` |
 | `references/lessons.md` | Routing is unclear, review independence is weak, design is disproved, or ceremony costs too much |

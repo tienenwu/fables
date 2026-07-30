@@ -6,9 +6,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
@@ -22,6 +22,13 @@ OPTIONAL_COUNT_FIELDS = (
     "rework_count",
 )
 OPTIONAL_NUMBER_FIELDS = ("duration_seconds", "human_minutes")
+
+
+@dataclass(frozen=True)
+class ScenarioManifest:
+    scenarios: dict[str, bool]
+    minimum_pass: int
+    require_all_star: bool
 
 
 def validation_error(line: int, message: str) -> ValueError:
@@ -111,13 +118,13 @@ def load_records(path: Path) -> list[dict[str, Any]]:
     return records
 
 
-def load_scenario_manifest(path: Path) -> dict[str, bool]:
+def load_scenario_manifest(path: Path) -> ScenarioManifest:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read scenario manifest: {exc}") from exc
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
-        raise ValueError("scenario manifest schema_version must be 1")
+    if not isinstance(data, dict) or data.get("schema_version") != 2:
+        raise ValueError("scenario manifest schema_version must be 2")
     scenarios = data.get("scenarios")
     if not isinstance(scenarios, list) or not scenarios:
         raise ValueError("scenario manifest scenarios must be a non-empty array")
@@ -134,18 +141,34 @@ def load_scenario_manifest(path: Path) -> dict[str, bool]:
         if scenario_id in result:
             raise ValueError(f"duplicate scenario manifest id: {scenario_id}")
         result[scenario_id] = star
-    return result
+    minimum_pass = data.get("minimum_pass")
+    if (
+        not isinstance(minimum_pass, int)
+        or isinstance(minimum_pass, bool)
+        or not 1 <= minimum_pass <= len(result)
+    ):
+        raise ValueError(
+            "scenario manifest minimum_pass must be an integer between 1 and scenario count"
+        )
+    require_all_star = data.get("require_all_star")
+    if not isinstance(require_all_star, bool):
+        raise ValueError("scenario manifest require_all_star must be boolean")
+    return ScenarioManifest(
+        scenarios=result,
+        minimum_pass=minimum_pass,
+        require_all_star=require_all_star,
+    )
 
 
-def validate_scenarios(records: list[dict[str, Any]], manifest: dict[str, bool]) -> None:
+def validate_scenarios(records: list[dict[str, Any]], manifest: ScenarioManifest) -> None:
     record_ids = {record["scenario_id"] for record in records}
-    expected_ids = set(manifest)
+    expected_ids = set(manifest.scenarios)
     if record_ids != expected_ids:
         missing = sorted(expected_ids - record_ids)
         unknown = sorted(record_ids - expected_ids)
         raise ValueError(f"scenario set mismatch; missing={missing}, unknown={unknown}")
     for record in records:
-        expected_star = manifest[record["scenario_id"]]
+        expected_star = manifest.scenarios[record["scenario_id"]]
         if record["star"] is not expected_star:
             raise ValueError(f"star mismatch for scenario {record['scenario_id']}")
 
@@ -153,10 +176,10 @@ def validate_scenarios(records: list[dict[str, Any]], manifest: dict[str, bool])
 def validate_experiment_pair(
     treatment_records: list[dict[str, Any]],
     baseline_records: list[dict[str, Any]],
-    manifest: dict[str, bool],
+    manifest: ScenarioManifest,
 ) -> None:
     validate_scenarios(baseline_records, manifest)
-    if len(baseline_records) != len(manifest):
+    if len(baseline_records) != len(manifest.scenarios):
         raise ValueError("baseline requires exactly one record per scenario")
     if any(record["skill_loaded"] for record in baseline_records):
         raise ValueError("baseline records must use skill_loaded=false")
@@ -268,9 +291,7 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("records", type=Path)
-    parser.add_argument("--expect-scenarios", type=int)
     parser.add_argument("--gate", action="store_true")
-    parser.add_argument("--min-pass-rate", type=float, default=5 / 7)
     parser.add_argument("--scenario-manifest", type=Path)
     parser.add_argument("--instruction-file", type=Path)
     parser.add_argument("--transcript-file", type=Path)
@@ -281,16 +302,12 @@ def main() -> int:
     try:
         records = load_records(args.records)
         summary = summarize(records)
-        if args.expect_scenarios is not None and summary["scenarios"] != args.expect_scenarios:
-            raise ValueError(
-                f"expected {args.expect_scenarios} unique scenarios, found {summary['scenarios']}"
-            )
-        if not 0 <= args.min_pass_rate <= 1:
-            raise ValueError("--min-pass-rate must be between 0 and 1")
+        manifest = None
         if args.scenario_manifest is not None:
-            validate_scenarios(records, load_scenario_manifest(args.scenario_manifest))
+            manifest = load_scenario_manifest(args.scenario_manifest)
+            validate_scenarios(records, manifest)
         if args.gate:
-            if args.scenario_manifest is None:
+            if manifest is None:
                 raise ValueError("--gate requires --scenario-manifest")
             if args.instruction_file is None:
                 raise ValueError("--gate requires --instruction-file")
@@ -302,16 +319,18 @@ def main() -> int:
             validate_experiment_pair(
                 records,
                 load_records(args.baseline_records),
-                load_scenario_manifest(args.scenario_manifest),
+                manifest,
             )
             validate_transcript_receipts(records, args.transcript_file)
             if summary["records"] != summary["scenarios"]:
                 raise ValueError("gate requires exactly one record per scenario")
-            required = math.ceil(summary["records"] * args.min_pass_rate)
-            if summary["passed"] < required:
-                raise ValueError(f"gate failed: {summary['passed']} passes; {required} required")
-            if summary["star_failures"]:
+            if manifest.require_all_star and summary["star_failures"]:
                 raise ValueError("gate failed: starred scenarios failed: " + ", ".join(summary["star_failures"]))
+            if summary["passed"] < manifest.minimum_pass:
+                raise ValueError(
+                    f"gate failed: {summary['passed']} passes; "
+                    f"{manifest.minimum_pass} required by scenario manifest"
+                )
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

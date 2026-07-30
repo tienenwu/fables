@@ -2,7 +2,7 @@
 
 # high-risk-feature Artifact Templates
 
-Canonical location: `docs/plans/<slug>/`. Keep non-applicable headings with `N/A + reason`; never create a parallel `specs/changes/` workflow.
+Canonical location: `docs/plans/<slug>/`. Create only applicable artifacts and sections; do not create empty N/A files to satisfy a list, and never create a parallel `specs/changes/` workflow.
 
 ## `spec.md`
 
@@ -35,15 +35,15 @@ Canonical location: `docs/plans/<slug>/`. Keep non-applicable headings with `N/A
 # Plan
 
 ## Risk Assessment
-| Signal | Score | Evidence |
-|---|---:|---|
-| Hard to roll back/irreversible | 0/2 | ... |
-| Public contract/schema/integration | 0/2 | ... |
-| Costly ambiguity | 0/1 | ... |
-| External side effect | 0/2 | ... |
-| No reliable automated verification | 0/1 | ... |
+| Condition | Result | Evidence |
+|---|---|---|
+| Absolute high-risk trigger | matched/not matched | ... |
+| Safely rollbackable | yes/no | ... |
+| No public contract/security/production-resource/external side effect | yes/no | ... |
+| No costly ambiguity | yes/no | ... |
+| Reliable, low-cost mechanical verification exists | yes/no | ... |
 
-- Absolute trigger: yes/no + reason
+- Matched absolute trigger/failed quick condition: reason
 - Profile: high-risk-feature
 - Matching contracts: IDs
 
@@ -116,7 +116,7 @@ Canonical location: `docs/plans/<slug>/`. Keep non-applicable headings with `N/A
 - Verdict: PASS/REJECT
 
 ## Adversarial Review
-- Surface: auth/data/release/irreversible
+- Surface: auth/data/public contract/release/irreversible
 - Claim challenged, method, result
 - Verdict: PASS/REJECT/N/A + reason
 
@@ -127,7 +127,7 @@ Canonical location: `docs/plans/<slug>/`. Keep non-applicable headings with `N/A
 - Risk/monitoring/feature flag/rollback owner
 ```
 
-## `contract-candidates.md`
+## `contract-candidates.md` (create only after a trigger event)
 
 ```markdown
 # Contract Candidates
@@ -139,6 +139,4 @@ Canonical location: `docs/plans/<slug>/`. Keep non-applicable headings with `N/A
 - evidence: why it may recur
 - proposed check/hardening
 - promotion trigger: repeated observation/user ruling/incident evidence
-
-When empty: `No new reusable judgment was observed in this task.`
 ```

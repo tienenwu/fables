@@ -134,12 +134,30 @@ try:
         rubric[scenario_id] = bool(star)
     manifest_data = json.loads(harness_manifest.read_text(encoding="utf-8"))
     manifest_items = manifest_data.get("scenarios", []) if isinstance(manifest_data, dict) else []
+    manifest_ids = [
+        item.get("id")
+        for item in manifest_items
+        if isinstance(item, dict)
+    ]
     manifest_mapping = {
         item.get("id"): item.get("star")
         for item in manifest_items
         if isinstance(item, dict)
     }
-    if manifest_data.get("schema_version") != 1 or manifest_mapping != rubric:
+    if manifest_data.get("schema_version") != 2:
+        errors.append("harness evaluation scenario manifest schema_version 必須是 2")
+    minimum_pass = manifest_data.get("minimum_pass")
+    if (
+        not isinstance(minimum_pass, int)
+        or isinstance(minimum_pass, bool)
+        or not 1 <= minimum_pass <= len(manifest_mapping)
+    ):
+        errors.append("harness evaluation scenario manifest minimum_pass 必須介於 1 與題數之間")
+    if not isinstance(manifest_data.get("require_all_star"), bool):
+        errors.append("harness evaluation scenario manifest require_all_star 必須是 boolean")
+    if len(manifest_ids) != len(set(manifest_ids)):
+        errors.append("harness evaluation scenario manifest ID 不得重複")
+    if manifest_mapping != rubric:
         errors.append("harness evaluation scenario manifest 與 test-scenarios ID/★ mapping 不一致")
 except Exception as exc:
     errors.append(f"harness evaluation scenario manifest 無法驗證：{exc}")
