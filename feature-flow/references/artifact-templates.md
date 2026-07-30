@@ -62,6 +62,15 @@
 1. Phase：檔案／行為／驗收／預定 evidence／rollback
 2. ...
 
+## Execution Graph
+<!-- 只有兩個以上工作包時保留；否則刪除此節。 -->
+| Work Package | Deliverable / AC | Depends On | Writable Scope | Validation | Parallel With | Handoff | Integration Owner |
+|---|---|---|---|---|---|---|---|
+| WP-1 | ... | — | ... | ... | ... | ... | orchestrator／指定 agent |
+
+- Shared contract／ownership freeze：<前置工作包或已固定位置>
+- 序列化理由：<writable scope 重疊、無法安全切分；沒有則刪除>
+
 ## Planned Evidence
 | Claim | Type | Command／environment | Expected result |
 |---|---|---|---|

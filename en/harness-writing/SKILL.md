@@ -43,6 +43,7 @@ Read all of `harness-core-template.md` and fill every `{{SLOT}}`. Do not silentl
 7. Degrade honestly when independent reviewers are unavailable; never pretend two reviews occurred.
 8. Review convergence: only blocking findings trigger re-review; re-reviews continue the prior reviewer scoped to the delta; a PASSed claim with unchanged evidence cannot be reopened; the loop caps at two rounds, then escalates to the user.
 9. Scale evidence persistence by profile: quick reports evidence in the response by default; standard persists for handoff/audit/multi-session/residual risk; high-risk persists the full ledger.
+10. Prepare for parallel execution only when a plan has at least two work packages: name dependency, writable scope, validation, handoff, and integration owner; serialize work with unfrozen shared contracts or overlapping writes, and add no artifact burden to quick.
 
 List any proposed exception and its reason for user adjudication.
 

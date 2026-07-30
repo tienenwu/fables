@@ -62,6 +62,15 @@ Canonical location: `docs/plans/<slug>/`. Create only applicable artifacts and s
 1. Phase: files/behavior/acceptance/planned evidence/rollback
 2. ...
 
+## Execution Graph
+<!-- Keep only when at least two work packages exist; otherwise delete this section. -->
+| Work Package | Deliverable / AC | Depends On | Writable Scope | Validation | Parallel With | Handoff | Integration Owner |
+|---|---|---|---|---|---|---|---|
+| WP-1 | ... | — | ... | ... | ... | ... | orchestrator/designated agent |
+
+- Shared contract/ownership freeze: <prerequisite package or frozen location>
+- Serialization reason: <overlapping writable scope or unsafe split; delete when absent>
+
 ## Planned Evidence
 | Claim | Type | Command/environment | Expected result |
 |---|---|---|---|

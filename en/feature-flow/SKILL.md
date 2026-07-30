@@ -41,6 +41,8 @@ Create `plan.md`: architecture/data flow, Key Decisions, interfaces, migration/r
 
 Every phase must be independently verifiable. Split phases that span unrelated risk surfaces. Prefer established adjacent patterns over generic design.
 
+When at least two work packages exist, `plan.md` must add an Execution Graph naming dependency, writable scope, validation, parallel peers, handoff, and integration owner. Freeze shared contracts and ownership before parallel implementation; serialize overlapping writes or work that cannot be split safely, and record why. The plan must remain executable by one agent in dependency order.
+
 ### 4. Implement
 
 When feasible, obtain a test/schema check/simulation/diff assertion that fails because the behavior is missing before each phase's minimal implementation. When infeasible, record why and define alternative before/after evidence. Red mechanical checks cannot transition.
@@ -71,6 +73,7 @@ Create `contract-candidates.md` only after a user correction, recurrence, incide
 - One design assumption fails twice → return to Design; stop adding exceptions.
 - AC cannot be verified or achieved → return to Spec and ask for scope adjudication.
 - One phase opens unrelated risk surfaces → return to Plan and split it.
+- Parallel packages have an unfrozen shared contract or overlapping writable scope → return to Plan, add a prerequisite package, or serialize them.
 - A reviewer offers opinion without an evidence gap or failure scenario → downgrade to suggestion.
 - Both `specs/changes/` and `docs/plans/` receive process artifacts → stop; keep `docs/plans/<slug>/` canonical.
 

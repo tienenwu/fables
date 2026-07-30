@@ -43,6 +43,7 @@ Harness 是唯一的 orchestration kernel：always-on kernel 只保留路由與�
 7. 無法取得獨立 reviewer 時誠實降級，不假裝雙審。
 8. 審查收斂：blocking 才觸發重審；複審延續前輪 reviewer 只裁 delta；已 PASS 且 evidence 未變的 claim 不得重開；迴圈上限兩輪後升級使用者。
 9. 證據持久化按 profile 分級：quick 預設只在回覆附證據；standard 有 handoff／稽核／跨 session／residual risk 才落檔；high-risk 完整落檔。
+10. 平行化準備只在 plan 有兩個以上工作包時啟用：明列 dependency、writable scope、validation、handoff 與 integration owner；shared contract 未固定或寫入範圍重疊者序列化，quick 不為此增加 artifact。
 
 覺得某項不適用時，在生成報告列出理由交給使用者裁決。
 

@@ -41,6 +41,8 @@ UI/UX 歧義必附 mockup／行為走查／截圖標註，讓錯誤理解在實�
 
 每個 phase 必須可獨立驗證；若一個 phase 同時跨多個風險面，先拆分。既有同性質 pattern 優先於通用設計。
 
+若有兩個以上工作包，`plan.md` 必須加入 Execution Graph，明列 dependency、writable scope、validation、可平行對象、handoff 與 integration owner。平行實作前先固定 shared contract 與 ownership；寫入重疊或無法安全切分者改為序列執行並記原因。計畫仍須可由單一 agent 依 dependency 執行。
+
 ### 4. Implement
 
 可行時，每 phase 先取得會因缺少新行為而失敗的 test／schema check／模擬執行／diff assertion，再做最小實作；不可行時記錄原因與替代的 before／after evidence。機械檢查紅燈不得轉移。
@@ -71,6 +73,7 @@ UI/UX 歧義必附 mockup／行為走查／截圖標註，讓錯誤理解在實�
 - 同一設計假設兩輪仍失敗 → 回 Design，不繼續加例外。
 - AC 無法驗證或無法達成 → 回 Spec 調整 scope，需使用者裁決。
 - 一個 phase 同時打開多個無關風險面 → 回 Plan 拆分。
+- 平行工作包的 shared contract 未固定或 writable scope 重疊 → 回 Plan 建立前置工作包或改為序列執行。
 - reviewer 只有意見沒有 evidence gap／失敗情境 → 降為建議，不阻擋轉移。
 - 流程同時寫入 `specs/changes/` 與 `docs/plans/` → 停止，選定 `docs/plans/<slug>/` 為 canonical。
 

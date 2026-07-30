@@ -131,10 +131,20 @@ expect_success 'reviewer 可依明確風險理由擴張唯讀探索' \
   rg -q '基於明確風險理由擴張唯讀探索' "$rendered_harness"
 expect_success 'contract candidate 改由事件觸發' \
   rg -q '只有在以下事件才建立 contract candidate' "$rendered_harness"
+expect_success 'always-on kernel 強調條件式平行化準備' \
+  rg -q '兩個以上工作包' "$rendered_harness"
 expect_success 'standard 與 high-risk 詳細 policy 按需放在 pipelines' \
   rg -q '^## Standard Profile' "$rendered_pipelines"
 expect_success '完整 evidence ledger schema 移出 always-on kernel' \
   rg -q '~~~yaml' "$rendered_pipelines"
+expect_success 'pipeline 規定平行工作包的 dependency 與 writable scope' \
+  rg -q 'dependency.*writable scope.*handoff.*integration owner' "$rendered_pipelines"
+expect_success '繁中 plan template 提供多 agent Execution Graph' \
+  rg -q 'Work Package.*Depends On.*Writable Scope.*Parallel With.*Handoff' \
+  "$ROOT/feature-flow/references/artifact-templates.md"
+expect_success '英文 plan template 提供多 agent Execution Graph' \
+  rg -q 'Work Package.*Depends On.*Writable Scope.*Parallel With.*Handoff' \
+  "$ROOT/en/feature-flow/references/artifact-templates.md"
 
 expect_failure 'renderer 不覆寫既有 artifact' \
   python3 "$ROOT/harness-writing/scripts/render_harness.py" \

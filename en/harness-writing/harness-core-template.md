@@ -35,6 +35,7 @@ A state machine proves only that transitions were legal, not that conclusions ar
 7. **User attention budget**: ask synchronously only for costly ambiguity, irreversible choices, external side effects, factual contradictions, or missing business knowledge.
 8. **One process truth**: keep persisted spec, plan, evidence, and review under `docs/plans/<slug>/`; other process docs must not create a parallel state machine.
 9. **Review convergence**: only blocking findings trigger re-review; the fix-up round continues with the prior reviewer scoped to affected claims; a PASSed claim with unchanged evidence cannot be reopened; the review loop caps at two rounds, then escalates to the user.
+10. **Conditional parallelism**: when a plan has at least two work packages, it must support safe delegation; serialize work with unfrozen shared contracts or overlapping writable scopes. Quick adds no artifact for parallelism.
 
 ## Capability Adapter
 
@@ -125,10 +126,19 @@ Reviewers count as independent only with different failure models and evidence p
 
 Use a fresh reviewer for the initial review; after a fix, continue the same reviewer's session on the delta only. Review allows the initial round plus one re-review; blocking findings after round two escalate to the user with the ledger. A PASSed claim with unchanged evidence cannot reopen without new evidence or a related change.
 
+## Parallelization Readiness
+
+Enable this only when a plan contains at least two work packages; quick adds no artifact. Each execution-graph row names the work package, deliverable/AC, dependency, writable scope, validation, parallel peers, handoff, and integration owner.
+
+- Freeze shared contracts and ownership before parallel implementation; otherwise finish that prerequisite package first.
+- Each package must be independently understandable, implementable, and verifiable, while the whole plan remains executable by one agent in dependency order.
+- Serialize overlapping writable scopes or work that cannot be split safely, and record the reason.
+- The orchestrator owns integration, reruns cross-package verification, and performs the final scope audit; subagent self-report is not completion evidence.
+
 ## Standard Profile
 
 1. Investigate: matching contracts, existing patterns, failed quick conditions, and verification limits.
-2. Plan: record a short plan and reversible assumptions in the response or `docs/plans/<slug>/`.
+2. Plan: record a short plan and reversible assumptions in the response or `docs/plans/<slug>/`; add an execution graph when the parallelization condition is met.
 3. Implement: make the smallest change; obtain failing before evidence when feasible, or record why and define an alternative.
 4. Verify: run executable checks; perform semantic review only when its trigger exists.
 5. Close: evidence, regression, and scope pass; persist only when a persistence condition exists.
@@ -139,7 +149,7 @@ Use a fresh reviewer for the initial review; after a fix, continue the same revi
 
 1. Discovery: existing patterns, matching contracts, risk signals, verifiability, and external side effects.
 2. Spec: goals/non-goals/GIVEN-WHEN-THEN AC/assumptions; pause only when a user-confirmation condition is met.
-3. Design/Plan: interfaces, data flow, rollback, phases, and planned evidence per claim.
+3. Design/Plan: interfaces, data flow, rollback, phases, and planned evidence per claim; add an execution graph when the parallelization condition is met.
 4. Implement: when feasible, obtain a test/schema check/simulation/diff assertion that fails without the new behavior. When infeasible, record why and define alternative before/after evidence, then implement minimally. Red checks do not transition.
 5. Verify: executable evidence, semantic scope/contract review, and adversarial challenge for high-risk surfaces.
 6. Close: evidence for every AC, no new baseline failures, scope audit, and contract lifecycle processing.

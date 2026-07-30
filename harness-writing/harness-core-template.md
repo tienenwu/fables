@@ -35,6 +35,7 @@ Harness 只決定：任務風險、必要狀態、轉移證據、停止／升級
 7. **使用者注意力預算**：只在高成本歧義、不可逆選擇、外部副作用、事實矛盾或必要業務資訊缺失時同步確認。
 8. **單一流程真相**：需要持久化的 spec、plan、evidence、review 統一落在 `docs/plans/<slug>/`；其他流程文件不得另建平行狀態機。
 9. **審查收斂**：只有 blocking finding 觸發重審；複審由前輪 reviewer 延續、只裁受影響 claim；已 PASS 且 evidence 未變的 claim 不得重開；review 迴圈上限兩輪，未收斂升級使用者。
+10. **平行化有條件**：plan 有兩個以上工作包時必須支援安全派工；shared contract 未固定或 writable scope 重疊者序列化。quick 不為平行化增加 artifact。
 
 ## Capability Adapter
 
@@ -125,10 +126,19 @@ reviewer 使用不同 failure model 與 evidence path 才算獨立；無 fresh r
 
 初審使用 fresh reviewer；修正後回同一 reviewer 延續 session，只裁 delta。Review 最多初審＋一次複審；第二輪仍有 blocking 就帶 ledger 升級使用者。已 PASS 且 evidence 未變的 claim 不得重開；重開必須指出新證據或相關變更。
 
+## Parallelization Readiness
+
+只有 plan 出現兩個以上工作包時才啟用；quick 不增加 artifact。execution graph 每列須含 work package、deliverable／AC、dependency、writable scope、validation、可平行對象、handoff 與 integration owner。
+
+- 平行實作前先固定 shared contract 與 ownership；未固定就先完成前置工作包。
+- 每個工作包必須可獨立理解、實作與驗證，且整份 plan 仍可由單一 agent 依 dependency 執行。
+- writable scope 重疊或共寫無法安全切分時，改為序列執行並記錄理由。
+- orchestrator 負責整合、重跑跨工作包驗證與最終 scope audit，不把 subagent 自述當完成證據。
+
 ## Standard Profile
 
 1. Investigate：命中契約、既有模式、quick 條件缺口與驗證限制。
-2. Plan：在回覆或 `docs/plans/<slug>/` 記錄小計畫與可逆假設。
+2. Plan：在回覆或 `docs/plans/<slug>/` 記錄小計畫與可逆假設；命中平行化條件時加 execution graph。
 3. Implement：最小改動；可行時先取得失敗的 before evidence，不可行時記理由與替代 evidence。
 4. Verify：實跑 executable checks；只有命中 reviewer 條件才做 semantic review。
 5. Close：證據、回歸與 scope 通過；只有 persistence 條件成立才落檔。
@@ -139,7 +149,7 @@ reviewer 使用不同 failure model 與 evidence path 才算獨立；無 fresh r
 
 1. Discovery：既有模式、命中契約、risk signals、可驗證性與外部副作用。
 2. Spec：目標／非目標／GIVEN-WHEN-THEN AC／假設；只有命中使用者確認條件才暫停確認。
-3. Design/Plan：介面、資料流、rollback、phase 與每個 claim 的預定 evidence。
+3. Design/Plan：介面、資料流、rollback、phase 與每個 claim 的預定 evidence；命中平行化條件時加 execution graph。
 4. Implement：可行時先取得會因缺少新行為而失敗的 test／schema check／模擬執行／diff assertion；不可行時記理由並指定替代的 before／after evidence，再做最小實作。機械檢查紅燈不得轉移。
 5. Verify：executable verifier 建 evidence；semantic reviewer 對 scope／契約；高風險面由 adversarial reviewer 推翻。
 6. Close：AC 全有證據、baseline 無新增失敗、diff scope audit、契約生命週期處理。
