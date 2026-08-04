@@ -30,6 +30,10 @@ Reader: a smaller model. Every rule ships with a criterion + a positive example 
 - ✅ Positive: "When a required flow fails, block the user or allow skipping? Both are reasonable and behave very differently" → ask.
 - ❌ Negative: "Which variable name should I use?" "Change file A or B first?" → don't ask, decide yourself.
 
+**Premise check for authorization requests** (user ruling, 2026-08-04): when asking the user for authorization or a decision, label every factual premise of the proposal with its evidence status — "verified" (with command + output) or "unverified (assumption)". For negative claims about external state (VPS / CDN / store / device: "not deployed yet", "doesn't exist", "was never done"), absence from records is not evidence: check directly, or explicitly mark the claim as an assumption.
+- ✅ Positive: "Suggest deploying X. Premise: the file is not on the VPS yet (verified — `ssh ls` output below)."
+- ❌ Negative: "X hasn't been deployed to the VPS; awaiting your authorization" — the premise rests only on silent memory, never checked; the user authorizes on a false premise.
+
 ## 4. What signals mean the direction is wrong — switch paths, don't retry
 **Criterion**: any one of these signals → stop the current line, back up to the previous decision point and list alternatives:
 - The same error survives 2 fixes (the fix just mutates, the error stays).

@@ -285,6 +285,26 @@
         "path": "harness-writing/scripts/evaluate_runs.py",
         "marker": "baseline/treatment session_id overlap"
       }
+    },
+    {
+      "id": "GOV-005",
+      "title": "授權請求前提必標證據狀態；外部狀態負向斷言必實查",
+      "status": "active",
+      "source": {
+        "path": "governance/rules/judgment.md",
+        "marker": "## 3. 何時該停下來問使用者"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### T-demo-5. 授權請求夾帶未查證前提"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### T-demo-5. 授權請求夾帶未查證前提"
+      }
     }
   ]
 }
