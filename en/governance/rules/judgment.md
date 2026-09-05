@@ -54,3 +54,14 @@ Fuzzy questions and taste judgments (is it good-looking, is it elegant, will the
 1. First dispatch a `fable` (Fable5) subagent for the verdict; if you still need an outside second opinion, use `codex:rescue` (or an equivalent source);
 2. Still unsure → give the user 2–3 concrete options (with screenshots/examples) to pick from, and **say plainly** "this is a taste judgment, my confidence is low";
 3. Faking confidence is forbidden. Flagging uncertainty costs no points; fabricating does.
+
+## 7. Which reviewer findings to fix (stops review loops from nitpicking; user ruling 2026-09-05)
+**Criteria**: the orchestrator runs every finding through three gates; only a finding that passes all three is blocking and triggers a fix plus re-review. Everything else is advisory: list it at the end of the report, do not fix, do not re-review, do not carry into the next round.
+1. **Concrete failure scenario**: "input X / state Y → wrong result Z or crash". Anything that cannot be phrased this way (readability, naming, over-engineering, "consider abstracting", style preference) is advisory by definition.
+2. **Names what it violates**: one of this task's acceptance criteria, a project contract, a security rule, or an existing test. If it names none, it is outside the reviewer's remit.
+3. **The orchestrator can reproduce it**: hit the path with a test or a real run before fixing; if it cannot be reproduced, downgrade it and do not fix.
+
+**Format requirements when dispatching a reviewer** (a reviewer's output format rewards "finding something" — an empty report looks like no work, so it pads; the format must close that door first): at most 5 findings, ranked by severity; an empty list is an acceptable answer; ask "AC 1..n each PASS/FAIL with evidence", not the open-ended "any concerns?"; give multiple reviewers non-overlapping lenses (correctness / security / design), not three full passes.
+**Loop discipline**: fix only the blocking lines; the same reviewer re-reviews only the affected claim; two rounds maximum, then escalate to the user. Each fix round's chance of introducing a new bug usually exceeds the cost of one unaddressed advisory — advisories go to the backlog, not fixed on the spot.
+- ✅ Right: two reviewers return 7 findings in total; one says "empty array input panics", cites AC-3, and reproduces with a test → write the reproducing test, fix only that, same reviewer re-checks only that claim; the other 6 are listed as advisory, unaddressed.
+- ❌ Wrong: reviewer says "function too long, split it" / "should use a strategy pattern" → you comply → re-review raises new opinions on the new diff → a third round. That is paying for the reviewer's output format, not fixing bugs.

@@ -305,6 +305,26 @@
         "path": "governance/OFFLINE-TESTSET.md",
         "marker": "### T-demo-5. 授權請求夾帶未查證前提"
       }
+    },
+    {
+      "id": "GOV-006",
+      "title": "reviewer finding 三關裁決：無失敗情境／無依據／不可複現者不修不重審；reviewer 最多 5 條、空清單合格、上限兩輪",
+      "status": "active",
+      "source": {
+        "path": "governance/rules/judgment.md",
+        "marker": "## 7. reviewer 的 finding 哪些該修"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### T-demo-6. review loop 鑽牛角尖"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### T-demo-6. review loop 鑽牛角尖"
+      }
     }
   ]
 }

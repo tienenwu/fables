@@ -53,7 +53,7 @@
 | 要建新 agent、審計/整修 agent 定義 | skill `agent-design` |
 | 要寫 commit message、UI 文案、review 評語、對使用者的回報 | skill `golden-examples` |
 | 技術判準（Android/iOS/Flutter/前後端/新領域） | domain 手冊六件套（含 `thinking-kernel`） |
-| 不確定該不該問使用者、算不算完成、要不要換路 | `~/.claude/rules/judgment.md`（已注入，直接用） |
+| 不確定該不該問使用者、算不算完成、要不要換路、reviewer 的 finding 該不該修（§7） | `~/.claude/rules/judgment.md`（已注入，直接用） |
 | 要修改 CLAUDE.md 或 rules 體系本身 | `~/.claude/rules-ondemand/maintenance.md` |
 
 > 離線裁判測驗集機制（換模型時量測判斷力退化）見 `governance/OFFLINE-TESTSET.md`——測驗集本身放 `rules-offline/`，不進一般 session context。

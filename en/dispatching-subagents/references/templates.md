@@ -57,8 +57,8 @@ Report format: conclusion first (≤5 lines), then evidence and sources point by
 Review subject: [diff scope, e.g. git diff main...HEAD, or a file list].
 Background: [what this change is meant to accomplish].
 Priority order: 1) correctness bugs 2) security (input handling / external content / credentials) 3) [project-specific focus, taken from the project CLAUDE.md's must-check list] 4) out-of-scope changes (lines in the diff that don't map to any requirement).
-Requirement: every finding must have a concrete failure scenario (what input/state → what wrong result); impressions you can't attach a failure scenario to go last, marked as nit.
-Report format: ranked by severity, each entry = file:line + one-sentence problem + failure scenario + suggested fix. If there's nothing, say so explicitly ("no X-class problems found"); do not pad.
+Requirement: every finding must have a concrete failure scenario (what input/state → what wrong result) and name what it violates — an acceptance criterion, a project contract, a security rule, or an existing test; missing either, mark it advisory and put it last — the orchestrator will not fix it.
+Report format: at most 5 findings, ranked by severity, each entry = file:line + one-sentence problem + failure scenario + violated basis + suggested fix. An empty list is an acceptable answer: if there's nothing, say so explicitly ("no X-class problems found"); do not pad. Verdicts are limited to this task's ACs, contracts, security, and regressions (judgment.md §7).
 ```
 
 ## F. Acceptance (fresh-context, subagent_type: general-purpose) — pairs with SKILL.md §6

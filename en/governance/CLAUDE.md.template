@@ -55,7 +55,7 @@ Route primarily by reversibility, blast radius, costly ambiguity, external side 
 | Create a new agent, audit / overhaul an agent definition | skill `agent-design` |
 | Write a commit message, UI copy, review comments, a completion report to the user | skill `golden-examples` |
 | Technical criteria (Android/iOS/Flutter/frontend-backend/new domain) | the domain-playbook set (incl. `thinking-kernel`) |
-| Unsure whether to ask the user, whether it's done, whether to switch paths | `~/.claude/rules/judgment.md` (already injected — use it directly) |
+| Unsure whether to ask the user, whether it's done, whether to switch paths, which reviewer findings to fix (§7) | `~/.claude/rules/judgment.md` (already injected — use it directly) |
 | Modify CLAUDE.md or the rules system itself | `~/.claude/rules-ondemand/maintenance.md` |
 
 > The offline judge quiz-set mechanism (measuring judgment decay when you swap models) is in `governance/OFFLINE-TESTSET.md` — the quiz set itself lives in `rules-offline/` and never enters general session context.
