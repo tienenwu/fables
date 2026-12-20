@@ -7,15 +7,16 @@ description: Use when about to spawn or delegate work to a subagent (Agent/Task 
 
 # Subagent Dispatch Rules (dispatching-subagents)
 
-Goal: the main conversation's context holds only conclusions and decisions; the execution details are outsourced. Delegation prompt templates are in `references/templates.md`; judgment scenarios are in `references/test-scenarios.md`.
+Goal: dispatch the work that is worth outsourcing, and keep in the main conversation the details that judgment needs. Delegation is an option, not an obligation (rewritten 2026-12-20: forced delegation loses details across the two handoffs, and the main loop often ends up looking it all up again anyway). Delegation prompt templates are in `references/templates.md`; judgment scenarios are in `references/test-scenarios.md`.
 
 ## 0. When NOT to delegate (read this first, to avoid over-delegation)
 - A single-point lookup where you already know the exact file and location (e.g. read the value on line N of some config file) → Read it yourself; it's cheaper than dispatching an agent.
 - Conversational replies, explaining concepts, changing one or two lines → do it yourself.
-- Criterion: **known exact file path or a unique keyword, and the content you expect to read is < 200 lines → do it yourself; needs a search across multiple directories or guessing at naming → delegate.**
+- Work that needs a whole-picture judgment and whose details get lost in a handoff (audits, root-cause analysis, design trade-offs, cross-file consistency) → the main loop does it itself, even when there is a lot to read.
+- Criterion: **known exact file path or a unique keyword, and the content you expect to read is < 200 lines → do it yourself; needs a search across multiple directories or guessing at naming, and you only need the conclusion rather than the details → you may delegate.**
 
-## 1. The commander does not take the field
-The following work is always dispatched to a subagent; the main conversation only receives conclusions:
+## 1. When delegating is worth it
+Three cases are worth delegating: the pieces are independent and can run in parallel; the reading volume would crowd out the main conversation's context; you need independent acceptance from someone who has not seen the implementation. When one applies, pick the agent by the kind of work:
 - Bulk file reading / repo scanning / "find every place that uses X" → `Explore` agent (read-only, cheapest).
 - Web lookups, reading docs, comparing options → `general-purpose` agent (can use WebSearch/WebFetch).
 - Batch file edits (the same pattern applied in many places) → `general-purpose` agent.
@@ -35,15 +36,15 @@ The following work is always dispatched to a subagent; the main conversation onl
 
 ## 3. The actually-available values for model and effort (updated 2026-07-24)
 - The `Agent` tool's `model` parameter: `haiku` / `sonnet` / `opus` / `fable`. **Omitting it = inherit the main conversation's model, which is the correct default.**
-- **The main loop runs on Opus by default** (the daily driver); `fable` (Fable5) is the most expensive, fastest-burning tier — reserve it for the two `fable`-tagged uses below and nothing else.
-- The `Agent` tool **has no effort parameter**; effort is decided by the agent definition's frontmatter or the session's effortLevel.
+- **Which model the main loop runs on is whatever the session actually uses** (since 2026-12-20 the daily driver here is the top-tier Fable). Every tier below is stated relative to the main loop: when the main loop is already the top tier, "escalate" means switching to a same-tier agent with a fresh context, not naming the lower-tier `opus`.
+- The `Agent` tool has an `effort` parameter, but set it only when the user or a rule explicitly asks; normally effort is decided by the agent definition's frontmatter or the session's effortLevel.
 - The `Workflow` tool (multi-agent orchestration) is not present in every harness; use it only when the user explicitly asks for multi-agent orchestration and the tool actually exists.
 - Selection basis (cheapest to most expensive):
   - `haiku`: mechanical batch application (pattern already verified), format conversion, simple grep aggregation.
-  - Omit (= same tier as main conversation, Opus by default): general search, implementation, review.
-  - `opus`: root-causing hard bugs, judging a non-taste high-difficulty review (the terminus of the stuck-escalation ladder, see §5).
-  - `fable`: **two uses only** — (1) taste "judgment calls" (adjudicating UI aesthetics, copy tone); (2) adjudicating an architecture trade-off / decision. Hand it enough context, take one verdict back and execute it; don't leave it in the loop doing hands-on work for long.
-- **Hands-on taste polishing** (iterating a UI across many rounds while watching the rendered result) is something a subagent can't do — for that, **manually `/model`-switch the main loop to Fable5**, then switch back to Opus when done. Rule of thumb: **"needs Fable5 watching the rendered result and revising round by round" → switch the main loop; "just need one verdict / pick-one-option" → dispatch a `fable` subagent.**
+  - Omit (= same tier as main conversation): general search, implementation, review.
+  - `opus`: when the main loop is below Opus, hard-bug root-causing and non-taste high-difficulty review adjudication go to it (the stuck-escalation ladder, see §5). When the main loop is Opus or above, don't name it — just omit.
+  - `fable`: two uses when the main loop is below Fable — (1) taste "judgment calls" (adjudicating UI aesthetics, copy tone); (2) adjudicating an architecture trade-off / decision. Hand it enough context, take one verdict back and execute it. When the main loop is already Fable, it decides these two itself and does not dispatch a same-tier subagent (that is just a copy of itself with less information).
+- **Hands-on taste polishing** (iterating a UI across many rounds while watching the rendered result) is something a subagent can't do; the main loop has to do it itself — if the main loop is not Fable, manually `/model`-switch to it first.
 - For taste/ambiguity questions that still can't be solved: get a second opinion from a different model family (`codex:rescue` etc.) → give the user options and honestly flag low confidence.
 
 ## 4. The reporting contract (write this into every delegation prompt)
@@ -53,10 +54,10 @@ The following work is always dispatched to a subagent; the main conversation onl
 
 ## 5. Escalation / de-escalation path
 - **haiku fails once** → escalate straight to the main-conversation tier and re-dispatch; do not reason with haiku.
-- **A same-tier agent fails the same subtask twice in a row** → escalate to `opus`, and put the **complete failure trace** (what it did, what it output, why that counts as failure) into the new prompt — an escalation without the trace is just swapping the model and guessing again.
+- **A same-tier agent fails the same subtask twice in a row** → escalate to a higher-tier model (if already at the top tier, switch to a same-tier fresh-context agent, or have the main loop take over), and put the **complete failure trace** (what it did, what it output, why that counts as failure) into the new prompt — an escalation without the trace is just swapping the model and guessing again.
 - **After the pattern is solved**: write the solution up as explicit steps and de-escalate back to `haiku` to batch-apply it to the remaining locations.
-- **Retry ceiling: at most 3 attempts within one model tier; the counter resets to zero when escalating to a new tier.** If the top tier also burns through its 3 → stop, and handle it per judgment.md §3's "when to ask the user".
-- **Taste/architecture adjudication does not go through this stuck-escalation ladder**: it's decided by the nature of the task — dispatch a `fable` subagent from the start (see §3), not "escalate only when stuck." This ladder handles hard bugs / execution dead-ends, and its terminus is `opus` + an outside second opinion.
+- **Retry ceiling: at most 3 attempts within one model tier; the counter resets to zero when escalating to a new tier.** If the top tier also burns through its 3 → stop this line and, per judgment.md §4, back up to the previous decision point and change method; only if a different method still gets nowhere, or the question involves a trade-off only the user can make, ask the user per §3. The count is a ceiling against spinning in place, not a reason to hand the problem back.
+- **Taste/architecture adjudication does not go through this stuck-escalation ladder**: it's decided by the nature of the task — it goes to the highest-tier model available from the start (see §3), not "escalate only when stuck." This ladder handles hard bugs / execution dead-ends, and its terminus is the highest-tier model available + an outside second opinion.
 
 ## 5.5 The side-effect boundary of read-only / research tasks (field lesson 2026-07-06)
 When dispatching a "research / audit / read-only" task, the prompt must define which verification commands are permitted to run — **"read-only" does not automatically stop the agent from running commands with side effects.**
@@ -64,8 +65,8 @@ When dispatching a "research / audit / read-only" task, the prompt must define w
 - ✅ The prompt spells out: "read only the source and config; before running tests/build, first confirm whether it writes to production resources, and if unsure, report back and do not run it." To verify "are the tests green", prefer reading the CI record or asking the user, not running them yourself.
 
 ## 6. The doer does not verify their own work
-**Scope: delegated tasks, and high-risk changes (release paths, deletions, public APIs). For a ≤3-file small fix the main conversation did itself, running compile/tests and pasting the output is enough — no separate acceptance agent needed.**
-The one who did the work does not verify their own work. The **initial acceptance** of a delegated task is dispatched to a **fresh-context agent** (freshly opened, given no implementation history, only the acceptance criteria); after a failed round is fixed, the **re-verification** returns to the same verifier agent's continued session, given only the fix diff and the affected acceptance criteria — do not open a new fresh agent every round; it doesn't know what the previous round verified and will reopen old battlegrounds. Fresh is used again only for the final gate before a high-risk close. Re-verification is capped at one round; if it still fails, escalate to the user per judgment.md §3 with the full verification record instead of looping:
+**Scope: high-risk changes (release paths, deletions, public APIs, permissions and data formats), and delegated output the main loop cannot judge for itself. For other delegated tasks, the main loop checks the actual diff and output against the acceptance criteria — no separate acceptance agent; for a small fix the main conversation did itself, run compile/tests and paste the output (rewritten 2026-12-20: acceptance belongs on the finished work, against explicit completion criteria, not as a review layer on every intermediate step; the project AGENTS.md's process tiers take precedence).**
+The one who did the work does not verify their own work. When independent acceptance is needed, the **initial acceptance** is dispatched to a **fresh-context agent** (freshly opened, given no implementation history, only the acceptance criteria); after a failed round is fixed, the **re-verification** returns to the same verifier agent's continued session, given only the fix diff and the affected acceptance criteria — do not open a new fresh agent every round; it doesn't know what the previous round verified and will reopen old battlegrounds. Fresh is used again only for the final gate before a high-risk close. Re-verification is capped at one round; if it still fails: the main loop fixes it itself and attaches the evidence when it can do so safely, and escalates to the user per judgment.md §3 with the full verification record only when it cannot or a trade-off is involved — no looping:
 - File-type output → read-back: the new agent reads the file and answers "does it contain X, Y, Z".
 - Code → run the tests or actually compile/execute, paste the output; if there are no tests, write a minimal reproduction.
 - High-risk judgment (architecture, security, whether to delete something) → second opinion: dispatch another agent to review from the opposing stance ("try to overturn this conclusion"), or judge among multiple answers and pick the best.

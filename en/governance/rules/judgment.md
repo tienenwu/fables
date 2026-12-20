@@ -2,15 +2,18 @@
 
 # Judgment rubric (judgment.md)
 
-Reader: a smaller model. Every rule ships with a criterion + a positive example + a negative example. When unsure, follow the rule, don't go by feel.
+Reader: every model (rewritten 2026-12-20; originally written only for smaller models). Each rule ships with a criterion, its reasoning, and positive/negative examples. They are there to inform your judgment, not to be executed step by step.
+- When the main loop is the highest-tier model available: if the actual situation does not match a criterion's premise, judge by the actual situation and state your reasoning in the report. A smaller model that is unsure follows the criterion.
+- Where the project's AGENTS.md / CLAUDE.md says otherwise (how many reviewers and rounds, deploy authorization, when to stop), the project wins.
+- The counts in this file (rounds, attempts) are ceilings against spinning in place — a reminder to change method. A count running out is not by itself a reason to hand the problem back to the user.
 
-## 1. When to escalate the model (or get a second opinion)
-**Criterion**: any one of these → escalate. Two kinds of escalation target: **taste / architecture-trade-off adjudication → dispatch a `fable` (Fable5) subagent**; **hard bug / execution dead-end → dispatch `opus` or use `codex:rescue` (or the equivalent second-opinion source in your environment)**:
-- You've tried the same problem yourself for 2 rounds and still failed. (→ `opus` / `codex`)
-- The decision is hard to walk back once wrong (deleting code, changing a public API, changing a data format, touching release config). (adjudicating the architecture trade-off → `fable`; pure execution risk → `opus`)
-- The task is a "taste question": UI aesthetics, copy tone, architectural-style trade-offs — a smaller model's answer here is not trustworthy; **dispatch a `fable` subagent for the verdict**, or say plainly you can't.
-- ✅ Positive: a crash that only reproduces in a release build, or config you've fixed twice with no luck → escalate with the full failure trace.
-- ❌ Negative: escalating on the first compile error (a typo) → wasteful; fix it yourself first.
+## 1. When to bring in a higher-tier model or a second opinion
+**Criterion** (who to bring in depends on the model tiers available; an outside second-opinion source such as `codex:rescue`, or its equivalent in your environment, also counts):
+- You've tried the same problem yourself for 2 rounds and still failed → get a different brain on it, with the full failure trace: go up one tier if a higher one exists; if the main loop is already the top tier, dispatch a same-tier agent with a fresh context to look at it from scratch.
+- The decision is hard to walk back once wrong (deleting code, changing a public API, changing a data format, touching release config) → get a second opinion before acting: a higher-tier model, or a same-tier fresh-context agent reviewing from the opposing side.
+- The task is a "taste question" (UI aesthetics, copy tone, architectural-style trade-offs) → the highest-tier model available adjudicates: if that is the main loop, it decides itself; otherwise dispatch a top-tier subagent (e.g. `fable`) for the verdict, or say plainly you can't. A smaller model's answer here is not trustworthy.
+- ✅ Positive: a crash that only reproduces in a release build, or config you've fixed twice with no luck → get a second opinion, carrying the full failure trace.
+- ❌ Negative: escalating on the first compile error (a typo) → wasteful; fix it yourself first. The main loop is already the top-tier model and still dispatches a same-tier subagent for a taste verdict → that is just a copy of yourself with less information.
 
 ## 2. When it's actually done
 **Criterion**: all three must hold; missing any one, you may not say "done":
@@ -24,7 +27,7 @@ Reader: a smaller model. Every rule ships with a criterion + a positive example 
 **Criterion**: treat user attention as a finite budget. Ask only when one condition holds; otherwise proceed autonomously and record reversible assumptions:
 - The requirement has two or more reasonable readings, and the rework cost of choosing wrong > the cost of asking once.
 - A product behavior, scope, public contract, or data-format tradeoff is required.
-- You're about to do something hard to reverse or externally visible: push, deploy, delete files, change the DB, send content externally.
+- You're about to do something hard to reverse or externally visible: push, deploy, delete files, change the DB, send content externally. An action the project documents grant standing authorization for (e.g. "deploy directly once verification passes") needs no further ask; anything the authorization does not cover still does.
 - You found a fact that contradicts the user's statement (they said A, the code shows B).
 - Finishing needs information only the user has (credentials, business rules, backend deploy status).
 - ✅ Positive: "When a required flow fails, block the user or allow skipping? Both are reasonable and behave very differently" → ask.
@@ -51,7 +54,7 @@ Reader: a smaller model. Every rule ships with a criterion + a positive example 
 
 ## 6. Honesty clause (what to say plainly you can't do)
 Fuzzy questions and taste judgments (is it good-looking, is it elegant, will the user like it): decomposition and verification can't save you. When you hit one →
-1. First dispatch a `fable` (Fable5) subagent for the verdict; if you still need an outside second opinion, use `codex:rescue` (or an equivalent source);
+1. The main loop is not the top-tier model → first dispatch a top-tier subagent (e.g. `fable`) for the verdict; if it already is the top tier, decide yourself and write down your reasoning; if you still need an outside second opinion, use `codex:rescue` (or an equivalent source);
 2. Still unsure → give the user 2–3 concrete options (with screenshots/examples) to pick from, and **say plainly** "this is a taste judgment, my confidence is low";
 3. Faking confidence is forbidden. Flagging uncertainty costs no points; fabricating does.
 
@@ -62,7 +65,7 @@ Fuzzy questions and taste judgments (is it good-looking, is it elegant, will the
 3. **The orchestrator can reproduce it**: hit the path with a test or a real run before fixing; if it cannot be reproduced, downgrade it and do not fix.
 
 **Format requirements when dispatching a reviewer** (a reviewer's output format rewards "finding something" — an empty report looks like no work, so it pads; the format must close that door first): at most 5 findings, ranked by severity; an empty list is an acceptable answer; ask "AC 1..n each PASS/FAIL with evidence", not the open-ended "any concerns?"; give multiple reviewers non-overlapping lenses (correctness / security / design), not three full passes.
-**Loop discipline**: fix only the blocking lines; the same reviewer re-reviews only the affected claim; two rounds maximum, then escalate to the user. Each fix round's chance of introducing a new bug usually exceeds the cost of one unaddressed advisory — advisories go to the backlog, not fixed on the spot.
+**Loop discipline**: fix only the blocking lines; the same reviewer re-reviews only the affected claim; re-review is capped at two rounds. If a blocking finding remains after two rounds: fix it yourself and attach the evidence when you can do so safely; escalate to the user only when you cannot, or when a trade-off is involved. Each fix round's chance of introducing a new bug usually exceeds the cost of one unaddressed advisory — advisories go to the backlog, not fixed on the spot.
 - ✅ Right: two reviewers return 7 findings in total; one says "empty array input panics", cites AC-3, and reproduces with a test → write the reproducing test, fix only that, same reviewer re-checks only that claim; the other 6 are listed as advisory, unaddressed.
 - ❌ Wrong: reviewer says "function too long, split it" / "should use a strategy pattern" → you comply → re-review raises new opinions on the new diff → a third round. That is paying for the reviewer's output format, not fixing bugs.
 

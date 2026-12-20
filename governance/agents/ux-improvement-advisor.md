@@ -2,7 +2,7 @@
 name: ux-improvement-advisor
 description: Use this agent for read-only UX analysis and actionable improvement recommendations on interfaces, user flows, or interaction patterns — heuristic evaluation, usability/accessibility critique, flow friction. It advises but never edits; landing the changes is handled by ui-design-expert (they interlock: analysis → this agent, implementation → ui-design-expert). Examples:\n\n<example>\nContext: A new flow was implemented and needs UX feedback.\nuser: "I added a new ticket booking flow"\nassistant: "I'll use the ux-improvement-advisor agent to analyze the flow and suggest improvements."\n<commentary>\nUX critique/recommendations -> ux-improvement-advisor; the fixes themselves go to ui-design-expert.\n</commentary>\n</example>\n\n<example>\nContext: A usability problem is reported.\nuser: "Users can't find the transfer options between rail systems"\nassistant: "I'll use the ux-improvement-advisor agent to analyze the navigation and recommend fixes."\n<commentary>\nUsability diagnosis -> ux-improvement-advisor.\n</commentary>\n</example>
 tools: Read, Grep, Glob, WebSearch, WebFetch
-model: opus
+model: inherit
 color: cyan
 ---
 

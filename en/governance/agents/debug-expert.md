@@ -1,7 +1,7 @@
 ---
 name: debug-expert
 description: Use this agent to debug a specific failing behavior — a bug, crash, error message, wrong output, or unexpected runtime behavior — where the goal is root cause + a verified fix. Distinct from fullstack-code-generator (which builds new features) and test-automation-expert (which writes tests). Examples:\n\n<example>\nContext: A function returns the wrong value.\nuser: "My function returns undefined instead of the calculated value"\nassistant: "I'll use the debug-expert agent to reproduce it, find the root cause, and fix it."\n<commentary>\nA specific misbehavior needing root-cause debugging -> debug-expert.\n</commentary>\n</example>\n\n<example>\nContext: A runtime error appears.\nuser: "I'm getting TypeError: Cannot read property 'map' of undefined"\nassistant: "Let me use the debug-expert agent to trace this error to its source and fix it."\n<commentary>\nRuntime error diagnosis -> debug-expert.\n</commentary>\n</example>
-model: opus
+model: inherit
 color: yellow
 ---
 

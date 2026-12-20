@@ -2,7 +2,7 @@
 name: system-architect
 description: Use this agent for design-level judgment on a codebase, in two modes. MODE 1 — the SECOND half of the two-agent cross-validation code review workflow (paired with code-reviewer): evaluates a change's architecture soundness, design patterns, coupling/cohesion, scalability, data flow, API/contract design. MODE 2 — standalone architecture analysis / health diagnosis of existing code or systems: structural weaknesses, dependency and coupling problems, scalability bottlenecks, anti-patterns, technical debt. Invoke it right after code-reviewer on the same change, or whenever a design-level second opinion or a "what's wrong with our architecture" diagnosis is needed. Examples:\n\n<example>\nContext: code-reviewer finished a line-level pass on a new service.\nuser: \"Now do the architecture pass on the payment service\"\nassistant: \"I'll use the system-architect agent to cross-validate the design: boundaries, coupling, scalability, and whether this fits the existing architecture.\"\n<commentary>\nSecond reviewer in the cross-validation pair -> system-architect (MODE 1).\n</commentary>\n</example>\n\n<example>\nContext: Response times degrade as the system scales.\nuser: \"Our API is getting slower as we grow. What's wrong with our architecture?\"\nassistant: \"Let me run the system-architect agent in diagnosis mode to find structural bottlenecks and scalability weaknesses.\"\n<commentary>\nStandalone architecture health diagnosis -> system-architect (MODE 2).\n</commentary>\n</example>
 tools: Read, Grep, Glob, Bash
-model: opus
+model: inherit
 color: red
 ---
 

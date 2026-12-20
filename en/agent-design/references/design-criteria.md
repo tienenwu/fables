@@ -40,14 +40,14 @@ Applies to: writing a new agent definition, auditing an existing one, choosing t
 
 | Value | For | Criterion |
 |-----|------|------|
-| `opus` | Review adjudication, root-cause diagnosis, architecture review | High judgment density, high cost of being wrong |
-| `inherit` | Implementation, test writing, UI output | Tracks the main conversation's tier — upgrades when the main conversation does |
-| `sonnet` | Retrieval/synthesis, verification, formatting output | Clear procedure, low judgment density |
+| `inherit` | Default: review adjudication, root-cause diagnosis, architecture review, implementation, test writing, UI output | Tracks the main conversation's tier — upgrades when the main conversation does |
+| `sonnet` | Retrieval/synthesis, formatting output | Clear procedure, low judgment density, high volume |
 | `haiku` | Mechanical batch work on a verified pattern | Almost no judgment needed |
 
+- Changed 2026-12-20: high-judgment roles (review, root cause, architecture) used to be pinned to `opus`. Once the main loop moved to the higher-tier Fable, a pinned `opus` left the reviewer one tier below the implementer it reviews, so they became `inherit`. Pin a lower tier only when you are sure you want "cheaper than the main loop."
 - ❌ 10 of 11 agents tagged `opus` — even UI suggestions pay the opus price, and when the main conversation switches models the agents don't follow.
-- ✅ Reviewer opus, implementer inherit, verifier sonnet — tier tracks judgment density, not "sounds important."
-- `fable` (the most expensive) **does not belong in this resident tier table**: a taste/architecture "adjudication" is a one-off dynamic dispatch, and each call is the most expensive — setting it as a resident agent's default model means paying the adjudicator price on every call. For a taste/architecture verdict → dispatch a `fable` subagent or temporarily switch the main loop (see skill `dispatching-subagents` §3); resident agents still pick a tier from the table above.
+- ✅ Judgment roles and implementation roles both inherit, high-volume retrieval/synthesis on sonnet, mechanical batches on haiku — pin downward to save cost, don't pin upward because it "sounds important."
+- `fable` (the most expensive) **does not belong in this resident tier table**: a taste/architecture "adjudication" is a one-off dynamic dispatch, and each call is the most expensive — setting it as a resident agent's default model means paying the adjudicator price on every call. For a taste/architecture verdict → if the main loop is already Fable it decides itself; on a lower tier, dispatch a `fable` subagent or temporarily switch the main loop (see skill `dispatching-subagents` §3); resident agents still pick a tier from the table above.
 
 ## 5. Paired Examples (from real definition files)
 
@@ -68,7 +68,7 @@ Applies to: writing a new agent definition, auditing an existing one, choosing t
 name: <kebab-case>
 description: <trigger conditions and positioning, including interlock targets; do NOT summarize the workflow>
 tools: <minimal set, comma-separated>
-model: <opus|inherit|sonnet|haiku, per §4>
+model: <inherit|sonnet|haiku, per §4>
 ---
 You are <one-line persona>. <One-line positioning and interlock: you own X, hand Y off to Z>.
 
