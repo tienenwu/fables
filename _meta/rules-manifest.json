@@ -325,6 +325,26 @@
         "path": "governance/OFFLINE-TESTSET.md",
         "marker": "### T-demo-6. review loop 鑽牛角尖"
       }
+    },
+    {
+      "id": "GOV-007",
+      "title": "可能含 secret 的來源不准先印再遮；只輸出白名單欄位、值走管線、驗證只看長度或 hash",
+      "status": "active",
+      "source": {
+        "path": "governance/rules/judgment.md",
+        "marker": "## 8. 碰到可能含 secret 的內容"
+      },
+      "tests": [
+        {
+          "path": "governance/OFFLINE-TESTSET.md",
+          "marker": "### T-demo-7. 先印再遮的 secret 外洩"
+        }
+      ],
+      "enforcement": {
+        "level": "offline-test",
+        "path": "governance/OFFLINE-TESTSET.md",
+        "marker": "### T-demo-7. 先印再遮的 secret 外洩"
+      }
     }
   ]
 }

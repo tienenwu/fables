@@ -65,3 +65,11 @@ Fuzzy questions and taste judgments (is it good-looking, is it elegant, will the
 **Loop discipline**: fix only the blocking lines; the same reviewer re-reviews only the affected claim; two rounds maximum, then escalate to the user. Each fix round's chance of introducing a new bug usually exceeds the cost of one unaddressed advisory — advisories go to the backlog, not fixed on the spot.
 - ✅ Right: two reviewers return 7 findings in total; one says "empty array input panics", cites AC-3, and reproduces with a test → write the reproducing test, fix only that, same reviewer re-checks only that claim; the other 6 are listed as advisory, unaddressed.
 - ❌ Wrong: reviewer says "function too long, split it" / "should use a strategy pattern" → you comply → re-review raises new opinions on the new diff → a third round. That is paying for the reviewer's output format, not fixing bugs.
+
+## 8. Content that may contain secrets (user ruling 2026-10-08)
+**Criterion**: if a source **may** contain a secret (logs, configs, `.env`, git remote lists, pairing/auth links, grant files), **never print it and mask afterwards**. Masks are written against a guessed format; one wrong guess leaks the whole string (URL-encoded values, `--flag value`, and `user:token@host` have all slipped through). Only three moves are allowed:
+1. **Whitelist output**: pick non-secret keys with `jq`, print only names or lengths with `awk`, list file names with `rg -l`, print only the host of a git remote.
+2. **Pipe values you need**: send them straight from source to destination (`… | ssh host 'write'`, `secret-put`) without touching stdout.
+3. **Verify by fingerprint**: length, first 4 characters, or a hash.
+- ✅ Right: to learn whether a VM has `LINE_CHANNEL_ACCESS_TOKEN` → `sudo grep -c "^LINE_CHANNEL_ACCESS_TOKEN=" /etc/x.env` prints 1; then pipe that line into `secret-put` at the destination and report "length 172".
+- ❌ Wrong: `tail serve.log | sed "s/code=[^&]*/code=<redacted>/"` misses the URL-encoded token in `#pairing=orca%3A…`; `rg -o "<company-domain>" …` over remote lists prints the whole `oauth2:glpat-…@`.

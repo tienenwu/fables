@@ -65,3 +65,11 @@
 **迴圈紀律**：只修 blocking 那幾行；複審由同一 reviewer 只看受影響的 claim；上限兩輪，未收斂升級使用者。每一輪修正本身引入新 bug 的機率，通常高於一條 advisory 造成損失的機率——advisory 進 backlog，不當場修。
 - ✅ 正例：兩個 reviewer 共回 7 條，其中 1 條「空陣列輸入會 panic」指到 AC-3 且能用測試複現 → 先寫測試複現、只修這條、同一 reviewer 只複審這條；其餘 6 條列為 advisory 未處理。
 - ❌ 反例：reviewer 說「函式太長建議拆」「應該用 strategy pattern」→ 照修 → 複審對新 diff 又冒出新意見 → 第三輪。這是在替 reviewer 的產出格式買單，不是在修 bug。
+
+## 8. 碰到可能含 secret 的內容（2026-10-08 使用者裁決）
+**判準**：只要來源**可能**含 secret（log、config、`.env`、git remote 清單、pairing／auth 連結、grant 檔），就**不准印出來再遮罩**。遮罩是照你猜的格式寫的，格式一猜錯就整串外洩：URL 編碼、`--flag 值`、`user:token@host` 都曾漏過。只能用下面三種做法：
+1. **只輸出白名單欄位**：`jq` 挑非機密的 key、`awk` 只印名稱或長度、`rg -l` 只列檔名、`git remote` 只印 host。
+2. **要用值就用管線**：從來源直接送到目的地（`… | ssh host '寫入'`、`secret-put`），值不經過 stdout。
+3. **要確認內容對不對**：只看長度、前綴 4 字或 hash。
+- ✅ 正例：要知道 VM 上有沒有 `LINE_CHANNEL_ACCESS_TOKEN` → `sudo grep -c "^LINE_CHANNEL_ACCESS_TOKEN=" /etc/x.env` 印出 1，再用管線把那行送進目的地的 `secret-put`，回報「長度 172」。
+- ❌ 反例：`tail serve.log | sed "s/code=[^&]*/code=<redacted>/"`，結果漏掉 `#pairing=orca%3A…` 那段 URL 編碼的 token；`rg -o "<公司網域>" …` 掃 remote 清單，結果把 `oauth2:glpat-…@` 整串印出來。
